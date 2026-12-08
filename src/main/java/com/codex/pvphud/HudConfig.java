@@ -24,6 +24,11 @@ final class HudConfig {
     boolean enemyHealth = true;
     boolean enemyTotemPops = true;
     boolean showShieldCooldown = true;
+    boolean itemCooldowns = true;
+    boolean potionTimeline = true;
+    boolean frameSpikeWarning = true;
+    boolean bedwarsResources = true;
+    boolean projectileTrajectory = true;
     boolean fastXp = false;
     int xpUseInterval = 2;
     boolean nativePotionTimers = true;
@@ -35,6 +40,8 @@ final class HudConfig {
     int hitboxBackgroundOpacity = 80;
     PerformanceMode performanceMode = PerformanceMode.OFF;
     boolean performanceLightHud = true;
+    boolean backgroundFpsLimit = true;
+    int backgroundFps = 30;
     PerformanceController.Snapshot performanceBefore;
     PerformanceController.Snapshot performanceApplied;
     boolean suppressDamageTilt = true;
@@ -69,8 +76,13 @@ final class HudConfig {
     boolean glowEffects = true;
     boolean animatedThemes = true;
     boolean showHitMarker = true;
+    boolean hitColor = true;
+    int hitColorOpacity = 85;
+    boolean toggleSprintEnabled = true;
+    boolean toggleSneakEnabled = true;
     boolean showDamageFlash = true;
     boolean showKillParticles = true;
+    boolean cleanKillEffect = true;
     boolean showCps = true;
     boolean showRightCps = true;
     boolean showSprint = true;
@@ -141,6 +153,8 @@ final class HudConfig {
         damageFlashOpacity = Math.clamp(damageFlashOpacity, 10, 100);
         hitMarkerSize = Math.clamp(hitMarkerSize, 3, 10);
         particleAmount = Math.clamp(particleAmount, 4, 48);
+        backgroundFps = Math.clamp(backgroundFps, 15, 60);
+        hitColorOpacity = Math.clamp(hitColorOpacity, 20, 100);
         if (combat == null) combat = new WidgetLayout(0.02f, 0.03f);
         if (player == null) player = new WidgetLayout(0.02f, 0.12f);
         if (location == null) location = new WidgetLayout(0.74f, 0.03f);

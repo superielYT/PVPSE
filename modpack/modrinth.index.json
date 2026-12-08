@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "game": "minecraft",
+  "versionId": "4.2.0",
+  "name": "PVPSE Performance",
+  "summary": "Clean, legit PvP HUD plus a pinned performance stack for Minecraft 26.1.2.",
+  "files": [
+    {"path":"mods/fabric-api-0.155.4+26.1.2.jar","hashes":{"sha1":"97b27a2b3fb487deec7388d17ad33ee9f62b3c7e","sha512":"db6bf7e28e8f1fb26bcd17408f82f747f61556b77a4b2635aa67fb22815523dba1bdfd1e05d8be126c154a4dc3e9988ab56adbdf06481a7d3168289981e3c60b"},"downloads":["https://cdn.modrinth.com/data/P7dR8mSH/versions/1Tj1Vv5F/fabric-api-0.155.4%2B26.1.2.jar"],"fileSize":2521383},
+    {"path":"mods/sodium-fabric-0.9.4+mc26.1.2.jar","hashes":{"sha1":"183ac335f5440958dbab52e1ffa7530abd846a66","sha512":"3ce85d6e3d551f2c5492e039ec5469e453b4da37e686756fe15f8b01666bd24418057259ee1a7f97510673f995ead93aa0d70504a3b0b9162e134af97e63f6e5"},"downloads":["https://cdn.modrinth.com/data/AANobbMI/versions/PpYtWuMk/sodium-fabric-0.9.4%2Bmc26.1.2.jar"],"fileSize":1965584},
+    {"path":"mods/lithium-fabric-0.24.7+mc26.1.2.jar","hashes":{"sha1":"7959f418969ee8bfe50c0f21f352ed08b382f133","sha512":"37240bdbf93c19fdc6aa632d89223639f0ef9d923ee1793b33d624946b0482cc972834049ed07d71db3494e16c9de68e755937aac7c4ac5d7291bd38c1425899"},"downloads":["https://cdn.modrinth.com/data/gvQqBUqZ/versions/Oqq8TOAV/lithium-fabric-0.24.7%2Bmc26.1.2.jar"],"fileSize":912821},
+    {"path":"mods/ferritecore-9.0.0-fabric.jar","hashes":{"sha1":"eac76ff0f3753422c61b2c44487d0d195d88d4bc","sha512":"d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584"},"downloads":["https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar"],"fileSize":72677},
+    {"path":"mods/ImmediatelyFast-Fabric-1.15.3+26.1.jar","hashes":{"sha1":"0bc5865bcb7f2f09d85559a58fccddcfd335f44d","sha512":"b665037aee8e76e330f068f640b340b97ce8c0c0e940dfccda8a5b00f772dfa9b2d20594bb950e4f2595b359ad3c27190a4d998da28d4507a9747ab507980d11"},"downloads":["https://cdn.modrinth.com/data/5ZwdcRci/versions/xOA9hbpf/ImmediatelyFast-Fabric-1.15.3%2B26.1.jar"],"fileSize":310057},
+    {"path":"mods/entityculling-fabric-1.12.2-mc26.1.jar","hashes":{"sha1":"9fb0383852907663ffc86a5d3aae02a19508d5bf","sha512":"f9810e9cf3d93461713e978c7395f661e36e2e52b31710a01bb1d942db6e5bc42de272d3323b7a549422bdd437accf0c127f7475fa0c29b4b6dbfd7aa2e10442"},"downloads":["https://cdn.modrinth.com/data/NNAgCjsB/versions/uX7jTLfw/entityculling-fabric-1.12.2-mc26.1.jar"],"fileSize":1521064},
+    {"path":"mods/krypton-0.3.0.jar","hashes":{"sha1":"2557a2dae9492ab98580a61fb9f209df7a90e733","sha512":"14233210283a76f3cf435a3b8ddbcbd65a858d2b1a10b88ff643c0a01486dfd2bf1843bd3456cd4fb86cbb3b06f2dea0c4e663b1976a48e96de16d3b5a707ec9"},"downloads":["https://cdn.modrinth.com/data/fQEb0iXm/versions/kYAGItyj/krypton-0.3.0.jar"],"fileSize":268664}
+  ],
+  "dependencies": {"minecraft":"26.1.2","fabric-loader":"0.19.3"}
+}

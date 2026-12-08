@@ -55,7 +55,7 @@ public final class ConfigManager {
             save(hudManager);
             return;
         }
-        if (profile.theme == null || !ThemeManager.getInstance().setTheme(profile.theme)) ThemeManager.getInstance().setTheme("ignite");
+        if (profile.theme == null || !ThemeManager.getInstance().setTheme(profile.theme)) ThemeManager.getInstance().setTheme("glass");
         ThemeManager.getInstance().setAppearance(profile.appearance);
         hudManager.elements().forEach(HudElement::resetSettings);
         if (profile.hud == null) return;

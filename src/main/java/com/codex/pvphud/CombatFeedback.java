@@ -22,6 +22,7 @@ final class CombatFeedback {
     private float previousHealth = -1.0F;
     private float hitMarkerLife;
     private float damageFlashLife;
+    private float killEffectLife;
 
     void tick(Minecraft client, HudConfig config) {
         if (client.player == null || client.level == null) {
@@ -59,12 +60,14 @@ final class CombatFeedback {
         if (killCandidate != null) {
             if (!killCandidate.isAlive() || killCandidate.getHealth() <= 0) {
                 if (config.showKillParticles) spawnParticles(config.particleAmount);
+                if (config.cleanKillEffect) killEffectLife = 1.0F;
                 killCandidate = null;
             } else if (--killWatchTicks <= 0 || killCandidate.isRemoved()) killCandidate = null;
         }
         hitMarkerLife = Math.max(0.0F, hitMarkerLife - 0.16F);
         if (com.codex.pvphud.render.RenderBudget.maximum()) particles.clear();
         damageFlashLife = Math.max(0.0F, damageFlashLife - 0.12F);
+        killEffectLife = Math.max(0.0F, killEffectLife - 0.06F);
         Iterator<Particle> it = particles.iterator();
         while (it.hasNext()) {
             Particle p = it.next();
@@ -100,6 +103,11 @@ final class CombatFeedback {
             line(context, cx + 2, cy + 2, cx + size + 1, cy + size + 1, color);
             line(context, cx + 2, cy - 2, cx + size + 1, cy - size - 1, color);
             line(context, cx - size, cy + size, cx - 2, cy + 2, color);
+        }
+        if(killEffectLife>0&&config.cleanKillEffect){
+            int alpha=Math.min(255,Math.round(255*killEffectLife));
+            int color=(alpha<<24)|(config.accentColor()&0xFFFFFF);
+            context.centeredText(Minecraft.getInstance().font,net.minecraft.network.chat.Component.literal("ELIMINATED"),cx,cy+24,color);
         }
 
         for (Particle p : particles) {
@@ -146,6 +154,7 @@ final class CombatFeedback {
         pendingTicks = 0;
         hitMarkerLife = 0;
         damageFlashLife = 0;
+        killEffectLife = 0;
         particles.clear();
     }
 

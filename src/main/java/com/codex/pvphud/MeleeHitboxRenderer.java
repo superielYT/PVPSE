@@ -46,22 +46,35 @@ public final class MeleeHitboxRenderer {
                 || !config.enabled || client.options.hideGui || client.screen != null
                 || client.player.isSpectator()
                 || (config.hideOnDebug && client.getDebugOverlay().showDebugScreen())) return;
+        Vec3 eye = client.player.getEyePosition();
+        float tick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        var outlines = new ArrayList<Outline>();
+        if (config.hitColor) {
+            int hitColor = (Math.round(config.hitColorOpacity * 2.55F) << 24) | 0xFF3650;
+            for (Entity target : client.level.getEntities(client.player, client.player.getBoundingBox().inflate(12),
+                    entity -> entity instanceof LivingEntity living && entity != client.player
+                            && living.isAlive() && living.hurtTime > 0 && client.player.hasLineOfSight(entity))) {
+                Vec3 smooth = target.getPosition(tick);
+                outlines.add(new Outline(target.getBoundingBox().move(smooth.x-target.getX(), smooth.y-target.getY(),
+                        smooth.z-target.getZ()).inflate(.018), hitColor, 2.5F));
+            }
+        }
         FeatureModule module = hudManager.feature(FeatureModule.Type.MELEE_HITBOXES).orElse(null);
-        if (module == null || !module.enabled()) return;
+        if (module == null || !module.enabled()) {
+            frame = new Frame(client.gameRenderer.getMainCamera().position(), List.copyOf(outlines));
+            return;
+        }
         var held = client.player.getMainHandItem();
         boolean mace = held.getItem() instanceof MaceItem;
         if (!(mace && config.hitboxMace) && !(held.is(ItemTags.SWORDS) && config.hitboxSwords)) return;
         double range = module.value();
         Entity selected = selectedTarget(client, range);
-        Vec3 eye = client.player.getEyePosition();
         List<Entity> targets = config.hitboxTargetOnly
                 ? (selected == null ? List.of() : List.of(selected))
                 : client.level.getEntities(client.player, client.player.getBoundingBox().inflate(range),
                     entity -> eligible(entity, client, eye, range)).stream()
                     .sorted(Comparator.comparingDouble(entity -> distanceSquared(eye, entity.getBoundingBox())))
                     .limit(32).toList();
-        float tick = client.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        var outlines = new ArrayList<Outline>();
         for (Entity target : targets) {
             if (!eligible(target, client, eye, range)) continue;
             Vec3 smooth = target.getPosition(tick);

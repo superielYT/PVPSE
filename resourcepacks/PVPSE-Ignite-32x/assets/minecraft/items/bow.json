@@ -3,65 +3,371 @@
     "type": "minecraft:condition",
     "property": "minecraft:using_item",
     "on_false": {
-      "type": "minecraft:model",
-      "model": "minecraft:item/bow"
+      "type": "minecraft:condition",
+      "property": "minecraft:component",
+      "predicate": "minecraft:enchantments",
+      "value": [
+        {
+          "enchantments": "minecraft:flame",
+          "levels": {
+            "min": 1
+          }
+        }
+      ],
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/bow_flame"
+      },
+      "on_false": {
+        "type": "minecraft:condition",
+        "property": "minecraft:component",
+        "predicate": "minecraft:enchantments",
+        "value": [
+          {
+            "enchantments": "minecraft:power",
+            "levels": {
+              "min": 1
+            }
+          }
+        ],
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bow_power"
+        },
+        "on_false": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bow"
+        }
+      }
     },
     "on_true": {
       "type": "minecraft:range_dispatch",
       "property": "minecraft:use_duration",
       "scale": 0.05,
       "fallback": {
-        "type": "minecraft:model",
-        "model": "minecraft:item/bow_pulling_0"
+        "type": "minecraft:condition",
+        "property": "minecraft:component",
+        "predicate": "minecraft:enchantments",
+        "value": [
+          {
+            "enchantments": "minecraft:flame",
+            "levels": {
+              "min": 1
+            }
+          }
+        ],
+        "on_true": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/bow_pulling_0_flame"
+        },
+        "on_false": {
+          "type": "minecraft:condition",
+          "property": "minecraft:component",
+          "predicate": "minecraft:enchantments",
+          "value": [
+            {
+              "enchantments": "minecraft:power",
+              "levels": {
+                "min": 1
+              }
+            }
+          ],
+          "on_true": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/bow_pulling_0_power"
+          },
+          "on_false": {
+            "type": "minecraft:model",
+            "model": "minecraft:item/bow_pulling_0"
+          }
+        }
       },
       "entries": [
         {
           "threshold": 0.15,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_1"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_1_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_1_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_1"
+              }
+            }
           }
         },
         {
           "threshold": 0.3,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_2"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_2_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_2_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_2"
+              }
+            }
           }
         },
         {
           "threshold": 0.45,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_3"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_3_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_3_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_3"
+              }
+            }
           }
         },
         {
           "threshold": 0.6,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_4"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_4_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_4_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_4"
+              }
+            }
           }
         },
         {
           "threshold": 0.75,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_5"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_5_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_5_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_5"
+              }
+            }
           }
         },
         {
           "threshold": 0.9,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_6"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_6_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_6_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_6"
+              }
+            }
           }
         },
         {
           "threshold": 1,
           "model": {
-            "type": "minecraft:model",
-            "model": "minecraft:item/bow_pulling_7"
+            "type": "minecraft:condition",
+            "property": "minecraft:component",
+            "predicate": "minecraft:enchantments",
+            "value": [
+              {
+                "enchantments": "minecraft:flame",
+                "levels": {
+                  "min": 1
+                }
+              }
+            ],
+            "on_true": {
+              "type": "minecraft:model",
+              "model": "minecraft:item/bow_pulling_7_flame"
+            },
+            "on_false": {
+              "type": "minecraft:condition",
+              "property": "minecraft:component",
+              "predicate": "minecraft:enchantments",
+              "value": [
+                {
+                  "enchantments": "minecraft:power",
+                  "levels": {
+                    "min": 1
+                  }
+                }
+              ],
+              "on_true": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_7_power"
+              },
+              "on_false": {
+                "type": "minecraft:model",
+                "model": "minecraft:item/bow_pulling_7"
+              }
+            }
           }
         }
       ]

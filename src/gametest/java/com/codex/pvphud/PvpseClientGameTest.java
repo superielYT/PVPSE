@@ -305,9 +305,6 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
                 var resource=mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace(path)).orElseThrow();
                 if(!resource.sourcePackId().contains("PVPSE-Ignite")) throw new AssertionError("Radiant asset not active: "+path);
             }
-            for(String cue:new String[]{"totem","pearl","break"})
-                if(!mc.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("pvpse","sounds/combat/"+cue+".ogg")).orElseThrow().sourcePackId().contains("PVPSE-Ignite"))
-                    throw new AssertionError("Custom sound not loaded: "+cue);
             for(String cue:new String[]{"item.totem.use","entity.ender_pearl.throw","entity.item.break"})
                 if(mc.getSoundManager().getSoundEvent(net.minecraft.resources.Identifier.withDefaultNamespace(cue))==null)
                     throw new AssertionError("Sound event missing: "+cue);

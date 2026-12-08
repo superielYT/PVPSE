@@ -81,6 +81,27 @@ export function drawArt(){
         c.ellipse(19,10,1.7,1.7,ink);c.ellipse(19,9.7,.85,.85,rgba(edge));
         c.ellipse(7,28,1.7,1.7,ink);c.ellipse(7,27.8,.8,.8,rgba(base));
     });
+    // Mini BedWars tools share one readable silhouette and stay out of the first-person view.
+    for(const [material,base,edge]of materials)for(const tool of ['pickaxe','shovel','hoe'])add('item/'+material+'_'+tool,
+        material.toUpperCase()+' '+tool.toUpperCase(),c=>{
+        const dark=mix(rgba(base),ink,.58),bright=rgba(edge);
+        c.line([7,28],[22,9],4.2,ink);c.line([7,28],[22,9],2.2,rgba('#6e5360'));
+        for(let i=0;i<4;i++)c.line([8+i*2,26-i*2.5],[10+i*2,27-i*2.5],.65,bright);
+        if(tool==='pickaxe'){
+            c.poly([[9,9],[13,5],[21,3],[28,6],[30,10],[27,12],[23,9],[16,10],[12,14],[9,13]],ink);
+            c.poly([[11,9],[14,6.5],[21,4.7],[27,7],[28.2,9.3],[26.5,10.2],[22.5,7.8],[16,9],[12,12.5]],rgba(base));
+            c.line([14,7],[21,5.2],.75,bright);c.line([23,6.2],[27,8],.65,bright);
+        }else if(tool==='shovel'){
+            c.poly([[17,8],[21,3],[27,4],[30,9],[27,15],[22,18],[17,14],[15,10]],ink);
+            c.poly([[18.2,8.5],[21.5,4.7],[26,5.4],[28.3,9.2],[26,13.8],[22.2,16],[18.5,13.3],[16.8,10]],rgba(base));
+            c.line([21,5.5],[26,6.2],.7,bright);c.line([27,8],[26,12],.65,bright);
+        }else{
+            c.poly([[12,8],[15,4],[24,4],[29,7],[28,11],[23,10],[20,8],[15,10]],ink);
+            c.poly([[14,8],[16,5.5],[23.5,5.5],[27.5,7.5],[27,9.2],[23.5,8.5],[20.5,6.8],[16,8.7]],rgba(base));
+            c.line([16,6],[23,6],.7,bright);
+        }
+        c.ellipse(7,28,1.7,1.7,ink);c.ellipse(7,27.8,.8,.8,dark);
+    });
     for(const kind of ['apple','golden_apple','enchanted_golden_apple'])add('item/'+kind,kind==='apple'?'APPLE':kind==='golden_apple'?'GOLD APPLE':'ENCHANTED',c=>{
         const enchanted=kind==='enchanted_golden_apple',normal=kind==='apple';
         const dark=rgba(enchanted?'#593959':normal?'#602d43':'#76502c');

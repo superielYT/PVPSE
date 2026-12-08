@@ -41,6 +41,7 @@ public final class PvpHudClient implements ClientModInitializer {
     public boolean cleanHotbarEnabled() { return nativeHudVisible() && config.cleanHotbar; }
     public int armorWarningThreshold() { return config == null ? 15 : config.armorWarningPercent; }
     public boolean armorWarningsEnabled() { return config != null && config.showArmorWarning; }
+    public boolean projectileTrajectoryEnabled() { return nativeHudVisible() && config.projectileTrajectory; }
 
     private static final Identifier HUD_ID = Identifier.fromNamespaceAndPath("pvp_hud_client", "hud");
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("pvp_hud_client", "controls"));
@@ -48,6 +49,7 @@ public final class PvpHudClient implements ClientModInitializer {
     private final CpsTracker cps = new CpsTracker();
     private final CombatFeedback combatFeedback = new CombatFeedback();
     private final ArmorWarningSound armorSound = new ArmorWarningSound();
+    private final BackgroundFpsLimiter backgroundFps = new BackgroundFpsLimiter();
     private final HudManager hudManager = new HudManager();
     private final ConfigManager profileManager = new ConfigManager();
     private HudConfig config;
@@ -60,6 +62,7 @@ public final class PvpHudClient implements ClientModInitializer {
     private KeyMapping zoomKey;
     private KeyMapping waypointKey;
     private KeyMapping fullbrightKey;
+    private MovementToggles movement;
     private int profileSaveTicks;
     private Double previousDamageTilt;
     private Integer previousFov;
@@ -102,6 +105,7 @@ public final class PvpHudClient implements ClientModInitializer {
         zoomKey = registerKey("key.pvp_hud_client.zoom", GLFW.GLFW_KEY_Z);
         waypointKey = registerKey("key.pvp_hud_client.waypoint", GLFW.GLFW_KEY_B);
         fullbrightKey = registerKey("key.pvp_hud_client.fullbright", GLFW.GLFW_KEY_V);
+        movement = new MovementToggles(CATEGORY);
         FeatureKeybinds.register(FeatureModule.Type.ZOOM, zoomKey);
         FeatureKeybinds.register(FeatureModule.Type.WAYPOINT, waypointKey);
         FeatureKeybinds.register(FeatureModule.Type.FULLBRIGHT, fullbrightKey);
@@ -109,6 +113,8 @@ public final class PvpHudClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             FrameMonitor.cancel(client);
+            backgroundFps.restore(client);
+            movement.reset(client);
             config.save();
             profileManager.save(hudManager);
             if (previousFov != null) client.options.fov().set(previousFov);
@@ -118,6 +124,7 @@ public final class PvpHudClient implements ClientModInitializer {
         });
         MeleeHitboxRenderer.register(hudManager, config);
         BlockOverlayRenderer.register(hudManager, config);
+        ProjectileTrajectoryRenderer.register();
         registerHudElements();
     }
 
@@ -146,6 +153,8 @@ public final class PvpHudClient implements ClientModInitializer {
         FrameMonitor.tick(client);
         SaturationState.tick(client);
         performance.initialize(client);
+        backgroundFps.tick(client, config);
+        movement.tick(client, config);
         cps.tick(client);
         WaypointManager.getInstance().tick(client);
         combatFeedback.tick(client, config);

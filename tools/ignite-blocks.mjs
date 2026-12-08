@@ -16,9 +16,19 @@ export function drawBlocks(){
                 }
             }
         }else if(kind==='wool'){
-            for(let y=0;y<32;y+=4)for(let x=0;x<32;x+=4){
-                box(x,y,3,1,mix(color,rgba('#ffffff'),.05));box(x+3,y+1,1,3,mix(color,shade,.45));
+            // Broad, calm weave: team colours stay readable while bridging in BedWars.
+            for(let y=0;y<32;y+=8)for(let x=0;x<32;x+=8){
+                box(x+1,y+1,6,1,mix(color,rgba('#ffffff'),.055));
+                box(x+6,y+2,1,5,mix(color,shade,.30));
+                box(x+2,y+6,4,1,mix(color,shade,.17));
             }
+            box(0,0,32,.7,mix(color,shade,.32));box(0,31.3,32,.7,mix(color,shade,.32));
+            box(0,0,.7,32,mix(color,shade,.32));box(31.3,0,.7,32,mix(color,shade,.32));
+        }else if(kind==='concrete'){
+            // Near-flat competitive texture with a restrained tile edge; no noisy speckles.
+            box(0,0,32,1,mix(color,rgba('#ffffff'),.045));
+            box(0,31,32,1,mix(color,shade,.28));box(31,0,1,32,mix(color,shade,.28));
+            box(0,0,1,32,mix(color,shade,.12));
         }else if(kind==='brick'){
             for(let y=0;y<32;y+=8){box(0,y,32,1,shade);box(0,y+1,32,1,mix(color,rgba('#ffffff'),.1));
                 for(let x=(y/8%2)*8;x<32;x+=16)box(x,y,1,8,shade);}
@@ -42,7 +52,8 @@ export function drawBlocks(){
         for(let y=0;y<128;y++)for(let x=0;x<128;x++){
             const at=(y*128+x)*4,ix=Math.floor(x/4),iy=Math.floor(y/4);
             const hash=((ix*374761393+iy*668265263)^(ix*iy*1274126177))>>>0;
-            const n=((hash^(hash>>>13))%13)-6,detail=kind==='plank'?n*.55:kind==='wool'?n*.35:n*.8;
+            const n=((hash^(hash>>>13))%13)-6;
+            const detail=kind==='concrete'?n*.10:kind==='wool'?n*.18:kind==='plank'?n*.35:n*.55;
             for(let k=0;k<3;k++)pixels[at+k]=Math.max(0,Math.min(255,pixels[at+k]+detail));
         }
         sprites.push({name:'block/'+name,label:name.toUpperCase().replaceAll('_',' '),canvas:c});
@@ -74,7 +85,7 @@ export function drawBlocks(){
     const colors=[['white','#e4e8e8'],['orange','#e6a064'],['magenta','#bd7fbc'],['light_blue','#8bc7df'],
         ['yellow','#efd37a'],['lime','#a8cb7f'],['pink','#e6acbf'],['gray','#555c6a'],['light_gray','#b1b5bd'],
         ['cyan','#589ba7'],['purple','#9676b6'],['blue','#667fae'],['brown','#92715b'],['green','#7e9560'],['red','#c66c78'],['black','#303746']];
-    for(const [id,col]of colors){add(id+'_concrete',col);add(id+'_terracotta',col);}
+    for(const [id,col]of colors){add(id+'_concrete',col,'concrete');add(id+'_terracotta',col);}
     for(const [id,col]of [['diamond','#48cddd'],['emerald','#40b279'],['gold','#e8c05a'],['iron','#d5dbe0'],
         ['copper','#c17c5c'],['netherite','#514954'],['lapis','#3f69a5'],['redstone','#b43a44'],['coal','#343741']])add(id+'_block',col,'brick');
     const natural=(name,draw)=>{const c=new Canvas();draw(c);sprites.push({name:'block/'+name,label:name.toUpperCase().replaceAll('_',' '),canvas:c});};

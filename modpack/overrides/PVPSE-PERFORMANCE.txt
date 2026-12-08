@@ -1,0 +1,5 @@
+PVPSE Performance 4.2.0
+
+Pinned, client-side performance stack: Fabric API, Sodium, Lithium, FerriteCore,
+ImmediatelyFast, EntityCulling and Krypton. PVPSE itself is included in overrides/mods.
+No combat mechanics, reach, packets or server decisions are changed.

@@ -1,3 +1,17 @@
+# PVPSE v4.2.0 — Smooth PvP Performance
+
+- Context-only pearl and golden-apple cooldown bars, armor danger warnings, adaptive crosshair feedback and potion timelines.
+- Real frametime-spike warnings based on measured frame intervals plus a compact BedWars iron/gold/diamond/emerald counter.
+- Local bow/pearl trajectory preview with a block-collision endpoint. This is visual only and never changes aim, velocity or packets.
+- Clean elimination flash and particles.
+- Toggle Sprint (`U`) and Toggle Sneak (`J`) use vanilla movement state, have independent switches and reset safely when leaving a world.
+- Optional Hit Color draws a smooth high-contrast red outline around recently damaged visible entities, with adjustable opacity and no reach or packet changes.
+- Background 30 FPS mode temporarily caps an unfocused game and restores the player's own cap on focus. Existing real frametime, average FPS, 1% low and p95/p99 benchmark tools remain included.
+- New `PVPSE-Performance-4.2.0.mrpack` bundles PVPSE with pinned Minecraft 26.1.2 builds of Fabric API, Sodium, Lithium, FerriteCore, ImmediatelyFast, EntityCulling and Krypton.
+- Starts from the full v4.1 HUD Editor Pro, saturation sync, food/container previews and Radiant resource-pack feature set.
+
+---
+
 # PVPSE v4.1.0 — HUD Editor Pro
 
 - Restores held-food forecasts, shulker/bundle previews, AppleSkin-compatible server saturation sync and the Radiant resource pack improvements alongside 4.0 combat features.

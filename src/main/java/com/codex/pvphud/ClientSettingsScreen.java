@@ -102,13 +102,15 @@ final class ClientSettingsScreen extends Screen {
                 toggle(x(),y,w(),"Enemy health",()->config.enemyHealth,v->config.enemyHealth=v);
                 toggle(x(),y+22,w(),"Enemy totem pops",()->config.enemyTotemPops,v->config.enemyTotemPops=v);
                 toggle(x(),y+44,w(),"Shield cooldown",()->config.showShieldCooldown,v->config.showShieldCooldown=v);
+                toggle(x(),y+66,w(),"Pearl & gapple cooldowns",()->config.itemCooldowns,v->config.itemCooldowns=v);
             }
             case ITEMS -> {
                 toggle(x(),y+88,half,"Fast XP",()->config.fastXp,v->config.fastXp=v);
                 number(x()+half+6,y+88,half,"XP interval ticks",()->config.xpUseInterval,v->config.xpUseInterval=v,1,4,1);
                 toggle(x(), y, w(), "Container previews", () -> config.containerPreviews, v -> config.containerPreviews = v);
                 toggle(x(), y + 22, w(), "Held food preview", () -> config.foodPreview, v -> config.foodPreview = v);
-                toggle(x(), y + 66, w(), "Clean hotbar", () -> config.cleanHotbar, v -> config.cleanHotbar = v);
+                toggle(x(), y + 66, half, "Clean hotbar", () -> config.cleanHotbar, v -> config.cleanHotbar = v);
+                toggle(x()+half+6, y + 66, half, "BedWars resources", () -> config.bedwarsResources, v -> config.bedwarsResources = v);
                 action(x(), y + 44, w(), "MIDNIGHT EMBER", () -> {
                     ThemeManager.getInstance().setTheme("midnight"); profiles.save(hud); rebuildWidgets();
                 });
@@ -121,6 +123,8 @@ final class ClientSettingsScreen extends Screen {
                 number(x() + half + 6, y + 44, half, "Durability %", () -> config.armorWarningPercent, v -> config.armorWarningPercent = v, 5, 50, 5);
                 toggle(x(), y + 66, half, "Armor sound", () -> config.armorWarningSound, v -> config.armorWarningSound = v);
                 number(x() + half + 6, y + 66, half, "Sound volume %", () -> config.armorSoundVolume, v -> config.armorSoundVolume = v, 0, 100, 10);
+                toggle(x(), y + 88, half, "Toggle Sprint", () -> config.toggleSprintEnabled, v -> config.toggleSprintEnabled = v);
+                toggle(x() + half + 6, y + 88, half, "Toggle Sneak", () -> config.toggleSneakEnabled, v -> config.toggleSneakEnabled = v);
             }
             case AIM -> {
                 toggle(x(), y, w(), "Cooldown circle", () -> config.cooldownRing, v -> config.cooldownRing = v);
@@ -138,6 +142,7 @@ final class ClientSettingsScreen extends Screen {
                     }
                     profiles.save(hud);
                 });
+                toggle(x(), y + 88, w(), "Projectile trajectory", () -> config.projectileTrajectory, v -> config.projectileTrajectory = v);
             }
             case HITBOX -> {
                 number(x(), y + 88, w(), "Background opacity %", () -> config.hitboxBackgroundOpacity,
@@ -161,10 +166,10 @@ final class ClientSettingsScreen extends Screen {
                 number(x() + half + 6, y + 22, half, "Flash %", () -> config.damageFlashOpacity, v -> config.damageFlashOpacity = v, 10, 100, 10);
                 toggle(x(), y + 44, half, "Kill particles", () -> config.showKillParticles, v -> config.showKillParticles = v);
                 number(x() + half + 6, y + 44, half, "Particles", () -> config.particleAmount, v -> config.particleAmount = v, 4, 48, 4);
-                action(x(), y + 66, w(), "MINIMAL EFFECTS", () -> {
-                    config.showDamageFlash = false; config.showKillParticles = false;
-                    config.showHitMarker = true; config.save(); rebuildWidgets();
-                });
+                toggle(x(), y + 66, half, "Clean kill effect", () -> config.cleanKillEffect, v -> config.cleanKillEffect = v);
+                toggle(x()+half+6, y + 66, half, "Potion timeline", () -> config.potionTimeline, v -> config.potionTimeline = v);
+                toggle(x(), y + 88, half, "Hit color", () -> config.hitColor, v -> config.hitColor = v);
+                number(x() + half + 6, y + 88, half, "Hit color %", () -> config.hitColorOpacity, v -> config.hitColorOpacity = v, 20, 100, 10);
             }
             case STYLE -> {
                 var style = ThemeManager.getInstance().appearance();
@@ -199,9 +204,10 @@ final class ClientSettingsScreen extends Screen {
                 action(x(), y + 22, half, "Balanced", () -> { performance.setMode(minecraft, PerformanceMode.BALANCED); rebuildWidgets(); });
                 action(x() + half + 6, y + 22, half, "Max FPS", () -> { performance.setMode(minecraft, PerformanceMode.MAX); rebuildWidgets(); });
                 action(x(), y + 44, w(), "Restore previous settings", () -> { performance.setMode(minecraft, PerformanceMode.OFF); rebuildWidgets(); });
-                toggle(x(), y + 66, w(), "Light HUD", () -> config.performanceLightHud, v -> {
+                toggle(x(), y + 66, half, "Light HUD", () -> config.performanceLightHud, v -> {
                     config.performanceLightHud = v; performance.refreshBudget();
                 });
+                toggle(x() + half + 6, y + 66, half, "Background 30 FPS", () -> config.backgroundFpsLimit, v -> config.backgroundFpsLimit = v);
             }
             case PROFILES -> {
                 action(x(), y, w(), "Profile: " + profiles.activeProfile() + " >", () -> {

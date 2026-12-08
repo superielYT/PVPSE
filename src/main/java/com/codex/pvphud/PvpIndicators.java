@@ -4,6 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 /** Local player information only; no target scanning or server actions. */
 final class PvpIndicators {
@@ -31,6 +33,15 @@ final class PvpIndicators {
                 c.fill(cx-12,cy+19,cx-12+Math.round(24*(1-remaining)),cy+22,0xFF60A5FA);
             }
         }
+        if (config.itemCooldowns) {
+            int cooldownY=cy+25;
+            cooldown(c,client,Items.ENDER_PEARL,"PEARL",cx,cooldownY,0xFF82D8FF);
+            cooldown(c,client,Items.GOLDEN_APPLE,"GAPPLE",cx,cooldownY+8,0xFFFFD65A);
+            cooldown(c,client,Items.ENCHANTED_GOLDEN_APPLE,"GAPPLE",cx,cooldownY+8,0xFFFFD65A);
+        }
+        if(config.potionTimeline) potionTimeline(c,client);
+        if(config.bedwarsResources) resources(c,client);
+        if(config.frameSpikeWarning) frameSpike(c,client,cx);
         int y = Math.max(8, c.guiHeight() / 5);
         if (config.showLowHealthWarning && client.player.isAlive()
                 && client.player.getHealth() <= config.lowHealthThreshold) {
@@ -51,6 +62,46 @@ final class PvpIndicators {
                 warning(c, client, "ARMOR LOW  " + lowest + "%", cx, y, 0xFFFFB454);
             }
         }
+    }
+
+    private static void cooldown(GuiGraphicsExtractor c,Minecraft client,Item item,String label,int cx,int y,int color){
+        var stack=item.getDefaultInstance();
+        if(!client.player.getCooldowns().isOnCooldown(stack))return;
+        float remaining=client.player.getCooldowns().getCooldownPercent(stack,0);
+        int width=34,x=cx-width/2;
+        c.fill(x,y,x+width,y+6,0xD0181D26);c.fill(x,y,x+Math.round(width*(1-remaining)),y+6,color);
+        c.centeredText(client.font,Component.literal(label),cx,y-8,color);
+    }
+
+    private static void potionTimeline(GuiGraphicsExtractor c,Minecraft client){
+        int y=54;
+        for(var effect:client.player.getActiveEffects().stream().filter(e->e.showIcon()).limit(5).toList()){
+            int duration=Math.max(0,effect.getDuration()),width=Math.min(64,Math.max(8,duration/20));
+            int color=effect.getEffect().value().isBeneficial()?0xFF62D99B:0xFFFF6B7A;
+            int x=c.guiWidth()-70;c.fill(x,y,x+64,y+3,0xA0181D26);c.fill(x,y,x+width,y+3,color);y+=6;
+        }
+    }
+
+    private static void resources(GuiGraphicsExtractor c,Minecraft client){
+        int iron=count(client,Items.IRON_INGOT),gold=count(client,Items.GOLD_INGOT),diamond=count(client,Items.DIAMOND),emerald=count(client,Items.EMERALD);
+        if(iron+gold+diamond+emerald==0)return;
+        String text="Fe "+iron+"   Au "+gold+"   D "+diamond+"   E "+emerald;
+        int cx=c.guiWidth()/2,y=c.guiHeight()-61,half=client.font.width(text)/2+7;
+        c.fill(cx-half,y-3,cx+half,y+11,0xC0181D26);c.centeredText(client.font,Component.literal(text),cx,y,0xFFF1F5F9);
+    }
+
+    private static int count(Minecraft client,Item item){
+        int total=0;var inventory=client.player.getInventory();
+        for(int i=0;i<inventory.getContainerSize();i++)if(inventory.getItem(i).is(item))total+=inventory.getItem(i).getCount();
+        return total;
+    }
+
+    private static void frameSpike(GuiGraphicsExtractor c,Minecraft client,int cx){
+        double[] recent=FrameMonitor.recent();if(recent.length<20)return;
+        double last=recent[recent.length-1],average=FrameMonitor.stats().averageMs();
+        if(last<Math.max(28,average*2.5))return;
+        String text="FRAME SPIKE  "+Math.round(last)+" ms";int half=client.font.width(text)/2+7;
+        c.fill(cx-half,7,cx+half,21,0xD0181D26);c.centeredText(client.font,Component.literal(text),cx,10,0xFFFFB454);
     }
 
     private static void warning(GuiGraphicsExtractor c, Minecraft client, String message, int cx, int y, int color) {

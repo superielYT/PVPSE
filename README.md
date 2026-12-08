@@ -1,4 +1,6 @@
-# PVPSE 4.1 — HUD Editor Pro
+# PVPSE 4.2 — Smooth PvP Performance
+
+Context-aware combat tools include item cooldowns, armor danger warnings, adaptive crosshair feedback, potion timelines, frametime-spike detection, BedWars resource counts and a visual-only projectile trajectory preview.
 
 Download the current client and ready-to-install resource packs from [GitHub Releases](https://github.com/superielYT/PVPSE/releases/latest).
 Enable **one** Ignite ZIP above other packs: Smooth 32x for detail or Lite 16x for smaller block/item textures.

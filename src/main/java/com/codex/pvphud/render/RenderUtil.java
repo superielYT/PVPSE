@@ -23,6 +23,12 @@ public final class RenderUtil {
         }
         if (width > 12) {
             context.fill(x + 5, y, x + width - 5, y + 1, ColorUtil.withAlpha(0xFFFFFF, opacity / 14));
+            if ("glass".equals(theme.id()) && !RenderBudget.lightweight()) {
+                // Inner rim and cool lower reflection sell the glass depth without a costly blur pass.
+                context.fill(x + 1, y + 5, x + 2, y + height - 4, ColorUtil.withAlpha(0xDDF4FF, Math.max(12, opacity / 5)));
+                context.fill(x + 5, y + height - 2, x + width - 5, y + height - 1,
+                        ColorUtil.withAlpha(theme.accentSecondary(), Math.max(10, opacity / 6)));
+            }
             if (accents) {
                 // A short ember signature instead of two full-width decorative lines.
                 context.fill(x + 6, y, x + Math.min(width - 6, 22), y + 1,

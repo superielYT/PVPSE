@@ -4,7 +4,6 @@ import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {deflateSync,inflateSync} from 'node:zlib';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
 import {drawArt} from './ignite-art.mjs';
 import {drawGui} from './ignite-gui.mjs';
 import {drawBooks,enchantments} from './ignite-books-reforged.mjs';
@@ -62,10 +61,11 @@ function validatePNG(data){
     const w=data.readUInt32BE(16),h=data.readUInt32BE(20);
     assert.equal(inflateSync(Buffer.concat(parts)).length,h*(w*4+1));
 }
-if(['totem','pearl','break'].some(name=>!existsSync(join(root,'assets/sounds',name+'.ogg.b64'))))execFileSync(process.execPath,[join(root,'tools/make-ignite-sounds.mjs')],{stdio:'inherit'});
+const combatSounds=['totem','pearl','break'];
+const hasCombatSounds=combatSounds.every(name=>existsSync(join(root,'assets/sounds',name+'.ogg.b64')));
 const blocks=drawBlocks();
 const baseArt=[...drawArt().filter(a=>!['item/mace','item/end_crystal'].includes(a.name)),...drawCombatArt(),...drawBooks(),...blocks];
-assert.equal(baseArt.length,232);
+assert.equal(baseArt.length,253);
 const radiant=drawRadiantBlocks(),variants=drawWeaponVariants(baseArt);
 const art=[...new Map([...baseArt,...radiant.textures,...variants].map(sprite=>[sprite.name,sprite])).values()];
 assert.equal(new Set(art.map(a=>a.name)).size,art.length);
@@ -89,12 +89,12 @@ for(const size of [32,16]){
     }
     for(const sprite of drawParticles())asset('assets/minecraft/textures/'+sprite.name+'.png',png(size,size,sprite.canvas.resolve(size)));
     for(const ore of radiant.models)json('assets/minecraft/models/block/'+ore.name+'.json',ore.json);
-    for(const name of ['totem','pearl','break']){
+    for(const name of hasCombatSounds?combatSounds:[]){
         const data=Buffer.from(readFileSync(join(root,'assets/sounds',name+'.ogg.b64'),'utf8').trim(),'base64');
         assert.equal(data.subarray(0,4).toString(),'OggS');assert.ok(data.includes(Buffer.from('vorbis')));
         asset('assets/pvpse/sounds/combat/'+name+'.ogg',data);
     }
-    json('assets/minecraft/sounds.json',Object.fromEntries([
+    if(hasCombatSounds)json('assets/minecraft/sounds.json',Object.fromEntries([
         ['item.totem.use','totem',.8],['entity.ender_pearl.throw','pearl',.85],['entity.item.break','break',.8]
     ].map(([event,name,volume])=>[event,{replace:true,sounds:[{name:'pvpse:combat/'+name,volume}]}])));
     asset('pack.png',png(64,64,icons.resolve(64)));
@@ -160,8 +160,8 @@ for(const size of [32,16]){
     json('assets/minecraft/items/shield.json',{model:{type:'minecraft:condition',property:'minecraft:using_item',on_true:shield(true),on_false:shield(false),
         transformation:{left_rotation:[0,0,0,1],right_rotation:[0,0,0,1],scale:[1,-1,-1],translation:[0,0,0]}}});
     asset('LICENSE',readFileSync(join(root,'LICENSE')));
-    asset('README.txt','PVPSE Ignite Reforged '+size+'x '+edition+' - Minecraft Java 26.1.2\n\nOriginal forged short swords and axes, lucky-cat totem, moonstone pearl, cute apples and PvP essentials. Dark hotbar, buttons, inventory, chest and crafting GUI. '+blockCount+' coordinated block textures with 18 native glowing ore models, 60 enchantment weapon variants, 27 quieter particle textures and three original sound cues, illustrated enchantment books, enchantment-specific maces, animated low fire and soul fire, detailed native sun/moons and a photographic custom sky (see SKY.txt for loader requirements). Unique covers for all 43 vanilla enchantments, including Lunge. Native component predicates work at any level, including combined books (first matching enchantment in BOOKS.txt wins). No CIT, OptiFine or renaming required.\n\nEight native bow charge stages: green at 20 ticks. Low shields preserve vanilla banners.\n\nInstall the ZIP in resourcepacks and enable ONE Ignite edition above other packs. Smooth 32x has richer detail; Lite 16x uses smaller textures. GUI stays at its native dimensions. No reach, damage or attack timing changes.\n\nCopyright: see LICENSE.\n');
-    asset('RADIANT.txt','PVPSE Ignite Radiant 3.6\n'+blockCount+' block textures, 60 weapon variants and 18 ore models with native light_emission=15 mineral facets. Stone remains normally shaded. No shader/OptiFine/mod is needed for ore glow; it neither casts light nor reveals covered ores. The photographic sky still needs Skyboxify (SKY.txt).\n\nSword priority: Fire Aspect > Sharpness > Smite > Bane. Axe: Efficiency > Sharpness. Bow: Flame > Power, all charge stages retained. Mace: Breach > Density > Wind Burst. Enchantment components work at every level without renaming/CIT.\n\nThree original quiet sound cues replace totem use, pearl throw and item break (tools and armor). Smaller crit, enchanted-hit, damage, potion and totem particles preserve native colors and timing. Dark GUI includes inventory, chest, crafting, shulkers and furnace family.\n');
+    asset('README.txt','PVPSE Ignite Reforged '+size+'x '+edition+' - Minecraft Java 26.1.2\n\nOriginal forged short swords and axes, lucky-cat totem, moonstone pearl, cute apples and PvP essentials. Dark hotbar, buttons, inventory, chest and crafting GUI. '+blockCount+' coordinated block textures with 18 native glowing ore models, 60 enchantment weapon variants, 27 quieter particle textures, illustrated enchantment books, enchantment-specific maces, animated low fire and soul fire, detailed native sun/moons and a photographic custom sky (see SKY.txt for loader requirements). Unique covers for all 43 vanilla enchantments, including Lunge. Native component predicates work at any level, including combined books (first matching enchantment in BOOKS.txt wins). No CIT, OptiFine or renaming required.\n\nEight native bow charge stages: green at 20 ticks. Low shields preserve vanilla banners.\n\nInstall the ZIP in resourcepacks and enable ONE Ignite edition above other packs. Smooth 32x has richer detail; Lite 16x uses smaller textures. GUI stays at its native dimensions. No reach, damage or attack timing changes.\n\nCopyright: see LICENSE.\n');
+    asset('RADIANT.txt','PVPSE Ignite Radiant 3.6\n'+blockCount+' block textures, 60 weapon variants and 18 ore models with native light_emission=15 mineral facets. Stone remains normally shaded. No shader/OptiFine/mod is needed for ore glow; it neither casts light nor reveals covered ores. The photographic sky still needs Skyboxify (SKY.txt).\n\nSword priority: Fire Aspect > Sharpness > Smite > Bane. Axe: Efficiency > Sharpness. Bow: Flame > Power, all charge stages retained. Mace: Breach > Density > Wind Burst. Enchantment components work at every level without renaming/CIT.\n\nSmaller crit, enchanted-hit, damage, potion and totem particles preserve native colors and timing. Dark GUI includes inventory, chest, crafting, shulkers and furnace family.\n');
     asset('BOOKS.txt','Book cover priority for combined books (top first):\n'+enchantments.map(([id,code])=>code+' - '+id).join('\n')+'\nUnknown/modded enchantments use the generic cover. Levels and tooltips remain vanilla.\n');
     assert.ok(files.size>320);
     asset('REFORGED.txt','PVPSE Ignite Reforged 3.1\n'+blocks.length+' upgraded block textures, 43 illustrated enchantment covers, native enchanted mace variants, blue diamond gear, lower banner-compatible shield, animated low fire and soul fire, round sun and eight detailed moons. Original generated cloud sky: see SKY.txt for the separate loader requirement. Reference images guide the style; no third-party pack assets are redistributed.\n');

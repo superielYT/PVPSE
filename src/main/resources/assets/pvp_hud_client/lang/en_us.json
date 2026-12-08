@@ -2,6 +2,8 @@
   "category.pvp_hud_client.controls": "PvP HUD Client",
   "key.pvp_hud_client.toggle_hud": "Toggle PvP HUD",
   "key.pvp_hud_client.open_config": "Open PVPSE menu",
+  "key.pvp_hud_client.toggle_sprint": "Toggle Sprint",
+  "key.pvp_hud_client.toggle_sneak": "Toggle Sneak",
   "screen.pvp_hud_client.config": "PvP HUD Settings",
   "screen.pvp_hud_client.editor": "PvP HUD Editor",
   "screen.pvp_hud_client.editor_hint": "Drag widgets to move | Click X to hide | Settings for more options",
