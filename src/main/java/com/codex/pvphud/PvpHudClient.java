@@ -73,6 +73,7 @@ public final class PvpHudClient implements ClientModInitializer {
         instance = this;
         SaturationNetworking.register();
         config = HudConfig.load();
+        PvpAudio.configure(config);
         performance = new PerformanceController(config);
         profileManager.load(hudManager);
         toggleHudKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -92,7 +93,7 @@ public final class PvpHudClient implements ClientModInitializer {
             if (screen instanceof net.minecraft.client.gui.screens.TitleScreen
                     || screen instanceof net.minecraft.client.gui.screens.PauseScreen) {
                 net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(
-                        com.codex.pvphud.gui.PvpButton.styled(net.minecraft.network.chat.Component.literal("PVPSE"),
+                        com.codex.pvphud.gui.PvpButton.styled(net.minecraft.network.chat.Component.literal("PVPSE v5"),
                                 button -> openMenu(screen)).bounds(8, 8, 86, 20).build());
             }
         });
@@ -179,7 +180,7 @@ public final class PvpHudClient implements ClientModInitializer {
             joinHintShown = true;
             profileManager.initializeLayout(client, hudManager);
             client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "PVPSE loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
+                    "PVPSE v5 Complete loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
                             + (config.enabled ? "ON" : "OFF") + " | Use Restore HUD if hidden"));
         }
         while (toggleHudKey.consumeClick()) {

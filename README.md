@@ -1,4 +1,9 @@
-# PVPSE 4.2 — Smooth PvP Performance
+# PVPSE v5 — Complete Client Mod
+
+PVPSE v5 combines the complete client, rate-limited audio feedback and the
+Ignite Reforged 32x Smooth visual pack in a single mod JAR. Install one PVPSE
+file in `mods`; the built-in visual resources load with the mod. Fabric Loader
+and Fabric API remain required platform dependencies.
 
 Context-aware combat tools include item cooldowns, armor danger warnings, adaptive crosshair feedback, potion timelines, frametime-spike detection, BedWars resource counts and a visual-only projectile trajectory preview.
 
@@ -31,9 +36,9 @@ Save configurations, change colors, edit layouts, and create your own personal s
 Designed for players who want a clean, powerful, and customizable Minecraft client.
 PVPSE Client - Your Minecraft. Your Style. Your Control. ??
 
-## Installation (v4.1.0)
+## Installation (v5.0.0)
 
-Requires Minecraft **26.1.2**, Fabric Loader **0.19.3+**, Fabric API **0.155.2+26.1.2 or newer for 26.1.2** and Java **25**. Place PVPSE-4.1.0.jar in your Minecraft mods folder alongside Fabric API.
+Requires Minecraft **26.1.2**, Fabric Loader **0.19.3+**, Fabric API **0.155.2+26.1.2 or newer for 26.1.2** and Java **25**. Place `PVPSE-5.0.0.jar` in your Minecraft mods folder alongside Fabric API. Remove older PVPSE JARs and disable separate Ignite packs to avoid duplicate resource overrides. The integrated edition is the higher-detail 32x Smooth variant.
 
 ## New in 4.1
 

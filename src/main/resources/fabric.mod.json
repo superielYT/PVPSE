@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "pvp_hud_client",
   "version": "${version}",
-  "name": "PVPSE",
-  "description": "A lightweight, legit PvP HUD client mod for Fabric.",
+  "name": "PVPSE v5 — Complete Client",
+  "description": "A complete, legit Fabric PvP client with HUD, profiles, performance tools, audio feedback and integrated Ignite 32x Smooth visuals.",
   "authors": [
     "superielYT"
   ],

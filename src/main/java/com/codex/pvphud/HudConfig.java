@@ -62,6 +62,10 @@ final class HudConfig {
     boolean showArmorWarning = true;
     boolean armorWarningSound = true;
     int armorSoundVolume = 60;
+    boolean soundEffects = true;
+    boolean menuSounds = true;
+    boolean combatSounds = true;
+    int soundVolume = 55;
     int lowHealthThreshold = 6;
     int armorWarningPercent = 15;
     int damageFlashOpacity = 60;
@@ -150,6 +154,7 @@ final class HudConfig {
         lowHealthThreshold = Math.clamp(lowHealthThreshold, 2, 16);
         armorWarningPercent = Math.clamp(armorWarningPercent, 5, 50);
         armorSoundVolume = Math.clamp(armorSoundVolume, 0, 100);
+        soundVolume = Math.clamp(soundVolume, 0, 100);
         damageFlashOpacity = Math.clamp(damageFlashOpacity, 10, 100);
         hitMarkerSize = Math.clamp(hitMarkerSize, 3, 10);
         particleAmount = Math.clamp(particleAmount, 4, 48);

@@ -49,6 +49,7 @@ final class CombatFeedback {
         if (pendingTarget != null) {
             if (pendingTarget.hurtTime > pendingHurtTime) {
                 if (config.showHitMarker) hitMarkerLife = 1.0F;
+                PvpAudio.hit();
                 killCandidate = pendingTarget;
                 killWatchTicks = 20;
                 pendingTarget = null;
@@ -61,6 +62,7 @@ final class CombatFeedback {
             if (!killCandidate.isAlive() || killCandidate.getHealth() <= 0) {
                 if (config.showKillParticles) spawnParticles(config.particleAmount);
                 if (config.cleanKillEffect) killEffectLife = 1.0F;
+                PvpAudio.elimination();
                 killCandidate = null;
             } else if (--killWatchTicks <= 0 || killCandidate.isRemoved()) killCandidate = null;
         }

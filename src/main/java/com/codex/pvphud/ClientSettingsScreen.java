@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 final class ClientSettingsScreen extends Screen {
-    private enum Tab { GENERAL, COMBAT, HITBOX, EFFECTS, STYLE, PROFILES, FPS, AIM, ITEMS, ENEMY }
+    private enum Tab { GENERAL, COMBAT, HITBOX, EFFECTS, AUDIO, STYLE, PROFILES, FPS, AIM, ITEMS, ENEMY }
     private final Screen parent;
     private final HudConfig config;
     private final ConfigManager profiles;
@@ -52,8 +52,8 @@ final class ClientSettingsScreen extends Screen {
         if (typing) setFocused(search);
         int gap = 4;
         for (Tab next : Tab.values()) {
-            int row=next.ordinal()/5,column=next.ordinal()%5;
-            int columns=Math.min(5,Tab.values().length-row*5),tw=(w()-gap*(columns-1))/columns;
+            int row=next.ordinal()/6,column=next.ordinal()%6;
+            int columns=Math.min(6,Tab.values().length-row*6),tw=(w()-gap*(columns-1))/columns;
             var button = addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(next == Tab.PROFILES ? "PROFILE" : next.name()), b -> {
                 rememberDraft(); tab = next; query = ""; status = ""; rebuildWidgets();
             }).bounds(x() + column * (tw + gap), top() - 50 + row*24, tw, 20).build());
@@ -171,6 +171,13 @@ final class ClientSettingsScreen extends Screen {
                 toggle(x(), y + 88, half, "Hit color", () -> config.hitColor, v -> config.hitColor = v);
                 number(x() + half + 6, y + 88, half, "Hit color %", () -> config.hitColorOpacity, v -> config.hitColorOpacity = v, 20, 100, 10);
             }
+            case AUDIO -> {
+                toggle(x(), y, w(), "PVPSE sound effects", () -> config.soundEffects, v -> config.soundEffects = v);
+                number(x(), y + 22, w(), "PVPSE volume %", () -> config.soundVolume, v -> config.soundVolume = v, 0, 100, 10);
+                toggle(x(), y + 44, half, "Menu sounds", () -> config.menuSounds, v -> config.menuSounds = v);
+                toggle(x() + half + 6, y + 44, half, "Combat sounds", () -> config.combatSounds, v -> config.combatSounds = v);
+                action(x(), y + 66, w(), "Preview sound", PvpAudio::menu);
+            }
             case STYLE -> {
                 var style = ThemeManager.getInstance().appearance();
                 action(x(), y, w(), "Theme: " + ThemeManager.getInstance().getTheme().displayName() + " >", () -> {
@@ -254,11 +261,12 @@ final class ClientSettingsScreen extends Screen {
     }
 
     private void action(int x, int y, int width, String label, Runnable action) {
-        addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(label), b -> action.run()).bounds(x, y, width, 20).build());
+        addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(label), b -> { PvpAudio.menu(); action.run(); }).bounds(x, y, width, 20).build());
     }
     private void toggle(int x, int y, int width, String label, BooleanSupplier get, Consumer<Boolean> set) {
         addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(label + ": " + (get.getAsBoolean() ? "ON" : "OFF")), b -> {
             set.accept(!get.getAsBoolean()); config.save();
+            PvpAudio.toggle(get.getAsBoolean());
             b.setMessage(Component.literal(label + ": " + (get.getAsBoolean() ? "ON" : "OFF")));
         }).bounds(x, y, width, 20).build());
     }
@@ -284,6 +292,7 @@ final class ClientSettingsScreen extends Screen {
             case COMBAT -> "HP uses health points: 2 HP = 1 heart";
             case HITBOX -> "Sword/mace only. Other visible targets keep their outlines.";
             case EFFECTS -> "Click a value to increase it; maximum wraps to minimum";
+            case AUDIO -> "Short rate-limited cues; Minecraft's master volume still applies.";
             case STYLE -> "HUD appearance is saved per profile. Clear Glass is optional.";
             case PROFILES -> "Profiles store HUD, utilities and theme. Alerts are global.";
             case FPS -> switch (config.performanceMode) {

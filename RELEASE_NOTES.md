@@ -1,3 +1,19 @@
+# PVPSE v5.0.0 — Complete Client Mod
+
+- One PVPSE JAR now contains the client and the higher-detail Ignite Reforged 32x Smooth visuals.
+- New AUDIO settings page with master switch, PVPSE volume, separate menu/combat switches and a preview action.
+- Rate-limited feedback for settings, confirmed hits, eliminations and armor danger; rapid input cannot build an audio queue.
+- Toggle Sprint no longer cancels vanilla or double-W sprinting.
+- Toggle Sneak continues to release only injected input during menus, disconnects and shutdown.
+- Background FPS limiting preserves manual or third-party FPS-cap changes.
+- Normal and enchanted golden-apple cooldowns use separate rows, labels and colors.
+- Existing profiles and configuration files remain compatible; new audio fields receive safe defaults.
+- Clearly branded as PVPSE v5 on title and pause screens.
+
+Minecraft Java 26.1.2 / Java 25 / Fabric Loader 0.19.3+ / matching Fabric API.
+
+---
+
 # PVPSE v4.2.0 — Smooth PvP Performance
 
 - Context-only pearl and golden-apple cooldown bars, armor danger warnings, adaptive crosshair feedback and potion timelines.

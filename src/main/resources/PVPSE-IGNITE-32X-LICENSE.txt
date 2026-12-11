@@ -1,0 +1,4 @@
+PVPSE Ignite Reforged 32x Smooth is bundled with PVPSE v5.
+
+Copyright (c) 2026 superielYT. All rights reserved.
+See the repository root LICENSE for the complete terms.

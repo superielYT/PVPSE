@@ -1,0 +1,40 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "property": "minecraft:component",
+    "predicate": "minecraft:enchantments",
+    "value": [
+      {
+        "enchantments": "minecraft:efficiency",
+        "levels": {
+          "min": 1
+        }
+      }
+    ],
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/diamond_axe_efficiency"
+    },
+    "on_false": {
+      "type": "minecraft:condition",
+      "property": "minecraft:component",
+      "predicate": "minecraft:enchantments",
+      "value": [
+        {
+          "enchantments": "minecraft:sharpness",
+          "levels": {
+            "min": 1
+          }
+        }
+      ],
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/diamond_axe_sharpness"
+      },
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/diamond_axe"
+      }
+    }
+  }
+}

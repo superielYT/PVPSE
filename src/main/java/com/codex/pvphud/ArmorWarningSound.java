@@ -1,8 +1,6 @@
 package com.codex.pvphud;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import com.codex.pvphud.hud.ArmorHUD;
 
@@ -25,8 +23,7 @@ final class ArmorWarningSound {
                 lowest = Math.min(lowest, ArmorHUD.durabilityPercent(stack.getDamageValue(), stack.getMaxDamage()));
         }
         if (gate.update(lowest <= config.armorWarningPercent, client.player.tickCount)) {
-            client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(),
-                    1.25F, config.armorSoundVolume / 100.0F));
+            PvpAudio.warning();
         }
     }
 }

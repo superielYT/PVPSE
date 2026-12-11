@@ -36,8 +36,8 @@ final class PvpIndicators {
         if (config.itemCooldowns) {
             int cooldownY=cy+25;
             cooldown(c,client,Items.ENDER_PEARL,"PEARL",cx,cooldownY,0xFF82D8FF);
-            cooldown(c,client,Items.GOLDEN_APPLE,"GAPPLE",cx,cooldownY+8,0xFFFFD65A);
-            cooldown(c,client,Items.ENCHANTED_GOLDEN_APPLE,"GAPPLE",cx,cooldownY+8,0xFFFFD65A);
+            boolean golden=cooldown(c,client,Items.GOLDEN_APPLE,"GAPPLE",cx,cooldownY+8,0xFFFFD65A);
+            cooldown(c,client,Items.ENCHANTED_GOLDEN_APPLE,"ENCHANTED",cx,cooldownY+(golden?16:8),0xFFFF8AE2);
         }
         if(config.potionTimeline) potionTimeline(c,client);
         if(config.bedwarsResources) resources(c,client);
@@ -64,13 +64,14 @@ final class PvpIndicators {
         }
     }
 
-    private static void cooldown(GuiGraphicsExtractor c,Minecraft client,Item item,String label,int cx,int y,int color){
+    private static boolean cooldown(GuiGraphicsExtractor c,Minecraft client,Item item,String label,int cx,int y,int color){
         var stack=item.getDefaultInstance();
-        if(!client.player.getCooldowns().isOnCooldown(stack))return;
+        if(!client.player.getCooldowns().isOnCooldown(stack))return false;
         float remaining=client.player.getCooldowns().getCooldownPercent(stack,0);
         int width=34,x=cx-width/2;
         c.fill(x,y,x+width,y+6,0xD0181D26);c.fill(x,y,x+Math.round(width*(1-remaining)),y+6,color);
         c.centeredText(client.font,Component.literal(label),cx,y-8,color);
+        return true;
     }
 
     private static void potionTimeline(GuiGraphicsExtractor c,Minecraft client){

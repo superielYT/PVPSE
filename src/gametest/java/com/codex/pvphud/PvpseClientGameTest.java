@@ -22,7 +22,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
                 if (!resource.sourcePackId().contains("PVPSE-Ignite")) throw new AssertionError("Ignite pack not active: " + path);
             }
         });
-        context.clickScreenButton("PVPSE");
+        context.clickScreenButton("PVPSE v5");
         context.waitForScreen(ClickGuiScreen.class);
         context.waitTicks(5);
         context.takeScreenshot("pvpse-menu-title");
@@ -135,7 +135,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("pvpse-armor-missing-slots");
             context.setScreen(() -> new PauseScreen(true));
-            context.clickScreenButton("PVPSE");
+            context.clickScreenButton("PVPSE v5");
             context.waitForScreen(ClickGuiScreen.class);
             context.takeScreenshot("pvpse-menu-world");
             context.clickScreenButton("HUD editor");
