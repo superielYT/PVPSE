@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 final class ClientSettingsScreen extends Screen {
-    private enum Tab { GENERAL, COMBAT, HITBOX, EFFECTS, AUDIO, STYLE, PROFILES, FPS, AIM, ITEMS, ENEMY }
+    private enum Tab { GENERAL, COMBAT, HITBOX, EFFECTS, AUDIO, STYLE, PROFILES, FPS, AIM, ITEMS, ENEMY, EXTRA }
     private final Screen parent;
     private final HudConfig config;
     private final ConfigManager profiles;
@@ -24,6 +24,7 @@ final class ClientSettingsScreen extends Screen {
     private EditBox profileName;
     private String draftName = "";
     private String status = "";
+    private boolean alertPage;
     private EditBox search;
     private String query = "";
     private int searchPage;
@@ -67,7 +68,7 @@ final class ClientSettingsScreen extends Screen {
             for (int i = searchPage * 4; i < Math.min(matches.size(), searchPage * 4 + 4); i++) {
                 var result = matches.get(i);
                 action(x(), y + (i % 4) * 22, w(), result.label() + "  > " + result.tab(), () -> {
-                    query = ""; tab = Tab.valueOf(result.tab()); focusLabel = result.label(); rebuildWidgets();
+                    query = ""; tab = Tab.valueOf(result.tab()); alertPage=java.util.Set.of("Low supplies","Potion expiry").contains(result.label()); focusLabel = result.label(); rebuildWidgets();
                 });
             }
             if (pages > 1) {
@@ -96,6 +97,27 @@ final class ClientSettingsScreen extends Screen {
                         hud.arrange(minecraft); config.save(); profiles.save(hud);
                         status = label + " applied to this profile";
                     });
+                }
+            }
+            case EXTRA -> {
+                var preview=addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal("PREVIEW & FPS"),b->{alertPage=false;rebuildWidgets();}).bounds(x(),y,half,20).build());preview.active=alertPage;
+                var alerts=addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal("WARNINGS"),b->{alertPage=true;rebuildWidgets();}).bounds(x()+half+6,y,half,20).build());alerts.active=!alertPage;
+                if(!alertPage){
+                    String[] detail={"High","Balanced","Light"};
+                    action(x(),y+22,w(),"Trajectory detail: "+detail[config.trajectoryDetail]+" >",()->{config.trajectoryDetail=(config.trajectoryDetail+1)%3;config.save();rebuildWidgets();});
+                    toggle(x(),y+44,w(),"Landing details",()->config.trajectoryDetails,v->config.trajectoryDetails=v);
+                    toggle(x(),y+66,w(),"Adaptive effects",()->config.adaptiveEffects,v->{config.adaptiveEffects=v;PvpHudClient.getInstance().performance().refreshBudget();});
+                    number(x(),y+88,w(),"FX particle limit",()->config.cosmeticParticleLimit,v->{config.cosmeticParticleLimit=v;PvpHudClient.getInstance().performance().refreshBudget();},0,48,8);
+                }else{
+                    toggle(x(),y+22,half,"Low supplies",()->config.lowStockAlerts,v->config.lowStockAlerts=v);
+                    toggle(x()+half+6,y+22,half,"Supply sound",()->config.lowStockSound,v->config.lowStockSound=v);
+                    int third=(w()-8)/3;
+                    number(x(),y+44,third,"Pearls",()->config.pearlLowThreshold,v->config.pearlLowThreshold=v,0,16,1);
+                    number(x()+third+4,y+44,third,"Totems",()->config.totemLowThreshold,v->config.totemLowThreshold=v,0,8,1);
+                    number(x()+(third+4)*2,y+44,third,"Apples",()->config.appleLowThreshold,v->config.appleLowThreshold=v,0,16,1);
+                    toggle(x(),y+66,half,"Potion expiry",()->config.potionExpiryAlerts,v->config.potionExpiryAlerts=v);
+                    toggle(x()+half+6,y+66,half,"Potion sound",()->config.potionExpirySound,v->config.potionExpirySound=v);
+                    number(x(),y+88,w(),"Expiry seconds",()->config.potionExpirySeconds,v->config.potionExpirySeconds=v,3,10,1);
                 }
             }
             case ENEMY -> {
@@ -285,6 +307,7 @@ final class ClientSettingsScreen extends Screen {
         com.codex.pvphud.render.RoundedRenderer.fill(c,x()-8,top()-54,w()+16,bottom-top()+54,7,theme.panel());
         c.text(font, Component.literal("PVPSE / SETTINGS"), x(), top() - 90, theme.accent());
         String helper = switch (tab) {
+            case EXTRA -> alertPage?"One supply notice per episode. Sounds default off.":"Adaptive effects reduce decoration; aim and HUD information stay available.";
             case AIM -> "Subtle attack readiness ring; hidden when fully charged.";
             case GENERAL -> "Gold: saturation. ~: last vanilla snapshot; synced servers are exact.";
             case ITEMS -> "Fast XP: hold use with XP bottles. 1 tick is fastest; server rules apply.";

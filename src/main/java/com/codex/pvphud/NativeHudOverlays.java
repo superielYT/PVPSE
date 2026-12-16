@@ -68,7 +68,7 @@ public final class NativeHudOverlays {
     public static void potions(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         var mod = PvpHudClient.getInstance();
-        if (mod == null || !mod.nativePotionTimersEnabled() || mc.player == null
+        if (mod == null || (!mod.nativePotionTimersEnabled() && !mod.potionExpiryEnabled()) || mc.player == null
                 || (mc.screen != null && mc.screen.showsActiveEffects())) return;
         int good = 0, bad = 0;
         // Match vanilla's ordering, separate rows, demo offset and icon visibility.
@@ -77,6 +77,13 @@ public final class NativeHudOverlays {
             boolean beneficial = effect.getEffect().value().isBeneficial();
             int x = graphics.guiWidth() - 25 * (beneficial ? ++good : ++bad);
             int y = 1 + (mc.isDemo() ? 15 : 0) + (beneficial ? 0 : 26);
+            boolean expiring=mod.potionExpiryEnabled()&&!effect.isInfiniteDuration()
+                    &&effect.getDuration()>0&&effect.getDuration()<=mod.potionExpirySeconds()*20;
+            if(expiring){
+                int accent=effect.getDuration()<=40?0xFFFF7878:0xFFFFD45A;
+                graphics.fill(x+2,y+23,x+23,y+25,accent);
+            }
+            if(!mod.nativePotionTimersEnabled())continue;
             String text = duration(effect);
             int color = effect.isInfiniteDuration() || effect.getDuration() > 200 ? 0xFFFFFFFF
                     : effect.getDuration() > 100 ? 0xFFFFD45A : 0xFFFF7878;

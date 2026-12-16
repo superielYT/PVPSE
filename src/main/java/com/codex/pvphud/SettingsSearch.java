@@ -7,6 +7,12 @@ import java.util.Locale;
 public final class SettingsSearch {
     public record Result(String label, String tab, String aliases) {}
     private static final List<Result> ENTRIES = List.of(
+            new Result("Trajectory detail","EXTRA","preview quality lijn fps"),
+            new Result("Landing details","EXTRA","landing afstand vliegtijd pearl bow boog"),
+            new Result("Adaptive effects","EXTRA","adaptive fps particles schaduwen animaties"),
+            new Result("FX particle limit","EXTRA","particles deeltjes fps"),
+            new Result("Low supplies","EXTRA","voorraad pearls totems appels waarschuwing"),
+            new Result("Potion expiry","EXTRA","potion bijna afloopt waarschuwing"),
             new Result("Enemy health","ENEMY","enemy naam hartjes hp health vijand"),
             new Result("Enemy totem pops","ENEMY","totem pops teller"),
             new Result("Shield cooldown","ENEMY","schild cooldown"),

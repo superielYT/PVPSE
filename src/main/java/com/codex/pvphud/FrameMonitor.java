@@ -8,6 +8,8 @@ import java.util.*;
 public final class FrameMonitor {
     private static final FrameTimes recent=new FrameTimes();
     private static long last,statsAt;
+    private static double lastMs;
+    public static double lastMilliseconds(){return lastMs;}
     private static WeakReference<Object> world=new WeakReference<>(null);
     private static FrameTimes.Stats cached=FrameTimes.summarize(new double[0]);
     private static final Map<String,Result> results=new LinkedHashMap<>();
@@ -39,7 +41,7 @@ public final class FrameMonitor {
         start(mc,label,mode,3_000_000_000L,15_000_000_000L);
     }
     static void start(Minecraft mc,String label,PerformanceMode mode,long warmup,long duration){
-        cancel(mc);if(mc.player==null||mc.level==null)return;
+        cancel(mc);com.codex.pvphud.render.RenderBudget.resetAdaptive();if(mc.player==null||mc.level==null)return;
         Scene scene=Scene.capture(mc);var before=PerformanceController.Snapshot.capture(mc);
         if(results.values().stream().anyMatch(r->!r.scene().matches(scene)||r.fpsCap()!=before.fpsCap||r.vsync()!=before.vsync))results.clear();
         session=new Session(label,mc,mode);session.warmup=Math.max(0,warmup);session.target=Math.max(1_000_000L,duration);last=0;mc.setScreen(null);
@@ -54,12 +56,14 @@ public final class FrameMonitor {
     public static void frame(Minecraft mc){
         long now=System.nanoTime();
         if(mc.player==null||mc.level==null){cancel(mc);last=0;return;}
-        if(world.get()!=mc.level){cancel(mc);world=new WeakReference<>(mc.level);recent.clear();results.clear();last=0;}
+        if(world.get()!=mc.level){cancel(mc);world=new WeakReference<>(mc.level);recent.clear();results.clear();last=0;lastMs=0;cached=FrameTimes.summarize(new double[0]);statsAt=0;com.codex.pvphud.render.RenderBudget.resetAdaptive();}
         if(mc.screen!=null){last=0;return;}
         if(last==0){last=now;return;}
         long elapsed=now-last;last=now;
         if(elapsed<=0||elapsed>10_000_000_000L){cancel(mc);return;}
-        recent.add(elapsed/1e6);
+        lastMs=elapsed/1e6;recent.add(lastMs);
+        if(session==null&&mc.isWindowActive()&&mc.options.framerateLimit().get()>=60)com.codex.pvphud.render.RenderBudget.sample(lastMs);
+        else com.codex.pvphud.render.RenderBudget.resetAdaptive();
         var s=session;if(s==null)return;
         if(!s.scene.matches(Scene.capture(mc))||!PerformanceController.sameSettings(s.applied,PerformanceController.Snapshot.capture(mc))){
             cancel(mc);NotificationManager.getInstance().push("Benchmark canceled","View or settings changed; original options restored");return;
