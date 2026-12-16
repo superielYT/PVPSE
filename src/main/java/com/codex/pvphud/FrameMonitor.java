@@ -63,6 +63,7 @@ public final class FrameMonitor {
         if(elapsed<=0||elapsed>10_000_000_000L){cancel(mc);return;}
         lastMs=elapsed/1e6;recent.add(lastMs);
         if(mc.isWindowActive()&&mc.options.framerateLimit().get()>=60)com.codex.pvphud.render.RenderBudget.sample(lastMs);
+        else com.codex.pvphud.render.RenderBudget.resetAdaptive();
         var s=session;if(s==null)return;
         if(!s.scene.matches(Scene.capture(mc))||!PerformanceController.sameSettings(s.applied,PerformanceController.Snapshot.capture(mc))){
             cancel(mc);NotificationManager.getInstance().push("Benchmark canceled","View or settings changed; original options restored");return;
