@@ -16,6 +16,15 @@ public final class RegressionTest {
         catch (IllegalArgumentException expected) {}
     }
     public static void main(String[] args) throws Exception {
+        var stock=new ThresholdAlert();
+        require(!stock.update(0,2)&&!stock.update(8,2)&&stock.update(2,2)&&!stock.update(1,2)&&!stock.update(0,2),"Supply warnings must not repeat or warn on a fresh empty inventory");
+        require(!stock.update(4,2)&&stock.update(1,2),"Restocking must re-arm the warning");stock.reset();require(!stock.update(0,2),"Supply reset kept previous ownership");
+        var governor=new CosmeticGovernor();for(int i=0;i<40;i++)governor.sample(50);
+        require(governor.level()==1,"Sustained slow frames should reduce cosmetic quality");
+        for(int i=0;i<40;i++)governor.sample(50);require(governor.level()==2,"Sustained pressure should reach the minimal budget");
+        for(int i=0;i<300;i++)governor.sample(16.7);require(governor.level()==1,"Quality must recover slowly with hysteresis");
+        governor.reset();governor.sample(Double.NaN);governor.sample(-1);require(governor.level()==0,"Invalid samples affected quality");
+        require(ProjectileTrajectoryRenderer.stride(0)==1&&ProjectileTrajectoryRenderer.stride(1)==2&&ProjectileTrajectoryRenderer.stride(2)==4,"Trajectory quality strides");
         require(SaturationBar.pixels(0,0)==0 && SaturationBar.pixels(2,0)==7 && SaturationBar.pixels(2,1)==0,"Saturation segment boundaries");
         require(SaturationBar.pixels(.5F,0)==2 && SaturationBar.pixels(1,0)==4 && SaturationBar.pixels(11,5)==4,"Fractional saturation must stay fractional");
         require(SaturationBar.pixels(Float.NaN,0)==0 && SaturationBar.pixels(-1,0)==0 && SaturationBar.pixels(100,9)==7,"Unknown/invalid saturation must not leak outside the bar");

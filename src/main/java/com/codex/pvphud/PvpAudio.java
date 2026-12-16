@@ -7,7 +7,7 @@ import net.minecraft.sounds.SoundEvents;
 
 /** Short, rate-limited feedback layered on Minecraft's normal audio controls. */
 public final class PvpAudio {
-    private enum Cue { MENU, TOGGLE, HIT, ELIMINATION, WARNING }
+    private enum Cue { MENU, TOGGLE, HIT, ELIMINATION, WARNING, SUPPLIES, POTION }
     private static final EnumMap<Cue, Long> LAST = new EnumMap<>(Cue.class);
     private static HudConfig config;
 
@@ -17,13 +17,15 @@ public final class PvpAudio {
     public static void toggle(boolean enabled) { play(Cue.TOGGLE, enabled ? 1.45F : .82F, 80); }
     static void hit() { play(Cue.HIT, 1.75F, 45); }
     static void elimination() { play(Cue.ELIMINATION, 1.25F, 500); }
+    static void supplyWarning(){play(Cue.SUPPLIES,.85F,2000);}
+    static void potionWarning(){play(Cue.POTION,1.3F,1500);}
     static void warning() { play(Cue.WARNING, .68F, 1_500); }
 
     private static void play(Cue cue, float pitch, long cooldownMs) {
         HudConfig c = config;
         if (c == null || !c.soundEffects || c.soundVolume <= 0) return;
         if ((cue == Cue.MENU || cue == Cue.TOGGLE) && !c.menuSounds) return;
-        if ((cue == Cue.HIT || cue == Cue.ELIMINATION || cue == Cue.WARNING) && !c.combatSounds) return;
+        if ((cue == Cue.HIT || cue == Cue.ELIMINATION || cue == Cue.WARNING || cue == Cue.SUPPLIES || cue == Cue.POTION) && !c.combatSounds) return;
         long now = System.currentTimeMillis();
         if (now - LAST.getOrDefault(cue, 0L) < cooldownMs) return;
         LAST.put(cue, now);

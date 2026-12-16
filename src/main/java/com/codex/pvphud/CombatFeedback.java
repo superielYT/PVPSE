@@ -67,7 +67,7 @@ final class CombatFeedback {
             } else if (--killWatchTicks <= 0 || killCandidate.isRemoved()) killCandidate = null;
         }
         hitMarkerLife = Math.max(0.0F, hitMarkerLife - 0.16F);
-        if (com.codex.pvphud.render.RenderBudget.maximum()) particles.clear();
+        if (com.codex.pvphud.render.RenderBudget.suppressParticles()) particles.clear();
         damageFlashLife = Math.max(0.0F, damageFlashLife - 0.12F);
         killEffectLife = Math.max(0.0F, killEffectLife - 0.06F);
         Iterator<Particle> it = particles.iterator();

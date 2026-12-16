@@ -28,7 +28,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         context.takeScreenshot("pvpse-menu-title");
         context.clickScreenButton("Settings & profiles");
         context.waitForScreen(ClientSettingsScreen.class);
-        for (String tab : new String[]{"COMBAT", "HITBOX", "EFFECTS", "STYLE", "PROFILE", "FPS", "AIM", "ITEMS", "ENEMY", "GENERAL"}) {
+        for (String tab : new String[]{"COMBAT", "HITBOX", "EFFECTS", "STYLE", "PROFILE", "FPS", "AIM", "ITEMS", "ENEMY", "EXTRA", "GENERAL"}) {
             context.clickScreenButton(tab);
             context.waitTicks(3);
             context.takeScreenshot("pvpse-settings-" + tab.toLowerCase(java.util.Locale.ROOT));
@@ -158,7 +158,79 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             testSaturationSync(context);
             testEditorPro(context);
             testNewCombatAndBench(context,world.getServer());
+            testTrajectoryAndAlerts(context,world.getServer());
         }
+    }
+
+    private static void testTrajectoryAndAlerts(ClientGameTestContext context,
+            net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server){
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
+        context.clickScreenButton("Adaptive effects: ON");context.setScreen(()->null);
+        server.runCommand("clear @p");server.runCommand("effect clear @p");server.runCommand("gamemode survival");
+        server.runCommand("fill -6 -61 -6 6 -61 50 minecraft:stone");
+        server.runCommand("fill -4 -60 18 4 -52 18 minecraft:polished_deepslate");
+        server.runCommand("tp @p 0 -60 -4 0 -8");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:ender_pearl 16");
+        server.runCommand("item replace entity @p weapon.offhand with minecraft:air");context.waitTicks(12);
+        context.runOnClient(mc->{
+            ProjectileTrajectoryRenderer.extract();var first=ProjectileTrajectoryRenderer.stats();
+            ProjectileTrajectoryRenderer.extract();var second=ProjectileTrajectoryRenderer.stats();
+            if(!first.active()||!first.landed()||first.distance()<=1||first.seconds()<=0)throw new AssertionError("Pearl preview missed the fixture wall");
+            if(first.simulations()!=second.simulations())throw new AssertionError("Prediction was recalculated twice in one client tick");
+        });
+        context.takeScreenshot("pvpse-pearl-preview-pro");
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
+        context.clickScreenButton("Trajectory detail: Balanced >");context.setScreen(()->null);context.waitTicks(3);
+        context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();if(ProjectileTrajectoryRenderer.stats().stride()!=4)throw new AssertionError("Light trajectory quality not applied");});
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
+        context.clickScreenButton("Trajectory detail: Light >");context.setScreen(()->null);context.waitTicks(3);
+        context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();if(ProjectileTrajectoryRenderer.stats().stride()!=1)throw new AssertionError("High trajectory quality not applied");});
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");context.clickScreenButton("Trajectory detail: High >");
+        context.takeScreenshot("pvpse-extra-preview-settings");context.clickScreenButton("WARNINGS");context.takeScreenshot("pvpse-extra-warning-settings");
+        context.setScreen(()->null);
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:bow");server.runCommand("give @p minecraft:arrow 64");context.waitTicks(6);
+        context.getInput().holdMouse(1);context.waitTicks(4);
+        context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();var p=ProjectileTrajectoryRenderer.stats();if(!p.active()||p.charge()<=0||p.charge()>=100)throw new AssertionError("Short bow draw not reflected in preview");});
+        context.waitTicks(22);
+        context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();if(ProjectileTrajectoryRenderer.stats().charge()!=100)throw new AssertionError("Full bow charge not reflected");});
+        context.takeScreenshot("pvpse-bow-preview-pro");context.getInput().releaseMouse(1);context.waitTicks(4);
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:crossbow");context.waitTicks(4);
+        context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();if(ProjectileTrajectoryRenderer.stats().active())throw new AssertionError("Uncharged crossbow showed a false trajectory");});
+        server.runCommand("clear @p");context.waitTicks(4);
+        context.runOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().reset());
+        int base=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().stockEvents());
+        context.waitTicks(4);
+        if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().stockEvents())!=base)throw new AssertionError("Fresh empty inventory triggered supply warnings");
+        server.runCommand("item replace entity @p hotbar.0 with minecraft:ender_pearl 8");context.waitTicks(4);
+        server.runCommand("item replace entity @p hotbar.0 with minecraft:ender_pearl 2");context.waitTicks(4);
+        int low=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().stockEvents());
+        if(low!=base+1)throw new AssertionError("Low pearl stock did not trigger exactly once");
+        context.waitTicks(10);
+        if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().stockEvents())!=low)throw new AssertionError("Persistent low stock spammed warnings");
+        context.takeScreenshot("pvpse-low-supplies");
+        server.runCommand("effect clear @p");context.waitTicks(3);
+        int effects=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents());
+        server.runCommand("effect give @p minecraft:speed 4 0 false");context.waitTicks(5);
+        if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=effects+1)throw new AssertionError("Potion expiry did not trigger");
+        context.takeScreenshot("pvpse-potion-expiry");context.waitTicks(10);
+        if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=effects+1)throw new AssertionError("Potion expiry warning repeated");
+        server.runCommand("effect give @p minecraft:speed 12 0 false");context.waitTicks(4);
+        server.runCommand("effect give @p minecraft:speed 4 0 false");context.waitTicks(4);
+        // Vanilla may retain the longer effect on a weaker reapplication. Clear before a genuinely new effect.
+        server.runCommand("effect clear @p");context.waitTicks(3);server.runCommand("effect give @p minecraft:speed infinite 0 false");context.waitTicks(5);
+        int infinite=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents());context.waitTicks(8);
+        if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=infinite)throw new AssertionError("Infinite potion warned about expiry");
+        server.runCommand("effect clear @p");context.setScreen(()->null);
+        context.runOnClient(mc->{
+            var before=PerformanceController.Snapshot.capture(mc);
+            com.codex.pvphud.render.RenderBudget.configureEffects(true,48);
+            for(int i=0;i<80;i++)com.codex.pvphud.render.RenderBudget.sample(50);
+            if(!com.codex.pvphud.render.RenderBudget.suppressParticles()||!com.codex.pvphud.render.RenderBudget.reducedAnimations())throw new AssertionError("Adaptive effect budget did not engage");
+            if(!PerformanceController.sameSettings(before,PerformanceController.Snapshot.capture(mc)))throw new AssertionError("Adaptive effects changed video settings");
+            PvpHudClient.getInstance().performance().refreshBudget();
+        });
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
+        context.clickScreenButton("Adaptive effects: OFF");context.setScreen(()->null);
     }
 
     private static void testEditorPro(ClientGameTestContext context) {
@@ -204,7 +276,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         context.runOnClient(mc->{if(PvpHudClient.getInstance().enemyHealthEnabled()||PvpHudClient.getInstance().enemyPopsEnabled())throw new AssertionError("Enemy text ignored global HUD switch");});
         context.clickScreenButton("HUD: OFF");
         // Exercise every settings tab at Minecraft's minimum logical viewport.
-        for(String tab:new String[]{"GENERAL","COMBAT","HITBOX","EFFECTS","STYLE","PROFILE","FPS","AIM","ITEMS","ENEMY"}){
+        for(String tab:new String[]{"GENERAL","COMBAT","HITBOX","EFFECTS","STYLE","PROFILE","FPS","AIM","ITEMS","ENEMY","EXTRA"}){
             context.clickScreenButton(tab);
             context.runOnClient(mc->{
                 var screen=mc.screen;screen.resize(320,240);

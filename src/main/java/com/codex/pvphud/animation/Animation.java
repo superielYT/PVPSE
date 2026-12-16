@@ -45,6 +45,7 @@ public class Animation {
 
     private void update() {
         if (complete) return;
+        if(com.codex.pvphud.render.RenderBudget.reducedAnimations()){value=target;complete=true;return;}
         float progress = Math.clamp((System.nanoTime() - startedAt) / (float) durationNanos, 0.0F, 1.0F);
         value = from + (target - from) * easing.apply(progress);
         if (progress >= 1.0F) { value = target; complete = true; }

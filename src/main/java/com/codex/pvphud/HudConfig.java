@@ -29,6 +29,18 @@ final class HudConfig {
     boolean frameSpikeWarning = true;
     boolean bedwarsResources = true;
     boolean projectileTrajectory = true;
+    int trajectoryDetail = 1;
+    boolean trajectoryDetails = true;
+    boolean adaptiveEffects = true;
+    int cosmeticParticleLimit = 48;
+    boolean lowStockAlerts = true;
+    boolean lowStockSound = false;
+    int pearlLowThreshold = 2;
+    int totemLowThreshold = 1;
+    int appleLowThreshold = 2;
+    boolean potionExpiryAlerts = true;
+    boolean potionExpirySound = false;
+    int potionExpirySeconds = 5;
     boolean fastXp = false;
     int xpUseInterval = 1;
     boolean nativePotionTimers = true;
@@ -142,6 +154,12 @@ final class HudConfig {
 
     void ensureWidgets() {
         if (!generalHitboxesMigrated) { hitboxTargetOnly = false; generalHitboxesMigrated = true; }
+        trajectoryDetail = Math.clamp(trajectoryDetail,0,2);
+        cosmeticParticleLimit = Math.clamp(cosmeticParticleLimit,0,48);
+        pearlLowThreshold = Math.clamp(pearlLowThreshold,0,16);
+        totemLowThreshold = Math.clamp(totemLowThreshold,0,8);
+        appleLowThreshold = Math.clamp(appleLowThreshold,0,16);
+        potionExpirySeconds = Math.clamp(potionExpirySeconds,3,10);
         xpUseInterval = Math.clamp(xpUseInterval, 1, 4);
         if (performanceMode == null) performanceMode = PerformanceMode.OFF;
         if (theme == null) theme = Theme.CYBER;

@@ -90,5 +90,5 @@ final class PerformanceController {
         config.performanceBefore=null;config.performanceApplied=null;
     }
 
-    void refreshBudget() { RenderBudget.configure(config.performanceMode, config.performanceLightHud); }
+    void refreshBudget() { RenderBudget.configure(config.performanceMode, config.performanceLightHud); RenderBudget.configureEffects(config.adaptiveEffects,config.cosmeticParticleLimit); }
 }

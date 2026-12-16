@@ -6,11 +6,20 @@ import com.codex.pvphud.PerformanceMode;
 public final class RenderBudget {
     private static volatile PerformanceMode mode = PerformanceMode.OFF;
     private static volatile boolean lightHud = true;
+    private static final com.codex.pvphud.CosmeticGovernor governor=new com.codex.pvphud.CosmeticGovernor();
+    private static boolean adaptive;
+    private static int particleLimit=48;
+    public static void configureEffects(boolean enabled,int limit){adaptive=enabled;particleLimit=Math.clamp(limit,0,48);governor.reset();}
+    public static void sample(double milliseconds){if(adaptive)governor.sample(milliseconds);}
+    public static void resetAdaptive(){governor.reset();}
+    public static int adaptiveLevel(){return adaptive?governor.level():0;}
+    public static boolean reducedAnimations(){return adaptiveLevel()>=2;}
+    public static boolean suppressParticles(){return maximum()||adaptiveLevel()>=2;}
     private RenderBudget() {}
-    public static void configure(PerformanceMode next, boolean light) { mode = next; lightHud = light; }
-    public static boolean lightweight() { return lightHud && mode != PerformanceMode.OFF; }
+    public static void configure(PerformanceMode next, boolean light) { mode = next; lightHud = light; governor.reset(); }
+    public static boolean lightweight() { return lightHud && (mode != PerformanceMode.OFF || adaptiveLevel()>0); }
     public static boolean maximum() { return mode == PerformanceMode.MAX; }
     public static int particles(int requested) {
-        return mode == PerformanceMode.MAX ? 0 : Math.min(mode == PerformanceMode.BALANCED ? 8 : 48, Math.max(0, requested));
+        return suppressParticles()?0:Math.min(particleLimit,Math.min(mode==PerformanceMode.BALANCED||adaptiveLevel()>0?8:48,Math.max(0,requested)));
     }
 }

@@ -41,6 +41,10 @@ public final class PvpHudClient implements ClientModInitializer {
     public boolean cleanHotbarEnabled() { return nativeHudVisible() && config.cleanHotbar; }
     public int armorWarningThreshold() { return config == null ? 15 : config.armorWarningPercent; }
     public boolean armorWarningsEnabled() { return config != null && config.showArmorWarning; }
+    public int trajectoryDetail(){return config==null?1:config.trajectoryDetail;}
+    public boolean trajectoryDetailsEnabled(){return nativeHudVisible()&&config.trajectoryDetails;}
+    public boolean potionExpiryEnabled(){return nativeHudVisible()&&config.potionExpiryAlerts;}
+    public int potionExpirySeconds(){return config==null?5:config.potionExpirySeconds;}
     public boolean projectileTrajectoryEnabled() { return nativeHudVisible() && config.projectileTrajectory; }
 
     private static final Identifier HUD_ID = Identifier.fromNamespaceAndPath("pvp_hud_client", "hud");
@@ -63,6 +67,8 @@ public final class PvpHudClient implements ClientModInitializer {
     private KeyMapping waypointKey;
     private KeyMapping fullbrightKey;
     private MovementToggles movement;
+    private final GameplayAlerts gameplayAlerts=new GameplayAlerts();
+    GameplayAlerts gameplayAlerts(){return gameplayAlerts;}
     private int profileSaveTicks;
     private Double previousDamageTilt;
     private Integer previousFov;
@@ -156,6 +162,7 @@ public final class PvpHudClient implements ClientModInitializer {
         performance.initialize(client);
         backgroundFps.tick(client, config);
         movement.tick(client, config);
+        gameplayAlerts.tick(client,config);
         cps.tick(client);
         WaypointManager.getInstance().tick(client);
         combatFeedback.tick(client, config);
@@ -261,6 +268,7 @@ public final class PvpHudClient implements ClientModInitializer {
         if (config.enabled) {
             hudManager.render(context, client, false);
             PvpIndicators.render(context, client, config);
+            ProjectileTrajectoryRenderer.hud(context,client);
             if(FrameMonitor.active()) context.text(client.font,FrameMonitor.progress(),8,client.getWindow().getGuiScaledHeight()-78,config.accentColor(),true);
         }
         if (config.enabled && client.player != null && client.level != null && client.screen == null) {

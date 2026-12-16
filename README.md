@@ -1,3 +1,15 @@
+# PVPSE 5.1 — Trajectory Pro & smart effects
+
+**Settings > EXTRA > PREVIEW & FPS** controls High/Balanced/Light trajectory detail, landing details, adaptive effects and PVPSE cosmetic particle limits. The same physics simulation is used for every detail level. A ring marks a predicted block impact; the HUD reports approximate straight-line distance and flight time. Entity hits, spread and server corrections are outside this preview.
+
+**Settings > EXTRA > WARNINGS** controls supply thresholds and potion-expiry warnings. Supply notices re-arm after restocking; initial empty inventories stay quiet. Optional warning sounds default off and obey the AUDIO master/volume/combat settings.
+
+Adaptive effects reduce decoration after sustained frame pressure and recover slowly. They do not change Minecraft video settings or guarantee a particular FPS gain. Existing FPS presets and measured comparisons remain available.
+
+All v5.0.1 XP/saturation fixes and existing v5 features remain included.
+
+---
+
 # PVPSE 5.0.1 — Gameplay clarity
 
 Download the complete client JAR from [Releases](https://github.com/superielYT/PVPSE/releases/latest).

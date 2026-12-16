@@ -36,7 +36,7 @@ public final class NotificationManager {
             float progress = easeOut(Math.min(enter, leave));
             int boxWidth = Math.min(190, context.guiWidth() - 24);
             int x = Math.round(context.guiWidth() - 12 - boxWidth * progress);
-            int y = context.guiHeight() - 48 - index++ * 48;
+            int y = context.guiHeight() - 138 - index++ * 48;
             if (y < 4) break;
             RoundedRenderer.fill(context, x, y, boxWidth, 40, 7, theme.panel());
             context.fill(x, y, x + 3, y + 40, theme.accent());
