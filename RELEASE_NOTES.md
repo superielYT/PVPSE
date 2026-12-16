@@ -1,3 +1,14 @@
+# PVPSE v5.1.1 — Resource pack toggle fix
+
+- Bundled visuals are opt-in (OFF by default); existing externally selected packs remain selected.
+- Ignite textures/models are now a separate, optional built-in resource pack rather than mandatory mod assets. Turning them off restores vanilla or another selected pack while HUD/gameplay/audio remain available.
+- Settings > ITEMS > Ignite visuals: OFF disables the bundled edition and standard local Ignite 16x/32x packs. ON selects the bundled 32x edition. Unrelated pack selection/order is preserved.
+- The bundled pack also appears as PVPSE Ignite 32x Smooth in Minecraft's Resource Packs menu. Minecraft/Fabric remember a disabled selection; changing HUD profiles never re-enables it.
+- All visuals remain inside the single client JAR. Existing HUD profiles, gameplay settings, language files and client icon are preserved.
+- Tests verify the built JAR has no mandatory Minecraft/PVPSE overrides, check actual resource sources through OFF/ON reloads and saved-option reload, preserve other selected packs and capture vanilla/custom screenshots.
+
+---
+
 # PVPSE v5.1.0 — Trajectory Pro & smart effects
 
 - Continuous pearl/bow/crossbow arc, charge-aware bow power, face-aligned block-impact ring and approximate distance/flight time. Water drag and inherited motion are included. Unknown terrain and preview-horizon endpoints never receive a fake landing ring. Entity hits, projectile spread and server corrections can change the real outcome.

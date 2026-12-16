@@ -19,7 +19,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
                     "textures/environment/celestial/moon/full_moon.png", "textures/item/mace_breach.png",
                     "textures/entity/end_crystal/end_crystal.png"}) {
                 var resource = mc.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", path)).orElseThrow();
-                if (!resource.sourcePackId().contains("PVPSE-Ignite")) throw new AssertionError("Ignite pack not active: " + path);
+                if (!BuiltinVisuals.isIgnite(resource.sourcePackId())) throw new AssertionError("Ignite pack not active: " + path);
             }
         });
         context.clickScreenButton("PVPSE v5");
@@ -159,7 +159,41 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             testEditorPro(context);
             testNewCombatAndBench(context,world.getServer());
             testTrajectoryAndAlerts(context,world.getServer());
+            testOptionalBuiltinPack(context,world.getServer());
         }
+    }
+
+    private static void testOptionalBuiltinPack(ClientGameTestContext context,
+            net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server){
+        var original=context.computeOnClient(mc->new java.util.ArrayList<>(mc.getResourcePackRepository().getSelectedIds()));
+        if(!context.computeOnClient(BuiltinVisuals::enabled))throw new AssertionError("Ignite fixture should start selected");
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:mace");context.waitTicks(4);
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("ITEMS");
+        context.clickScreenButton("Ignite visuals: ON");
+        context.waitFor(mc->mc.getOverlay()==null&&mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/mace.png")).orElseThrow().sourcePackId().equals("vanilla"),600);
+        context.runOnClient(mc->{
+            if(BuiltinVisuals.enabled(mc))throw new AssertionError("Ignite toggle did not remove bundled/external packs");
+            if(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/books/mending.png")).isPresent())throw new AssertionError("Book textures still forced by the mod");
+            if(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("pvpse","models/item/low_shield.json")).isPresent())throw new AssertionError("Optional shield model leaked into mandatory resources");
+            if(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.fromNamespaceAndPath("pvp_hud_client","lang/en_us.json")).isEmpty())throw new AssertionError("Disabling visuals removed mandatory client assets");
+            var otherBefore=original.stream().filter(id->!BuiltinVisuals.isIgnite(id)).toList();
+            var otherAfter=mc.getResourcePackRepository().getSelectedIds().stream().filter(id->!BuiltinVisuals.isIgnite(id)).toList();
+            if(!otherBefore.equals(otherAfter))throw new AssertionError("Unrelated pack order/selection changed");
+            mc.options.load();mc.getResourcePackRepository().reload();mc.getResourcePackRepository().setSelected(mc.options.resourcePacks);
+            if(BuiltinVisuals.enabled(mc))throw new AssertionError("Saved OFF selection was re-enabled by option reload");
+        });
+        context.takeScreenshot("pvpse-pack-toggle-off-settings");
+        context.setScreen(()->null);context.waitTicks(12);context.takeScreenshot("pvpse-pack-vanilla-off");
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("ITEMS");
+        context.clickScreenButton("Ignite visuals: OFF");
+        context.waitFor(mc->mc.getOverlay()==null&&mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/mace.png")).orElseThrow().sourcePackId().equals(BuiltinVisuals.PACK_ID),600);
+        context.runOnClient(mc->{
+            if(!BuiltinVisuals.enabled(mc)||!mc.options.resourcePacks.contains(BuiltinVisuals.PACK_ID))throw new AssertionError("Builtin pack was not selected/saved");
+            if(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/item/books/mending.png")).isEmpty())throw new AssertionError("Builtin book textures missing after enable");
+        });
+        context.setScreen(()->null);context.waitTicks(12);context.takeScreenshot("pvpse-pack-builtin-on");
+        context.runOnClient(mc->{mc.getResourcePackRepository().setSelected(original);mc.options.updateResourcePacks(mc.getResourcePackRepository());});
+        context.waitFor(mc->mc.getOverlay()==null,600);
     }
 
     private static void testTrajectoryAndAlerts(ClientGameTestContext context,
@@ -405,7 +439,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             if(SaturationState.networkValue(mc)!=7)throw new AssertionError("Vanilla snapshot replaced accurate sync");
             SaturationState.clearNetwork();
             if(Float.isFinite(SaturationState.networkValue(mc)))throw new AssertionError("Disconnect cleanup kept stale saturation");
-            if(!mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/sprites/tooltip/frame.png")).orElseThrow().sourcePackId().contains("PVPSE-Ignite"))
+            if(!BuiltinVisuals.isIgnite(mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace("textures/gui/sprites/tooltip/frame.png")).orElseThrow().sourcePackId()))
                 throw new AssertionError("Dark tooltip frame missing");
         });
     }
@@ -416,7 +450,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             for(String path:new String[]{"textures/item/diamond_sword_fire_aspect.png","textures/item/diamond_axe_efficiency.png",
                     "textures/particle/critical_hit.png","models/block/diamond_ore.json","textures/gui/container/shulker_box.png"}) {
                 var resource=mc.getResourceManager().getResource(net.minecraft.resources.Identifier.withDefaultNamespace(path)).orElseThrow();
-                if(!resource.sourcePackId().contains("PVPSE-Ignite")) throw new AssertionError("Radiant asset not active: "+path);
+                if(!BuiltinVisuals.isIgnite(resource.sourcePackId())) throw new AssertionError("Radiant asset not active: "+path);
             }
             for(String cue:new String[]{"item.totem.use","entity.ender_pearl.throw","entity.item.break"})
                 if(mc.getSoundManager().getSoundEvent(net.minecraft.resources.Identifier.withDefaultNamespace(cue))==null)

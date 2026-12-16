@@ -77,6 +77,7 @@ public final class PvpHudClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         instance = this;
+        BuiltinVisuals.register();
         SaturationNetworking.register();
         config = HudConfig.load();
         PvpAudio.configure(config);

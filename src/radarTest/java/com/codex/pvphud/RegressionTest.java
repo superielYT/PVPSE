@@ -16,6 +16,8 @@ public final class RegressionTest {
         catch (IllegalArgumentException expected) {}
     }
     public static void main(String[] args) throws Exception {
+        require(BuiltinVisuals.isIgnite(BuiltinVisuals.PACK_ID)&&BuiltinVisuals.isIgnite("file/PVPSE-Ignite-32x-26.1.2.zip")&&BuiltinVisuals.isIgnite("file/PVPSE-Ignite-16x"),"Known Ignite packs not recognized");
+        require(!BuiltinVisuals.isIgnite("vanilla")&&!BuiltinVisuals.isIgnite("other:ignite")&&!BuiltinVisuals.isIgnite("file/My-PVPSE-Ignite-32x-26.1.2.zip"),"Unrelated packs must never be disabled");
         var stock=new ThresholdAlert();
         require(!stock.update(0,2)&&!stock.update(8,2)&&stock.update(2,2)&&!stock.update(1,2)&&!stock.update(0,2),"Supply warnings must not repeat or warn on a fresh empty inventory");
         require(!stock.update(4,2)&&stock.update(1,2),"Restocking must re-arm the warning");stock.reset();require(!stock.update(0,2),"Supply reset kept previous ownership");
