@@ -70,6 +70,9 @@ jobs:
       - name: Build
         run: gradle build
 
+      - name: Verify optional built-in pack packaging
+        run: python tools/verify-builtin-pack.py
+
       - name: Client startup smoke test
         run: python tools/client-smoke.py
 

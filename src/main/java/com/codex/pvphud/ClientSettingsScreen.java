@@ -133,8 +133,11 @@ final class ClientSettingsScreen extends Screen {
                 toggle(x(), y + 22, w(), "Held food preview", () -> config.foodPreview, v -> config.foodPreview = v);
                 toggle(x(), y + 66, half, "Clean hotbar", () -> config.cleanHotbar, v -> config.cleanHotbar = v);
                 toggle(x()+half+6, y + 66, half, "BedWars resources", () -> config.bedwarsResources, v -> config.bedwarsResources = v);
-                action(x(), y + 44, w(), "MIDNIGHT EMBER", () -> {
+                action(x(), y + 44, half, "MIDNIGHT EMBER", () -> {
                     ThemeManager.getInstance().setTheme("midnight"); profiles.save(hud); rebuildWidgets();
+                });
+                action(x()+half+6,y+44,half,"Ignite visuals: "+(BuiltinVisuals.enabled(minecraft)?"ON":"OFF"),()->{
+                    BuiltinVisuals.setEnabled(minecraft,!BuiltinVisuals.enabled(minecraft));rebuildWidgets();
                 });
             }
             case COMBAT -> {
@@ -310,7 +313,7 @@ final class ClientSettingsScreen extends Screen {
             case EXTRA -> alertPage?"One supply notice per episode. Sounds default off.":"Adaptive effects reduce decoration; aim and HUD information stay available.";
             case AIM -> "Subtle attack readiness ring; hidden when fully charged.";
             case GENERAL -> "Gold: saturation. ~: last vanilla snapshot; synced servers are exact.";
-            case ITEMS -> "Fast XP: hold use with XP bottles. 1 tick is fastest; server rules apply.";
+            case ITEMS -> "Ignite visuals toggles bundled/standard Ignite packs. Other packs stay selected.";
             case ENEMY -> "Health uses hearts (2 HP = 1 heart). Server-visible values only.";
             case COMBAT -> "HP uses health points: 2 HP = 1 heart";
             case HITBOX -> "Sword/mace only. Other visible targets keep their outlines.";

@@ -1,3 +1,15 @@
+# PVPSE 5.1.1 — Optional Ignite visuals
+
+**Turn the resource pack off:** PVPSE > Settings & profiles > ITEMS > **Ignite visuals: ON**. Click it to select OFF and wait for Minecraft to reload resources. This disables the bundled pack and standard local Ignite 16x/32x packs while keeping the client/HUD active. Other resource packs remain selected.
+
+To choose packs individually, use Minecraft > Options > Resource Packs. The included pack is named **PVPSE Ignite 32x Smooth** and can be removed from Selected. Standard external Ignite ZIPs can also provide the same textures; turn those off too when managing packs manually.
+
+Minecraft/Fabric save the selection, including OFF. You do not need to remove the client JAR. Enabling the PVPSE toggle selects the bundled 32x edition; choose a different edition through Minecraft's normal pack menu.
+
+All 5.1 gameplay features and configuration remain included.
+
+---
+
 # PVPSE 5.1 — Trajectory Pro & smart effects
 
 **Settings > EXTRA > PREVIEW & FPS** controls High/Balanced/Light trajectory detail, landing details, adaptive effects and PVPSE cosmetic particle limits. The same physics simulation is used for every detail level. A ring marks a predicted block impact; the HUD reports approximate straight-line distance and flight time. Entity hits, spread and server corrections are outside this preview.

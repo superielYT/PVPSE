@@ -7,6 +7,7 @@ import java.util.Locale;
 public final class SettingsSearch {
     public record Result(String label, String tab, String aliases) {}
     private static final List<Result> ENTRIES = List.of(
+            new Result("Ignite visuals","ITEMS","resource pack texture textures uitzetten uitschakelen vanilla skin"),
             new Result("Trajectory detail","EXTRA","preview quality lijn fps"),
             new Result("Landing details","EXTRA","landing afstand vliegtijd pearl bow boog"),
             new Result("Adaptive effects","EXTRA","adaptive fps particles schaduwen animaties"),
