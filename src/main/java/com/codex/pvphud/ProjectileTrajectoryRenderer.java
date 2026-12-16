@@ -31,13 +31,21 @@ final class ProjectileTrajectoryRenderer {
         var mod=PvpHudClient.getInstance();var mc=Minecraft.getInstance();
         frame=new Frame(Vec3.ZERO,List.of());
         if(mod==null||!mod.projectileTrajectoryEnabled()||mc.player==null||mc.level==null||mc.screen!=null)return;
-        var held=mc.player.getMainHandItem();double speed,gravity;
+        var held=mc.player.isUsingItem()?mc.player.getUseItem():mc.player.getMainHandItem();double speed,gravity;
         if(held.is(Items.ENDER_PEARL)){speed=1.5;gravity=.03;}
-        else if(held.is(Items.BOW)&&mc.player.isUsingItem()){speed=2.7;gravity=.05;}
-        else if(held.is(Items.CROSSBOW)){speed=3.0;gravity=.05;}
+        else if(held.is(Items.BOW)&&mc.player.isUsingItem()){
+            float power=net.minecraft.world.item.BowItem.getPowerForTime(mc.player.getTicksUsingItem());
+            if(power<.1F)return;speed=power*3;gravity=.05;
+        }
+        else if(held.is(Items.CROSSBOW)){
+            var charged=held.get(net.minecraft.core.component.DataComponents.CHARGED_PROJECTILES);
+            if(charged==null||charged.isEmpty()||charged.contains(Items.FIREWORK_ROCKET))return;
+            speed=3.15;gravity=.05;
+        }
         else return;
         Vec3 position=mc.player.getEyePosition().add(mc.player.getViewVector(1).scale(.35));
-        Vec3 velocity=mc.player.getViewVector(1).scale(speed);
+        Vec3 motion=mc.player.getDeltaMovement();
+        Vec3 velocity=mc.player.getViewVector(1).scale(speed).add(motion.x,mc.player.onGround()?0:motion.y,motion.z);
         var points=new ArrayList<Vec3>();points.add(position);
         for(int tick=0;tick<80;tick++){
             Vec3 next=position.add(velocity);

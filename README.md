@@ -1,3 +1,15 @@
+# PVPSE 5.0.1 — Gameplay clarity
+
+Download the complete client JAR from [Releases](https://github.com/superielYT/PVPSE/releases/latest).
+
+Enable **Settings > ITEMS > Fast XP** for a one-tick held-use interval. Hold right-click with XP bottles in either hand. Enabling Fast XP selects 1 tick; the interval control can slow it to 2–4 ticks. This uses normal game interaction, with no packet bursts or bypass of server cooldowns.
+
+Saturation is a thin gold strip aligned with the hunger icons. Pale dashed pixels preview food gains. A subtle ~ indicates an approximate vanilla server snapshot; exact live multiplayer saturation requires optional server synchronization. Unknown values are not invented.
+
+The complete v5 client includes its visuals and audio controls. This update also fixes overlapping cooldown labels and improves charge-aware projectile preview.
+
+---
+
 # PVPSE v5 — Complete Client Mod
 
 PVPSE v5 combines the complete client, rate-limited audio feedback and the

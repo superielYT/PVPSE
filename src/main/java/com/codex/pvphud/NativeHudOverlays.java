@@ -23,13 +23,9 @@ public final class NativeHudOverlays {
         float saturation = SaturationState.value(mc);
         boolean approximate=SaturationState.approximate(mc);
         var forecast = mod.foodPreviewEnabled() ? FoodForecast.held(player, saturation) : null;
-        if (forecast != null) {
+        if (forecast != null && forecast.canEat() && (forecast.foodGain()>0 || forecast.saturationGain()>0)) {
             for (int half = player.getFoodData().getFoodLevel(); half < forecast.hunger(); half++)
                 outlineHalf(graphics, right, y, half, 0xFF80E5FF, false);
-            if (mod.nativeSaturationEnabled() && Float.isFinite(forecast.saturation())) {
-                for (int half = (int)Math.ceil(saturation); half < (int)Math.ceil(forecast.saturation()); half++)
-                    outlineHalf(graphics, right, y, half, 0xFFFFE699, true);
-            }
             String text = !forecast.canEat() ? "Full - cannot eat yet" : "+" + forecast.foodGain() + " food  "
                     + (Float.isFinite(saturation) ? (approximate ? "~+" : "+") : "up to ")
                     + String.format(Locale.ROOT, "%.1f", forecast.saturationGain()) + " sat";
@@ -41,11 +37,22 @@ public final class NativeHudOverlays {
                 graphics.text(mc.font, text, -mc.font.width(text), 0, 0xFFFFE699, true);
             } finally { graphics.pose().popMatrix(); }
         }
-        if (mod.nativeSaturationEnabled() && Float.isFinite(saturation))
-            for (int half = 0; half < (int)Math.ceil(saturation); half++)
-                outlineHalf(graphics, right, y, half, approximate?0xBBFFD34A:0xFFFFD34A, false);
-        if(mod.nativeSaturationEnabled() && approximate)
-            graphics.text(mc.font,"~",right+3,y,0xFFFFD34A,true);
+        if (mod.nativeSaturationEnabled()) saturation(graphics,right,y,saturation,forecast,approximate);
+    }
+
+    private static void saturation(GuiGraphicsExtractor c,int right,int y,float value,FoodForecast forecast,boolean approximate){
+        if(!Float.isFinite(value))return;
+        for(int icon=0;icon<10;icon++){
+            int x=right-icon*8-9,filled=SaturationBar.pixels(value,icon);
+            int predicted=forecast==null?filled:SaturationBar.pixels(forecast.saturation(),icon);
+            if(filled==0 && predicted==0)continue;
+            // One pixel inside the native icon footprint: no separate card or extra HUD row.
+            c.fill(x+1,y+8,x+8,y+9,0x990F141D);
+            if(filled>0)c.fill(x+8-filled,y+8,x+8,y+9,approximate?0xBBFFD34A:0xFFFFD34A);
+            for(int pixel=filled;pixel<predicted;pixel++)if(pixel%2==0)
+                c.fill(x+7-pixel,y+8,x+8-pixel,y+9,0xFFFFE699);
+        }
+        if(approximate && value>0)c.text(Minecraft.getInstance().font,"~",right+3,y,0xBBFFD34A,false);
     }
 
     private static void outlineHalf(GuiGraphicsExtractor c, int right, int y, int half, int color, boolean dashed) {
@@ -54,7 +61,6 @@ public final class NativeHudOverlays {
         for (int row = 0; row < GOLD_OUTLINE.length; row++) for (int col = from; col < to; col++)
             if (GOLD_OUTLINE[row].charAt(col) == '#' && (!dashed || (row + col) % 2 == 0))
                 {
-                    c.fill(x+col,y+row+1,x+col+1,y+row+2,0xCC9A5A08);
                     c.fill(x+col,y+row,x+col+1,y+row+1,color);
                 }
     }

@@ -30,7 +30,7 @@ final class HudConfig {
     boolean bedwarsResources = true;
     boolean projectileTrajectory = true;
     boolean fastXp = false;
-    int xpUseInterval = 2;
+    int xpUseInterval = 1;
     boolean nativePotionTimers = true;
     boolean nativeSaturation = true;
     boolean foodPreview = true;

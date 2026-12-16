@@ -1,3 +1,14 @@
+# PVPSE v5.0.1 — Gameplay clarity
+
+- Fast XP starts at a one-tick retry interval when enabled (up to 20 normal item-use attempts per second at 20 TPS). Held mainhand and offhand XP use are supported. Only successful XP item use is accelerated; unrelated mainhand actions are not sped up by a bottle in the offhand. Release stops normal held use. Server cooldowns and accepted interactions remain authoritative.
+- Saturation uses a quiet, fractional, ten-segment gold strip inside the vanilla hunger icons, with a dashed food forecast. Removes noisy shadowed outlines and unnecessary full-food text. Approximate multiplayer values retain a subtle ~ marker; unknown data remains unknown.
+- Pearl, normal apple and enchanted apple cooldowns now occupy separate compact columns with enough space for labels, away from the shield cooldown.
+- Bow trajectory follows vanilla charge power, works from the active hand and includes inherited player movement. Uncharged and firework crossbows no longer show an incorrect arrow preview. Preview is visual and approximate; blocks remain the collision endpoint.
+- Existing v5 integrated visuals, audio controls, HUD profiles, previews and movement fixes remain included.
+- Regression checks cover fractional saturation. The in-world test measures actual bottle consumption at vanilla and fast rates in both hands and checks release behavior, native HUD pixels and simultaneous cooldowns.
+
+---
+
 # PVPSE v5.0.0 — Complete Client Mod
 
 - One PVPSE JAR now contains the client and the higher-detail Ignite Reforged 32x Smooth visuals.
