@@ -2,7 +2,7 @@
 
 - Continuous pearl/bow/crossbow arc, charge-aware bow power, face-aligned block-impact ring and approximate distance/flight time. Water drag and inherited motion are included. Unknown terrain and preview-horizon endpoints never receive a fake landing ring. Entity hits, projectile spread and server corrections can change the real outcome.
 - High/Balanced/Light trajectory detail shares the same collision simulation. Predictions run at most once per player tick, camera-relative rendering avoids far-coordinate jitter, and lighter detail reduces line geometry.
-- Adaptive cosmetic budgets react only to sustained slow frames and recover after sustained smooth frames. They reduce PVPSE particles, decorative panel effects and cosmetic animations; they never change video options, aim, reach or essential HUD information.
+- Adaptive cosmetic budgets react only to sustained slow frames and recover after sustained smooth frames. They reduce PVPSE particles, decorative panel effects and cosmetic animations; they never change video options, aim, reach or essential HUD information. Adaptive reductions pause during preset benchmarks to keep comparisons consistent.
 - Configurable low-stock pearl/totem/apple warnings fire once per episode and re-arm after restocking. A fresh empty inventory does not spam warnings.
 - Potion-expiry accents appear at vanilla icons during the configured final seconds. Optional supply/potion sounds default off, are volume-controlled and rate-limited; infinite effects are excluded.
 - EXTRA settings separates Preview & FPS from Warnings while preserving two tab rows. Notifications stay clear of the hunger bar and hotbar.
