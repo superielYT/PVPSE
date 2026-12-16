@@ -1,5 +1,6 @@
 # PVPSE v5.1.1 — Resource pack toggle fix
 
+- Bundled visuals are opt-in (OFF by default); existing externally selected packs remain selected.
 - Ignite textures/models are now a separate, optional built-in resource pack rather than mandatory mod assets. Turning them off restores vanilla or another selected pack while HUD/gameplay/audio remain available.
 - Settings > ITEMS > Ignite visuals: OFF disables the bundled edition and standard local Ignite 16x/32x packs. ON selects the bundled 32x edition. Unrelated pack selection/order is preserved.
 - The bundled pack also appears as PVPSE Ignite 32x Smooth in Minecraft's Resource Packs menu. Minecraft/Fabric remember a disabled selection; changing HUD profiles never re-enables it.

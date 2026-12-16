@@ -1,5 +1,7 @@
 # PVPSE 5.1.1 — Optional Ignite visuals
 
+Bundled Ignite visuals now default to OFF. Existing separately selected packs are kept.
+
 **Turn the resource pack off:** PVPSE > Settings & profiles > ITEMS > **Ignite visuals: ON**. Click it to select OFF and wait for Minecraft to reload resources. This disables the bundled pack and standard local Ignite 16x/32x packs while keeping the client/HUD active. Other resource packs remain selected.
 
 To choose packs individually, use Minecraft > Options > Resource Packs. The included pack is named **PVPSE Ignite 32x Smooth** and can be removed from Selected. Standard external Ignite ZIPs can also provide the same textures; turn those off too when managing packs manually.

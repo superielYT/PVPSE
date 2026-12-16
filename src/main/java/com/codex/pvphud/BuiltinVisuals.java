@@ -15,7 +15,7 @@ public final class BuiltinVisuals {
     static void register(){
         var mod=FabricLoader.getInstance().getModContainer("pvp_hud_client").orElseThrow();
         if(!ResourceLoader.registerBuiltinPack(Identifier.fromNamespaceAndPath("pvp_hud_client","ignite"),mod,
-                Component.literal("PVPSE Ignite 32x Smooth"),PackActivationType.DEFAULT_ENABLED))
+                Component.literal("PVPSE Ignite 32x Smooth"),PackActivationType.NORMAL))
             throw new IllegalStateException("Bundled PVPSE Ignite pack is missing");
     }
     public static boolean isIgnite(String id){
