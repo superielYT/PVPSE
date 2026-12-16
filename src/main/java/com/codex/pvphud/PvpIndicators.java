@@ -13,6 +13,10 @@ final class PvpIndicators {
             EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET
     };
 
+    private static java.lang.ref.WeakReference<Object> resourcePlayer=new java.lang.ref.WeakReference<>(null),resourceWorld=new java.lang.ref.WeakReference<>(null);
+    private static int resourceTick=Integer.MIN_VALUE;
+    private static int[] resourceCounts=new int[4];
+    private static Component resourceText=Component.empty();
     static void render(GuiGraphicsExtractor c, Minecraft client, HudConfig config) {
         if (client.player == null || client.screen != null || client.player.isSpectator()) return;
         int cx = c.guiWidth() / 2;
@@ -87,22 +91,29 @@ final class PvpIndicators {
     }
 
     private static void resources(GuiGraphicsExtractor c,Minecraft client){
-        int iron=count(client,Items.IRON_INGOT),gold=count(client,Items.GOLD_INGOT),diamond=count(client,Items.DIAMOND),emerald=count(client,Items.EMERALD);
-        if(iron+gold+diamond+emerald==0)return;
-        String text="Fe "+iron+"   Au "+gold+"   D "+diamond+"   E "+emerald;
-        int cx=c.guiWidth()/2,y=c.guiHeight()-61,half=client.font.width(text)/2+7;
-        c.fill(cx-half,y-3,cx+half,y+11,0xC0181D26);c.centeredText(client.font,Component.literal(text),cx,y,0xFFF1F5F9);
+        if(resourcePlayer.get()!=client.player||resourceWorld.get()!=client.level){
+            resourcePlayer=new java.lang.ref.WeakReference<>(client.player);resourceWorld=new java.lang.ref.WeakReference<>(client.level);resourceTick=Integer.MIN_VALUE;
+        }
+        if(resourceTick!=client.player.tickCount){
+            resourceTick=client.player.tickCount;int[] next=new int[4];
+            for(int i=0;i<36;i++)addResource(client.player.getInventory().getItem(i),next);
+            addResource(client.player.getOffhandItem(),next);
+            if(!java.util.Arrays.equals(next,resourceCounts))resourceText=Component.literal("Fe "+next[0]+"   Au "+next[1]+"   D "+next[2]+"   E "+next[3]);
+            resourceCounts=next;
+        }
+        if(resourceCounts[0]+resourceCounts[1]+resourceCounts[2]+resourceCounts[3]==0)return;
+        int cx=c.guiWidth()/2,y=c.guiHeight()-61,half=client.font.width(resourceText)/2+7;
+        c.fill(cx-half,y-3,cx+half,y+11,0xC0181D26);c.centeredText(client.font,resourceText,cx,y,0xFFF1F5F9);
     }
 
-    private static int count(Minecraft client,Item item){
-        int total=0;var inventory=client.player.getInventory();
-        for(int i=0;i<inventory.getContainerSize();i++)if(inventory.getItem(i).is(item))total+=inventory.getItem(i).getCount();
-        return total;
+    private static void addResource(net.minecraft.world.item.ItemStack stack,int[] count){
+        if(stack.is(Items.IRON_INGOT))count[0]+=stack.getCount();else if(stack.is(Items.GOLD_INGOT))count[1]+=stack.getCount();
+        else if(stack.is(Items.DIAMOND))count[2]+=stack.getCount();else if(stack.is(Items.EMERALD))count[3]+=stack.getCount();
     }
 
     private static void frameSpike(GuiGraphicsExtractor c,Minecraft client,int cx){
-        double[] recent=FrameMonitor.recent();if(recent.length<20)return;
-        double last=recent[recent.length-1],average=FrameMonitor.stats().averageMs();
+        var stats=FrameMonitor.stats();if(stats.count()<20)return;
+        double last=FrameMonitor.lastMilliseconds(),average=stats.averageMs();
         if(last<Math.max(28,average*2.5))return;
         String text="FRAME SPIKE  "+Math.round(last)+" ms";int half=client.font.width(text)/2+7;
         c.fill(cx-half,7,cx+half,21,0xD0181D26);c.centeredText(client.font,Component.literal(text),cx,10,0xFFFFB454);

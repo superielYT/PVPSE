@@ -6,6 +6,7 @@
 - Configurable low-stock pearl/totem/apple warnings fire once per episode and re-arm after restocking. A fresh empty inventory does not spam warnings.
 - Potion-expiry accents appear at vanilla icons during the configured final seconds. Optional supply/potion sounds default off, are volume-controlled and rate-limited; infinite effects are excluded.
 - EXTRA settings separates Preview & FPS from Warnings while preserving two tab rows. Notifications stay clear of the hunger bar and hotbar.
+- BedWars inventory counts now use one scan per tick; spike warnings no longer copy the frame-history array every frame. Supply notices coalesce into one compact message.
 - Includes all 5.0.1 one-tick held-XP and fractional saturation fixes. Pack generation no longer waits for an unused system audio encoder.
 
 ---

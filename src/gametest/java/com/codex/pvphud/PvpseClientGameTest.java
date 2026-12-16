@@ -166,7 +166,13 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server){
         context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
         context.clickScreenButton("Adaptive effects: ON");context.setScreen(()->null);
+        var shown=context.computeOnClient(mc->{
+            var state=new java.util.LinkedHashMap<com.codex.pvphud.hud.HudElement,Boolean>();
+            PvpHudClient.getInstance().hudManager().layoutElements().forEach(e->{state.put(e,e.enabled());e.setEnabled(false);});return state;
+        });
         server.runCommand("clear @p");server.runCommand("effect clear @p");server.runCommand("gamemode survival");
+        server.runCommand("fill -6 -60 -3 6 -51 17 minecraft:air");
+        server.runCommand("kill @e[type=minecraft:item]");server.runCommand("kill @e[type=minecraft:experience_orb]");
         server.runCommand("fill -6 -61 -6 6 -61 50 minecraft:stone");
         server.runCommand("fill -4 -60 18 4 -52 18 minecraft:polished_deepslate");
         server.runCommand("tp @p 0 -60 -4 0 -8");
@@ -178,6 +184,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             if(!first.active()||!first.landed()||first.distance()<=1||first.seconds()<=0)throw new AssertionError("Pearl preview missed the fixture wall");
             if(first.simulations()!=second.simulations())throw new AssertionError("Prediction was recalculated twice in one client tick");
         });
+        context.runOnClient(mc->{mc.getToastManager().clear();com.codex.pvphud.notification.NotificationManager.getInstance().clear();});
         context.takeScreenshot("pvpse-pearl-preview-pro");
         context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
         context.clickScreenButton("Trajectory detail: Balanced >");context.setScreen(()->null);context.waitTicks(3);
@@ -193,6 +200,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();var p=ProjectileTrajectoryRenderer.stats();if(!p.active()||p.charge()<=0||p.charge()>=100)throw new AssertionError("Short bow draw not reflected in preview");});
         context.waitTicks(22);
         context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();if(ProjectileTrajectoryRenderer.stats().charge()!=100)throw new AssertionError("Full bow charge not reflected");});
+        context.runOnClient(mc->{mc.getToastManager().clear();com.codex.pvphud.notification.NotificationManager.getInstance().clear();});
         context.takeScreenshot("pvpse-bow-preview-pro");context.getInput().releaseMouse(1);context.waitTicks(4);
         server.runCommand("item replace entity @p weapon.mainhand with minecraft:crossbow");context.waitTicks(4);
         context.runOnClient(mc->{ProjectileTrajectoryRenderer.extract();if(ProjectileTrajectoryRenderer.stats().active())throw new AssertionError("Uncharged crossbow showed a false trajectory");});
@@ -212,13 +220,26 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         int effects=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents());
         server.runCommand("effect give @p minecraft:speed 4 0 false");context.waitTicks(5);
         if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=effects+1)throw new AssertionError("Potion expiry did not trigger");
-        context.takeScreenshot("pvpse-potion-expiry");context.waitTicks(10);
+        context.runOnClient(mc->mc.getToastManager().clear());
+        var expiryImage=context.takeScreenshot("pvpse-potion-expiry");
+        try{
+            var pixels=javax.imageio.ImageIO.read(expiryImage.toFile());int accent=0;
+            for(int y=0;y<pixels.getHeight()/4;y++)for(int x=pixels.getWidth()*3/4;x<pixels.getWidth();x++)
+                if((pixels.getRGB(x,y)&0xFFFFFF)==0xFFD45A)accent++;
+            if(accent<30)throw new AssertionError("Potion expiry accent not visible at the native icon");
+        }catch(java.io.IOException e){throw new AssertionError(e);}
+        context.waitTicks(10);
         if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=effects+1)throw new AssertionError("Potion expiry warning repeated");
         server.runCommand("effect give @p minecraft:speed 12 0 false");context.waitTicks(4);
         server.runCommand("effect give @p minecraft:speed 4 0 false");context.waitTicks(4);
-        // Vanilla may retain the longer effect on a weaker reapplication. Clear before a genuinely new effect.
-        server.runCommand("effect clear @p");context.waitTicks(3);server.runCommand("effect give @p minecraft:speed infinite 0 false");context.waitTicks(5);
-        int infinite=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents());context.waitTicks(8);
+        // Clearing and reapplying is a genuinely new effect even if vanilla retains stronger durations.
+        server.runCommand("effect clear @p");context.waitTicks(3);
+        int fresh=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents());
+        server.runCommand("effect give @p minecraft:speed 4 0 false");context.waitTicks(5);
+        if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=fresh+1)throw new AssertionError("New potion did not re-arm expiry warning");
+        server.runCommand("effect clear @p");context.waitTicks(3);
+        int infinite=context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents());
+        server.runCommand("effect give @p minecraft:speed infinite 0 false");context.waitTicks(8);
         if(context.computeOnClient(mc->PvpHudClient.getInstance().gameplayAlerts().potionEvents())!=infinite)throw new AssertionError("Infinite potion warned about expiry");
         server.runCommand("effect clear @p");context.setScreen(()->null);
         context.runOnClient(mc->{
@@ -231,6 +252,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         });
         context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("EXTRA");
         context.clickScreenButton("Adaptive effects: OFF");context.setScreen(()->null);
+        context.runOnClient(mc->shown.forEach((card,enabled)->card.setEnabled(enabled)));
     }
 
     private static void testEditorPro(ClientGameTestContext context) {

@@ -7,8 +7,8 @@ public final class RenderBudget {
     private static volatile PerformanceMode mode = PerformanceMode.OFF;
     private static volatile boolean lightHud = true;
     private static final com.codex.pvphud.CosmeticGovernor governor=new com.codex.pvphud.CosmeticGovernor();
-    private static boolean adaptive;
-    private static int particleLimit=48;
+    private static volatile boolean adaptive;
+    private static volatile int particleLimit=48;
     public static void configureEffects(boolean enabled,int limit){adaptive=enabled;particleLimit=Math.clamp(limit,0,48);governor.reset();}
     public static void sample(double milliseconds){if(adaptive)governor.sample(milliseconds);}
     public static void resetAdaptive(){governor.reset();}

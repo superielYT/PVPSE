@@ -84,7 +84,7 @@ final class ProjectileTrajectoryRenderer {
                 buildRing(ring,position,hit.getDirection());hitBlock=true;break;
             }
             points.add(next);seconds=(tick+1)/20.0;
-            double drag=mc.level.getFluidState(BlockPos.containing(position)).is(FluidTags.WATER)?waterDrag:.99;
+            double drag=mc.level.getFluidState(BlockPos.containing(next)).is(FluidTags.WATER)?waterDrag:.99;
             velocity=velocity.scale(drag).add(0,-gravity,0);position=next;
             if(position.y<mc.level.getMinY()-16)break;
         }

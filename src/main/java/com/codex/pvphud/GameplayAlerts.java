@@ -30,7 +30,7 @@ final class GameplayAlerts {
             if(apples.update(counts[2],config.appleLowThreshold))text.add("Apple "+counts[2]);
             if(!text.isEmpty()){
                 stockEvents++;
-                if(config.notifications)NotificationManager.getInstance().push("Low supplies",String.join(" | ",text));
+                if(config.notifications)NotificationManager.getInstance().pushCompact("Low supplies",String.join(" | ",text));
                 if(config.lowStockSound)PvpAudio.supplyWarning();
             }
         }else{pearls.reset();totems.reset();apples.reset();}

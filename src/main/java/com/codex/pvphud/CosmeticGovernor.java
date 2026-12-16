@@ -2,7 +2,7 @@ package com.codex.pvphud;
 
 /** Hysteresis over real frame intervals. Never changes game/video options. */
 public final class CosmeticGovernor {
-    private double elapsed;private int frames,bad,good,level;
+    private double elapsed;private int frames,bad,good;private volatile int level;
     public void sample(double milliseconds){
         if(!Double.isFinite(milliseconds)||milliseconds<=0||milliseconds>2000)return;
         elapsed+=milliseconds;frames++;
