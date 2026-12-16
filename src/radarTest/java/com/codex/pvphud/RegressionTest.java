@@ -16,6 +16,9 @@ public final class RegressionTest {
         catch (IllegalArgumentException expected) {}
     }
     public static void main(String[] args) throws Exception {
+        require(SaturationBar.pixels(0,0)==0 && SaturationBar.pixels(2,0)==7 && SaturationBar.pixels(2,1)==0,"Saturation segment boundaries");
+        require(SaturationBar.pixels(.5F,0)==2 && SaturationBar.pixels(1,0)==4 && SaturationBar.pixels(11,5)==4,"Fractional saturation must stay fractional");
+        require(SaturationBar.pixels(Float.NaN,0)==0 && SaturationBar.pixels(-1,0)==0 && SaturationBar.pixels(100,9)==7,"Unknown/invalid saturation must not leak outside the bar");
         require(EnemyInfo.hearts(20)==10 && EnemyInfo.hearts(6)==3 && EnemyInfo.hearts(Float.NaN)==0,"Enemy hearts use two HP each");
         var history=new com.codex.pvphud.hud.LayoutHistory<String>();
         history.record("a","b");history.record("b","c");

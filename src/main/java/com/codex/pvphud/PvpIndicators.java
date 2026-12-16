@@ -34,10 +34,13 @@ final class PvpIndicators {
             }
         }
         if (config.itemCooldowns) {
-            int cooldownY=cy+25;
-            cooldown(c,client,Items.ENDER_PEARL,"PEARL",cx,cooldownY,0xFF82D8FF);
-            boolean golden=cooldown(c,client,Items.GOLDEN_APPLE,"GAPPLE",cx,cooldownY+8,0xFFFFD65A);
-            cooldown(c,client,Items.ENCHANTED_GOLDEN_APPLE,"ENCHANTED",cx,cooldownY+(golden?16:8),0xFFFF8AE2);
+            boolean pearl=client.player.getCooldowns().isOnCooldown(Items.ENDER_PEARL.getDefaultInstance());
+            boolean apple=client.player.getCooldowns().isOnCooldown(Items.GOLDEN_APPLE.getDefaultInstance());
+            boolean enchanted=client.player.getCooldowns().isOnCooldown(Items.ENCHANTED_GOLDEN_APPLE.getDefaultInstance());
+            int total=(pearl?1:0)+(apple?1:0)+(enchanted?1:0),slot=0,left=cx-(total-1)*35;
+            if(pearl)cooldown(c,client,Items.ENDER_PEARL,"PEARL",left+slot++*70,cy+34,0xFF82D8FF);
+            if(apple)cooldown(c,client,Items.GOLDEN_APPLE,"GAPPLE",left+slot++*70,cy+34,0xFFFFD65A);
+            if(enchanted)cooldown(c,client,Items.ENCHANTED_GOLDEN_APPLE,"ENCHANTED",left+slot*70,cy+34,0xFFFF8AE2);
         }
         if(config.potionTimeline) potionTimeline(c,client);
         if(config.bedwarsResources) resources(c,client);

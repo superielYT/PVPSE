@@ -235,9 +235,28 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("ITEMS");
             context.clickScreenButton(trial==0?"Fast XP: OFF":"Fast XP: ON");context.setScreen(()->null);
         }
-        if(spent[0]<1||spent[1]<spent[0]+2)throw new AssertionError("Held XP rate did not increase: "+spent[0]+" vs "+spent[1]);
+        System.out.println("PVPSE_XP main vanilla="+spent[0]+" fast="+spent[1]+" (24 ticks)");
+        if(spent[0]<1||spent[1]<spent[0]*2.5)throw new AssertionError("One-tick XP was not substantially faster: "+spent[0]+" vs "+spent[1]);
+        int remaining=context.computeOnClient(mc->mc.player.getMainHandItem().getCount());context.waitTicks(8);
+        if(context.computeOnClient(mc->mc.player.getMainHandItem().getCount())!=remaining)throw new AssertionError("XP kept throwing after release");
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("ITEMS");
+        context.clickScreenButton("Fast XP: OFF");context.setScreen(()->null);
+        server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+        server.runCommand("item replace entity @p weapon.offhand with minecraft:experience_bottle 64");context.waitTicks(8);
+        context.getInput().holdMouse(1);context.waitTicks(24);context.getInput().releaseMouse(1);context.waitTicks(3);
+        int offhand=context.computeOnClient(mc->64-mc.player.getOffhandItem().getCount());
+        System.out.println("PVPSE_XP offhand fast="+offhand+" (24 ticks)");
+        if(offhand<spent[0]*2.5)throw new AssertionError("Offhand XP did not use one-tick interval: "+offhand);
+        context.runOnClient(mc->PvpHudClient.getInstance().openMenu(null));context.clickScreenButton("Settings & profiles");context.clickScreenButton("ITEMS");
+        context.clickScreenButton("Fast XP: ON");context.setScreen(()->null);
+        server.runCommand("item replace entity @p weapon.offhand with minecraft:air");
         server.runCommand("gamemode creative");server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
-        context.waitTicks(10);
+        context.runOnClient(mc->{
+            for(var item:new net.minecraft.world.item.Item[]{net.minecraft.world.item.Items.ENDER_PEARL,net.minecraft.world.item.Items.GOLDEN_APPLE,net.minecraft.world.item.Items.ENCHANTED_GOLDEN_APPLE})
+                mc.player.getCooldowns().addCooldown(item.getDefaultInstance(),60);
+        });
+        context.waitTicks(3);context.takeScreenshot("pvpse-gameplay-cooldowns");
+        context.waitTicks(65);
         var original=context.computeOnClient(PerformanceController.Snapshot::capture);
         context.runOnClient(mc->{mc.options.renderDistance().set(16);mc.options.simulationDistance().set(12);});
         for(String label:new String[]{"Current","Balanced","Max"}){

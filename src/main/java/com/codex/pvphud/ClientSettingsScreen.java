@@ -105,7 +105,7 @@ final class ClientSettingsScreen extends Screen {
                 toggle(x(),y+66,w(),"Pearl & gapple cooldowns",()->config.itemCooldowns,v->config.itemCooldowns=v);
             }
             case ITEMS -> {
-                toggle(x(),y+88,half,"Fast XP",()->config.fastXp,v->config.fastXp=v);
+                toggle(x(),y+88,half,"Fast XP",()->config.fastXp,v->{config.fastXp=v;if(v)config.xpUseInterval=1;rebuildWidgets();});
                 number(x()+half+6,y+88,half,"XP interval ticks",()->config.xpUseInterval,v->config.xpUseInterval=v,1,4,1);
                 toggle(x(), y, w(), "Container previews", () -> config.containerPreviews, v -> config.containerPreviews = v);
                 toggle(x(), y + 22, w(), "Held food preview", () -> config.foodPreview, v -> config.foodPreview = v);
