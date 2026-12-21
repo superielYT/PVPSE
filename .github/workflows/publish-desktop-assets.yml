@@ -1,0 +1,55 @@
+name: Publish desktop preview assets
+on:
+  push:
+    branches: [pvpse-desktop-0.3]
+    paths: ['.github/workflows/publish-desktop-assets.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download latest tested packages
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 50797277873
+          pattern: PVPSE-desktop-*
+          path: packages
+          merge-multiple: true
+      - name: Include tested Apple Silicon fallback
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 50796866155
+          name: PVPSE-desktop-macos-arm64
+          path: packages
+      - name: Update existing preview download channel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd packages
+          sha256sum PVPSE-* > SHA256SUMS-desktop-0.3.txt
+          gh release upload desktop-v0.2.0 PVPSE-* SHA256SUMS-desktop-0.3.txt --repo "$GH_REPO" --clobber
+          cat > /tmp/preview-channel.md <<'TXT'
+          PVPSE Desktop Preview Downloads
+
+          This existing preview channel hosts versioned app packages. Pick the version and architecture in each filename. Earlier preview files remain available.
+
+          Desktop 0.3 adds Sunset/End/Midnight landscapes, a rotatable local skin preview, the original Ember mascot, optional sounds and volume, quiet mode, draggable HUD/crosshair/texture demonstrations, update cards, a searchable mod library with favorites, direct official Fabric installation and an existing-launcher shortcut.
+
+          Windows and Intel Mac packages are 0.3.1. Apple Silicon includes the tested 0.3.0 package; if a 0.3.1 Apple Silicon file is listed, use that newer package. The 0.3.1 layout keeps install controls prominent and makes the HUD demo collapsible.
+
+          Source for 0.3.1: https://github.com/superielYT/PVPSE/commit/ba1bc7ed90434a24c8fe95299de63f4c10aff0fb
+          Build tests include core installation, real official Fabric CLI installation and native interface smoke tests. Full manual gameplay testing remains pending. SHA256SUMS-desktop-0.3.txt covers the 0.3-series packages.
+
+          This is a desktop companion preview, not yet a full Minecraft launcher. Minecraft Java 26.1.2 must already be installed. Fabric Loader 0.19.3 can be installed from the app; Java in PATH is required. The existing launcher handles login and game start. Own Microsoft login is disabled until PVPSE has its own app registration. Local skin previews do not change your account skin.
+
+          Packages are unsigned and Mac apps are not notarized. Do not disable operating-system security to run a blocked preview.
+          TXT
+          gh release edit desktop-v0.2.0 --repo "$GH_REPO" --title 'PVPSE Desktop Preview Downloads' --notes-file /tmp/preview-channel.md
