@@ -19,7 +19,7 @@ from typing import Callable
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
 PVPSE_VERSION = "5.1.1"
-LAUNCHER_VERSION = "2.0.0"
+LAUNCHER_VERSION = "2.1.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
 PVPSE_SHA256 = "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"

@@ -1,4 +1,4 @@
-# PVPSE Launcher 2.0.0 — Developer Preview
+# PVPSE Launcher 2.1.0 — Developer Preview
 
 An independent, original desktop application that is designed to install and launch
 the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.1.1.
@@ -55,3 +55,6 @@ Not affiliated with Mojang or Microsoft.
 - CI builds Windows, Intel macOS and Apple Silicon macOS previews. Mac packages are zipped .app bundles; they are not notarized. Do not bypass macOS security controls.
 - Source on macOS: from the launcher directory run `python3 -m venv .venv`, `source .venv/bin/activate`, `python -m pip install -r requirements.txt`, and `python launcher.py`. Use a Python distribution compatible with PySide6.
 - GUI smoke tests and unit tests do not establish live Microsoft authentication or a full Minecraft start. Microsoft approval remains required.
+
+## Ignite 2.1
+Local profiles can be created and selected without internet access. They store only performance and UI preferences and do not authenticate a Minecraft account. Licensed Microsoft sign-in is still required to play. Home pointer glow and rounded panels are controlled by the smooth motion preference. The project website opens at the Netlify production URL.

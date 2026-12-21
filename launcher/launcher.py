@@ -2,59 +2,92 @@
 from __future__ import annotations
 import json, os, sys, threading, queue, subprocess, webbrowser, wave, math, struct
 from pathlib import Path
-from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve
-from PySide6.QtGui import QPixmap, QIcon
-from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea)
+from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPointF, QRectF
+from PySide6.QtGui import QPixmap, QIcon, QPainter, QPainterPath, QColor, QRadialGradient, QCursor, QBrush
+from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea,QInputDialog)
 from engine import (LauncherError, LAUNCHER_VERSION, MC_VERSION, PVPSE_VERSION, browser_login, install_client, installed_version, launch_game, valid_client_id)
 from profiles import PROFILES, apply_profile, check_updates, RELEASE_PAGE
+from local_profiles import LocalProfiles
 
 ROOT=Path(os.environ["LOCALAPPDATA"])/"PVPSE Launcher" if os.name=="nt" and os.environ.get("LOCALAPPDATA") else Path.home()/".pvpse-launcher"
 ASSETS=Path(getattr(sys,"_MEIPASS",Path(__file__).resolve().parent))
 REPO="https://github.com/superielYT/PVPSE"
-SITE="https://github.com/superielvooryt-collab/pvpse-client-site"
+SITE="https://pvpse-client-site.netlify.app"
 STYLE="""
 QWidget{background:#101116;color:#f5f3f4;font-size:13px;font-family:Arial;}
-QFrame#rail{background:#14151b;border-right:1px solid #2a2933;}
-QFrame#panel{background:#1b1c25;border:1px solid #33313d;border-radius:15px;}
-QFrame#hero{background:qlineargradient(x1:0,y1:1,x2:1,y2:0,stop:0 #351b24,stop:.6 #281b2b,stop:1 #141f35);border:1px solid #805044;border-radius:20px;}
+QFrame#rail{background:#181923;border:1px solid #30303e;border-radius:26px;}
+QFrame#panel{background:#191b25;border:1px solid #353645;border-radius:24px;}
+QFrame#hero{background:qlineargradient(x1:0,y1:1,x2:1,y2:0,stop:0 #351b24,stop:.6 #281b2b,stop:1 #141f35);border:1px solid #805044;border-radius:29px;}
 QLabel{background:transparent;}
-QLabel#muted{color:#a6a7b6;} QLabel#accent{color:#ff9158;font-weight:700;} QLabel#headline{font-size:35px;font-weight:900;} QLabel#title{font-size:21px;font-weight:700;}
-QPushButton{background:#272934;border:1px solid #383a48;border-radius:9px;padding:12px 15px;font-weight:700;text-align:center;}
+QLabel#muted{color:#a6a7b6;} QLabel#accent{color:#ff9158;font-weight:700;} QLabel#headline{font-size:39px;font-weight:900;} QLabel#metric{font-size:28px;font-weight:800;color:#ffd2a9;} QLabel#title{font-size:21px;font-weight:700;}
+QPushButton{background:#272934;border:1px solid #383a48;border-radius:17px;padding:12px 15px;font-weight:700;text-align:center;}
 QPushButton:hover{background:#383746;border-color:#ff925e;}
 QPushButton:pressed{background:#63372b;}
 QPushButton:disabled{color:#777885;background:#1a1b22;border-color:#292b34;}
-QPushButton#primary{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffa357,stop:1 #ff5b43);color:#171019;border:none;font-size:15px;padding:17px;}
+QPushButton#primary{border-radius:22px;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffa357,stop:1 #ff5b43);color:#171019;border:none;font-size:15px;padding:17px;}
 QPushButton#primary:hover{background:#ffb27b;} QPushButton#primary:disabled{background:#49322d;color:#c09686;}
-QPushButton#nav{text-align:left;background:transparent;border:1px solid transparent;padding:12px;}
+QPushButton#nav{text-align:left;background:transparent;border:1px solid transparent;border-radius:15px;padding:12px;} QPushButton#nav:hover{background:#242534;border-color:#49404d;}
 QPushButton#nav:checked{background:#36272c;color:#ffad7a;border:1px solid #674237;}
-QLineEdit,QComboBox{background:#101118;border:1px solid #454553;border-radius:8px;padding:10px;selection-background-color:#a44925;}
+QLineEdit,QComboBox{background:#101118;border:1px solid #454553;border-radius:14px;padding:10px;selection-background-color:#a44925;}
 QComboBox QAbstractItemView{background:#20212a;color:white;selection-background-color:#a44925;}
 QProgressBar{border:0;background:#30313c;border-radius:5px;height:9px;text-align:center;} QProgressBar::chunk{border-radius:5px;background:#ff7948;}
-QCheckBox{spacing:9px;background:transparent;} QScrollArea{border:0;} QToolTip{color:white;background:#20212b;}
+QCheckBox{spacing:9px;background:transparent;} QScrollArea{border:0;background:transparent;} QScrollBar:vertical{background:transparent;width:8px;margin:3px;} QScrollBar::handle:vertical{background:#505060;border-radius:4px;min-height:24px;} QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;} QToolTip{color:white;background:#20212b;}
 """
 def label(text="", name="", wrap=False):
     w=QLabel(text);w.setObjectName(name);w.setWordWrap(wrap);w.setTextFormat(Qt.TextFormat.PlainText);return w
-def panel(name="panel"):
-    w=QFrame();w.setObjectName(name);l=QVBoxLayout(w);l.setContentsMargins(21,19,21,19);l.setSpacing(11);return w,l
+def panel(name="panel", widget=None):
+    w=widget if widget is not None else QFrame();w.setObjectName(name);l=QVBoxLayout(w);l.setContentsMargins(21,19,21,19);l.setSpacing(11);return w,l
 def row(*widgets):
     l=QHBoxLayout();l.setSpacing(10)
     for w in widgets:l.addWidget(w,1)
     return l
 
+
+def flame_pixmap():
+    image=QPixmap(str(ASSETS/"logo.png"))
+    if image.width()==2048 and image.height()==2048:
+        image=image.copy(1150,450,800,800)
+    return image
+
+class GlowHero(QFrame):
+    def __init__(self,enabled):
+        super().__init__();self.enabled=enabled;self.cursor=QPointF(0,0);self.intensity=0.0
+        self.clock=QTimer(self);self.clock.setInterval(25);self.clock.timeout.connect(self.tick);self.clock.start()
+    def tick(self):
+        if not self.isVisible():return
+        pos=QPointF(self.mapFromGlobal(QCursor.pos()))
+        active=self.enabled() and self.rect().contains(pos.toPoint())
+        target=1.0 if active else 0.0
+        old=self.intensity;self.intensity+=(target-self.intensity)*.14
+        if active:
+            if old<.015:self.cursor=pos
+            self.cursor+=(pos-self.cursor)*.18
+        if active or abs(old-self.intensity)>.002:self.update()
+    def paintEvent(self,event):
+        super().paintEvent(event)
+        if self.intensity<.01:return
+        painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        clip=QPainterPath();clip.addRoundedRect(QRectF(self.rect()).adjusted(1,1,-1,-1),28,28);painter.setClipPath(clip)
+        glow=QRadialGradient(self.cursor,220)
+        glow.setColorAt(0,QColor(255,132,71,int(85*self.intensity)))
+        glow.setColorAt(.5,QColor(172,75,135,int(28*self.intensity)))
+        glow.setColorAt(1,QColor(255,132,71,0))
+        painter.fillPath(clip,QBrush(glow));painter.end()
+
 class Launcher(QMainWindow):
     def __init__(self, smoke=False):
         super().__init__();self.smoke=smoke;self.root=ROOT;self.root.mkdir(parents=True,exist_ok=True)
-        self.settings=self.load();self.session=None;self.game=None;self.task=None;self.cancel=threading.Event();self.events=queue.Queue();self.update_busy=False;self.anim=None
-        self.setWindowTitle("PVPSE • Ignite 2.0 Preview");self.resize(1060,730);self.setMinimumSize(820,620)
-        self.setWindowIcon(QIcon(str(ASSETS/"logo.png")));self.setStyleSheet(STYLE)
-        outer=QWidget();self.setCentralWidget(outer);layout=QHBoxLayout(outer);layout.setContentsMargins(0,0,0,0);layout.setSpacing(0)
+        self.settings=self.load();self.local=LocalProfiles(self.root/"local-profiles.json",self.settings);self.settings.update(self.local.items[self.local.active]);self.session=None;self.game=None;self.task=None;self.cancel=threading.Event();self.events=queue.Queue();self.update_busy=False;self.anim=None
+        self.setWindowTitle("PVPSE • Ignite "+LAUNCHER_VERSION+" Preview");self.resize(1060,730);self.setMinimumSize(820,620)
+        self.setWindowIcon(QIcon(flame_pixmap()));self.setStyleSheet(STYLE)
+        outer=QWidget();self.setCentralWidget(outer);layout=QHBoxLayout(outer);layout.setContentsMargins(13,13,13,13);layout.setSpacing(8)
         rail=QFrame();rail.setObjectName("rail");rail.setFixedWidth(205);nav=QVBoxLayout(rail);nav.setContentsMargins(17,25,17,20);nav.setSpacing(9)
-        brand=QLabel();brand.setPixmap(QPixmap(str(ASSETS/"logo.png")).scaled(70,70,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));brand.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(brand)
+        brand=QLabel();brand.setPixmap(flame_pixmap().scaled(70,70,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));brand.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(brand)
         title=label("PVPSE  /  IGNITE","accent");title.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(title);nav.addSpacing(15)
         self.stack=QStackedWidget();self.navs=[]
-        for i,name in enumerate(("Overview","Performance","Account","Updates")):
+        for i,name in enumerate(("Home","Performance","Accounts","Updates")):
             b=self.button(name,lambda i=i:self.page(i),"nav");b.setCheckable(True);nav.addWidget(b);self.navs.append(b)
-        nav.addStretch();self.account=label("Not signed in","muted",True);nav.addWidget(self.account);nav.addWidget(self.button("Game folder",self.open_folder));nav.addWidget(self.button("Project website",lambda:webbrowser.open(SITE)));nav.addWidget(label("2.0.0  /  PREVIEW","muted"));layout.addWidget(rail)
+        nav.addStretch();self.local_badge=label("Local: "+self.local.active,"accent",True);nav.addWidget(self.local_badge);self.account=label("Not signed in","muted",True);nav.addWidget(self.account);nav.addWidget(self.button("Game folder",self.open_folder));nav.addWidget(self.button("Project website",lambda:webbrowser.open(SITE)));nav.addWidget(label(LAUNCHER_VERSION+"  /  PREVIEW","muted"));layout.addWidget(rail)
         content=QWidget();col=QVBoxLayout(content);col.setContentsMargins(25,21,25,17);col.setSpacing(12)
         top=QHBoxLayout();top.addWidget(label("IGNITE DESKTOP","accent"));top.addStretch();top.addWidget(label("Minecraft "+MC_VERSION+"  •  Fabric","muted"));col.addLayout(top)
         col.addWidget(self.stack,1);self.status=label("Sign in to begin. Your game stays in a separate folder.","muted",True);col.addWidget(self.status)
@@ -70,31 +103,53 @@ class Launcher(QMainWindow):
         try:
             data={"client_id":self.client.text().strip(),"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked(),"updates":self.auto.isChecked()}
             path=self.root/"settings.json";temp=path.with_suffix(".tmp");temp.write_text(json.dumps(data,indent=2));temp.replace(path)
+            self.local.save(data)
         except (OSError,ValueError): self.status.setText("Preferences could not be saved.")
     def button(self,text,fn,kind=""):
         b=QPushButton(text);b.setObjectName(kind);b.clicked.connect(lambda checked=False:(self.click_sound(),fn()));return b
     def add_page(self):
         page=QWidget();l=QVBoxLayout(page);l.setContentsMargins(0,0,0,0);l.setSpacing(12);scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(page);self.stack.addWidget(scroll);return l
     def overview(self):
-        l=self.add_page();hero,h=panel("hero");h.addWidget(label("PVPSE  /  SEASON IGNITE","accent"));h.addWidget(label("Ready to ignite?","headline"));h.addWidget(label("One launcher. Your licensed Minecraft Java setup.","muted",True));h.addSpacing(13)
+        l=self.add_page();hero,h=panel("hero",GlowHero(lambda:getattr(self,"motion",None) is not None and self.motion.isChecked()));h.addWidget(label("PVPSE  /  SEASON IGNITE","accent"));h.addWidget(label("Ready to ignite?","headline"));h.addWidget(label("One launcher. Your licensed Minecraft Java setup.","muted",True));h.addSpacing(13)
         self.playbtn=self.button("▶   PLAY PVPSE",self.play,"primary");self.installbtn=self.button("Install / Repair",self.install);h.addLayout(row(self.playbtn,self.installbtn));l.addWidget(hero)
-        a,al=panel();al.addWidget(label("CLIENT","accent"));al.addWidget(label(PVPSE_VERSION,"title"));al.addWidget(label("Fabric edition • verified packages","muted",True))
-        b,bl=panel();bl.addWidget(label("ACTIVE PROFILE","accent"));self.profile_summary=label("Balanced","title");bl.addWidget(self.profile_summary);self.memory_summary=label("4 GB memory","muted");bl.addWidget(self.memory_summary)
-        l.addLayout(row(a,b));c,cl=panel();cl.addWidget(label("Installation status","title"));self.install_state=label("Not checked","muted",True);cl.addWidget(self.install_state);cl.addWidget(self.button("Manage account",lambda:self.page(2)));l.addWidget(c);l.addStretch()
+        a,al=panel();al.addWidget(label("CLIENT","accent"));al.addWidget(label(PVPSE_VERSION,"metric"));al.addWidget(label("Fabric edition • verified packages","muted",True))
+        b,bl=panel();bl.addWidget(label("ACTIVE PROFILE","accent"));self.profile_summary=label("Balanced","metric");bl.addWidget(self.profile_summary);self.memory_summary=label("4 GB memory","muted");bl.addWidget(self.memory_summary)
+        l.addLayout(row(a,b));c,cl=panel();cl.addWidget(label("Installation status","title"));self.install_state=label("Not checked","muted",True);cl.addWidget(self.install_state);cl.addWidget(self.button("Manage profiles & account",lambda:self.page(2)));l.addWidget(c);l.addStretch()
     def performance(self):
         l=self.add_page();l.addWidget(label("Performance","headline"));l.addWidget(label("Choose actual Minecraft settings, not simulated FPS numbers.","muted",True));p,pl=panel()
         pl.addWidget(label("Game profile","title"));self.profile=QComboBox();self.profile.addItems(["Competitive","Balanced","Visual","Custom"]);v=self.settings.get("profile","Balanced");self.profile.setCurrentText(v if v in ("Competitive","Balanced","Visual","Custom") else "Balanced");pl.addWidget(self.profile)
         self.details=label("","muted",True);pl.addWidget(self.details);pl.addWidget(label("Memory allocation (GB)","title"));self.ram=QComboBox();self.ram.addItems(["2","3","4","6","8"]);v=str(self.settings.get("ram",4));self.ram.setCurrentText(v if v in ["2","3","4","6","8"] else "4");pl.addWidget(self.ram);pl.addWidget(label("Use an amount appropriate for your Mac or PC. Presets apply to the dedicated game options after Minecraft creates them. Custom leaves settings unchanged.","muted",True));l.addWidget(p)
-        fx,fl=panel();fl.addWidget(label("Experience","title"));self.sound=QCheckBox("Interface sounds");self.sound.setChecked(bool(self.settings.get("sound",False)));self.motion=QCheckBox("Smooth page transitions");self.motion.setChecked(bool(self.settings.get("motion",True)));fl.addWidget(self.sound);fl.addWidget(self.motion);fl.addWidget(self.button("Test sound",lambda:self.click_sound(True)));l.addWidget(fx);l.addStretch()
+        fx,fl=panel();fl.addWidget(label("Experience","title"));self.sound=QCheckBox("Interface sounds");self.sound.setChecked(bool(self.settings.get("sound",False)));self.motion=QCheckBox("Smooth page transitions and mouse glow");self.motion.setChecked(bool(self.settings.get("motion",True)));fl.addWidget(self.sound);fl.addWidget(self.motion);fl.addWidget(self.button("Test sound",lambda:self.click_sound(True)));l.addWidget(fx);l.addStretch()
         self.profile.currentTextChanged.connect(self.profile_changed);self.ram.currentTextChanged.connect(self.profile_changed);self.profile_changed()
     def profile_changed(self,*_):
         v=self.profile.currentText();self.profile_summary.setText(v);self.memory_summary.setText(self.ram.currentText()+" GB memory");p=PROFILES.get(v);self.details.setText(f"Render {p['renderDistance']} chunks • simulation {p['simulationDistance']} • cap {p['maxFps']} FPS • VSync {p['enableVsync']}" if p else "Keep your in-game settings.")
     def account_page(self):
-        l=self.add_page();l.addWidget(label("Microsoft account","headline"));p,pl=panel();pl.addWidget(label("Secure browser sign-in","title"));pl.addWidget(label("Sign in directly with Microsoft. A licensed Java account and an approved PVPSE public app ID are required. No password or secret is entered here.","muted",True))
+        l=self.add_page();l.addWidget(label("Profiles & account","headline"));local,ll=panel();ll.addWidget(label("Local profiles • offline","title"));ll.addWidget(label("Save separate launcher settings without an internet connection. These profiles are not Minecraft accounts and do not grant game access.","muted",True));self.local_combo=QComboBox();self.local_combo.addItems(list(self.local.items));self.local_combo.setCurrentText(self.local.active);self.local_combo.currentTextChanged.connect(self.switch_local);self.add_local_btn=self.button("Add local profile",self.add_local);ll.addLayout(row(self.local_combo,self.add_local_btn));l.addWidget(local);p,pl=panel();pl.addWidget(label("Secure browser sign-in","title"));pl.addWidget(label("Sign in directly with Microsoft. A licensed Java account and an approved PVPSE public app ID are required. No password or secret is entered here.","muted",True))
         self.client=QLineEdit(str(self.settings.get("client_id","")));self.client.setPlaceholderText("Approved PVPSE application (client) ID");pl.addWidget(self.client);self.loginbtn=self.button("Open Microsoft sign-in",self.login,"primary");self.cancelbtn=self.button("Cancel sign-in",self.cancel.set);self.logoutbtn=self.button("Sign out",self.logout);pl.addWidget(self.loginbtn);pl.addLayout(row(self.cancelbtn,self.logoutbtn));l.addWidget(p);l.addStretch()
+    def current_prefs(self):
+        return {"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked()}
+    def switch_local(self,name):
+        try:
+            data=self.local.switch(name,self.current_prefs())
+            self.profile.setCurrentText(data["profile"]);self.ram.setCurrentText(str(data["ram"]));self.sound.setChecked(data["sound"]);self.motion.setChecked(data["motion"])
+            self.local_badge.setText("Local: "+name)
+            self.save();self.status.setText("Local profile selected. Microsoft sign-in is separate.")
+        except (ValueError,OSError) as exc:self.status.setText(str(exc))
+    def add_local(self):
+        name,ok=QInputDialog.getText(self,"New local profile","Profile name (settings only):")
+        if not ok:return
+        try:
+            self.local.items[self.local.active]=self.current_prefs()
+            name=self.local.add(name)
+            self.local_combo.addItem(name);self.local_combo.setCurrentText(name)
+        except ValueError as exc:self.status.setText(str(exc))
     def updates(self):
         l=self.add_page();l.addWidget(label("Updates","headline"));p,pl=panel();pl.addWidget(label("Launcher "+LAUNCHER_VERSION,"title"));self.auto=QCheckBox("Automatically check for launcher releases on startup");self.auto.setChecked(bool(self.settings.get("updates",True)));pl.addWidget(self.auto);self.update_label=label("No update check yet.","muted",True);pl.addWidget(self.update_label);self.checkbtn=self.button("Check for updates",self.auto_check);pl.addWidget(self.checkbtn);pl.addWidget(self.button("Official releases",lambda:webbrowser.open(RELEASE_PAGE)));pl.addWidget(label("Preview updates are downloaded manually from official releases. Unsigned executables are never installed automatically. Play checks and repairs the pinned client packages.","muted",True));l.addWidget(p);l.addStretch()
     def page(self,i,animate=True):
+        if self.anim:
+            self.anim.stop()
+            effect=self.stack.currentWidget().graphicsEffect()
+            if effect:effect.setOpacity(1.0)
         self.stack.setCurrentIndex(i)
         for n,b in enumerate(self.navs):b.setChecked(n==i)
         if animate and getattr(self,"motion",None) and self.motion.isChecked():
@@ -152,7 +207,7 @@ class Launcher(QMainWindow):
         threading.Thread(target=work,daemon=True).start()
     def refresh(self):
         running=self.game is not None and self.game.poll() is None;idle=not self.task and not running
-        self.playbtn.setEnabled(idle);self.installbtn.setEnabled(idle);self.loginbtn.setEnabled(idle and not self.session);self.logoutbtn.setEnabled(idle and bool(self.session));self.cancelbtn.setEnabled(self.task=="login");self.client.setEnabled(idle and not self.session);self.profile.setEnabled(idle);self.ram.setEnabled(idle)
+        self.playbtn.setEnabled(idle);self.installbtn.setEnabled(idle);self.loginbtn.setEnabled(idle and not self.session);self.logoutbtn.setEnabled(idle and bool(self.session));self.cancelbtn.setEnabled(self.task=="login");self.client.setEnabled(idle and not self.session);self.profile.setEnabled(idle);self.ram.setEnabled(idle);self.local_combo.setEnabled(idle);self.add_local_btn.setEnabled(idle)
         self.playbtn.setText("▶   PLAY PVPSE" if self.session else "SIGN IN TO PLAY")
     def poll(self):
         while True:
