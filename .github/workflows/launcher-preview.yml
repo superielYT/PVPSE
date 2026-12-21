@@ -31,3 +31,39 @@ jobs:
           name: PVPSE-Launcher-0.1.0-Windows-Preview
           path: launcher/dist/PVPSE-Launcher.exe
           if-no-files-found: error
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+          - runner: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: launcher
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install launcher dependencies
+        run: python -m pip install -r requirements.txt pyinstaller==6.16.0
+      - name: Test engine
+        run: python -m unittest -v test_engine.py
+      - name: Build macOS application
+        run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name PVPSE-Launcher --osx-bundle-identifier com.pvpse.launcher --target-arch ${{ matrix.arch }} --collect-all minecraft_launcher_lib --copy-metadata minecraft-launcher-lib --add-data "logo.png:." launcher.py
+      - name: Verify and package application
+        run: |
+          test -x dist/PVPSE-Launcher.app/Contents/MacOS/PVPSE-Launcher
+          file dist/PVPSE-Launcher.app/Contents/MacOS/PVPSE-Launcher
+          ditto -c -k --sequesterRsrc --keepParent dist/PVPSE-Launcher.app dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PVPSE-Launcher-0.1.0-macOS-${{ matrix.arch }}-Preview
+          path: launcher/dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
+          if-no-files-found: error
