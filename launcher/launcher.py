@@ -85,14 +85,14 @@ class Launcher(QMainWindow):
         brand=QLabel();brand.setPixmap(flame_pixmap().scaled(70,70,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));brand.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(brand)
         title=label("PVPSE  /  IGNITE","accent");title.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(title);nav.addSpacing(15)
         self.stack=QStackedWidget();self.navs=[]
-        for i,name in enumerate(("Home","Performance","Accounts","Updates")):
+        for i,name in enumerate(("Home","Performance","Accounts","Updates","HUD & Hub")):
             b=self.button(name,lambda i=i:self.page(i),"nav");b.setCheckable(True);nav.addWidget(b);self.navs.append(b)
         nav.addStretch();self.local_badge=label("Local: "+self.local.active,"accent",True);nav.addWidget(self.local_badge);self.account=label("Not signed in","muted",True);nav.addWidget(self.account);nav.addWidget(self.button("Game folder",self.open_folder));nav.addWidget(self.button("Project website",lambda:webbrowser.open(SITE)));nav.addWidget(label(LAUNCHER_VERSION+"  /  PREVIEW","muted"));layout.addWidget(rail)
         content=QWidget();col=QVBoxLayout(content);col.setContentsMargins(25,21,25,17);col.setSpacing(12)
         top=QHBoxLayout();top.addWidget(label("IGNITE DESKTOP","accent"));top.addStretch();top.addWidget(label("Minecraft "+MC_VERSION+"  •  Fabric","muted"));col.addLayout(top)
         col.addWidget(self.stack,1);self.status=label("Sign in to begin. Your game stays in a separate folder.","muted",True);col.addWidget(self.status)
         self.progress=QProgressBar();self.progress.setRange(0,100);self.progress.setTextVisible(False);self.progress.setValue(0);col.addWidget(self.progress);layout.addWidget(content,1)
-        self.overview();self.performance();self.account_page();self.updates();self.page(0,False);self.refresh()
+        self.overview();self.performance();self.account_page();self.updates();self.hub();self.page(0,False);self.refresh()
         self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(100)
         if not smoke: QTimer.singleShot(900,lambda:self.auto_check(False))
     def load(self):
@@ -114,7 +114,7 @@ class Launcher(QMainWindow):
         self.playbtn=self.button("▶   PLAY PVPSE",self.play,"primary");self.installbtn=self.button("Install / Repair",self.install);h.addLayout(row(self.playbtn,self.installbtn));l.addWidget(hero)
         a,al=panel();al.addWidget(label("CLIENT","accent"));al.addWidget(label(PVPSE_VERSION,"metric"));al.addWidget(label("Fabric edition • verified packages","muted",True))
         b,bl=panel();bl.addWidget(label("ACTIVE PROFILE","accent"));self.profile_summary=label("Balanced","metric");bl.addWidget(self.profile_summary);self.memory_summary=label("4 GB memory","muted");bl.addWidget(self.memory_summary)
-        l.addLayout(row(a,b));c,cl=panel();cl.addWidget(label("Installation status","title"));self.install_state=label("Not checked","muted",True);cl.addWidget(self.install_state);cl.addWidget(self.button("Manage profiles & account",lambda:self.page(2)));l.addWidget(c);l.addStretch()
+        l.addLayout(row(a,b));c,cl=panel();cl.addWidget(label("Installation status","title"));self.install_state=label("Not checked","muted",True);cl.addWidget(self.install_state);cl.addLayout(row(self.button("Manage profiles & account",lambda:self.page(2)),self.button("HUD studio & news",lambda:self.page(4))));l.addWidget(c);l.addStretch()
     def performance(self):
         l=self.add_page();l.addWidget(label("Performance","headline"));l.addWidget(label("Choose actual Minecraft settings, not simulated FPS numbers.","muted",True));p,pl=panel()
         pl.addWidget(label("Game profile","title"));self.profile=QComboBox();self.profile.addItems(["Competitive","Balanced","Visual","Custom"]);v=self.settings.get("profile","Balanced");self.profile.setCurrentText(v if v in ("Competitive","Balanced","Visual","Custom") else "Balanced");pl.addWidget(self.profile)
@@ -145,6 +145,32 @@ class Launcher(QMainWindow):
         except ValueError as exc:self.status.setText(str(exc))
     def updates(self):
         l=self.add_page();l.addWidget(label("Updates","headline"));p,pl=panel();pl.addWidget(label("Launcher "+LAUNCHER_VERSION,"title"));self.auto=QCheckBox("Automatically check for launcher releases on startup");self.auto.setChecked(bool(self.settings.get("updates",True)));pl.addWidget(self.auto);self.update_label=label("No update check yet.","muted",True);pl.addWidget(self.update_label);self.checkbtn=self.button("Check for updates",self.auto_check);pl.addWidget(self.checkbtn);pl.addWidget(self.button("Official releases",lambda:webbrowser.open(RELEASE_PAGE)));pl.addWidget(label("Preview updates are downloaded manually from official releases. Unsigned executables are never installed automatically. Play checks and repairs the pinned client packages.","muted",True));l.addWidget(p);l.addStretch()
+    def hub(self):
+        l=self.add_page();l.addWidget(label("HUD & community","headline"))
+        l.addWidget(label("Explore HUD styles, client features and support from the launcher.","muted",True))
+        p,pl=panel();pl.addWidget(label("HUD studio","title"));pl.addWidget(label("Illustrative preview only. Your actual in-game HUD is edited in Minecraft: PVPSE → HUD editor.","muted",True))
+        self.hud_theme=QComboBox();self.hud_theme.addItems(["Ignite","Frost","Classic"]);pl.addWidget(self.hud_theme)
+        self.hud_cards={};self.hud_switches=[]
+        grid=QGridLayout();grid.setSpacing(10)
+        toggles=QGridLayout();toggles.setSpacing(7)
+        for i,(name,value) in enumerate((("FPS","— FPS"),("CPS","— CPS"),("Armor","— %"),("Ping","— ms"),("Keystrokes","W  A  S  D"))):
+            f,fl=panel();fl.setContentsMargins(14,12,14,12);fl.addWidget(label(name,"muted"));metric=label(value,"title");fl.addWidget(metric);self.hud_cards[name]=(f,metric);grid.addWidget(f,i//2,i%2)
+            check=QCheckBox(name);check.setChecked(True);check.toggled.connect(f.setVisible);toggles.addWidget(check,i//2,i%2);self.hud_switches.append(check)
+        pl.addLayout(grid);pl.addLayout(toggles);self.hud_theme.currentTextChanged.connect(self.hud_palette);self.hud_palette("Ignite")
+        pl.addWidget(self.button("Reset HUD preview",self.reset_hud_preview));l.addWidget(p)
+        n,nl=panel();nl.addWidget(label("PVPSE client hub","title"));nl.addWidget(label("Read the same feature guide, changelog, downloads and support pages available on the website.","muted",True))
+        for title,path in (("Explore features","features.html"),("Client downloads","downloads.html"),("Release notes","changelog.html"),("Help & support","support.html")):
+            nl.addWidget(self.button(title,lambda path=path:webbrowser.open(SITE+"/"+path)))
+        l.addWidget(n);l.addStretch()
+    def hud_palette(self,name):
+        palette={"Ignite":("#ffad7a","#392733"),"Frost":("#9ee5ff","#253745"),"Classic":("#adf1b0","#263d36")}
+        accent,bg=palette.get(name,palette["Ignite"])
+        for f,metric in self.hud_cards.values():
+            f.setStyleSheet("QFrame#panel{background:"+bg+";border:1px solid "+accent+";border-radius:20px;}")
+            metric.setStyleSheet("color:"+accent+";font-weight:800;")
+    def reset_hud_preview(self):
+        self.hud_theme.setCurrentText("Ignite")
+        for check in self.hud_switches:check.setChecked(True)
     def page(self,i,animate=True):
         if self.anim:
             self.anim.stop()
@@ -242,5 +268,7 @@ class Launcher(QMainWindow):
 if __name__=="__main__":
     smoke="--smoke-test" in sys.argv
     app=QApplication(sys.argv);window=Launcher(smoke);window.show()
-    if smoke:QTimer.singleShot(350,app.quit)
+    if smoke:
+        window.page(4,False);window.hud_theme.setCurrentText("Frost");window.hud_switches[0].setChecked(False);window.reset_hud_preview()
+        QTimer.singleShot(350,app.quit)
     sys.exit(app.exec())
