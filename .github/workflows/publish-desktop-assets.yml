@@ -1,3 +1,4 @@
+# Republish after the tested Apple Silicon 0.3.1 package became available.
 name: Publish desktop preview assets
 on:
   push:
