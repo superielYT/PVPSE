@@ -1,0 +1,68 @@
+[
+  {
+    "id": "pvpse",
+    "modId": "pvp_hud_client",
+    "name": "PVPSE",
+    "description": "Je HUD, previews en gameplaytools.",
+    "filename": "PVPSE-5.1.1.jar",
+    "version": "5.1.1",
+    "url": "https://github.com/superielYT/PVPSE/releases/download/v5.1.1/PVPSE-5.1.1.jar",
+    "sha512": "d9eb5dbd0716fe6ba65f240bd447a74ce826a343242b3c9162ad16e492d0d82c65e6e4942a7f17ba5e993497f8a0b3a15a70395b43c2ab43c92442d862fce355",
+    "required": true
+  },
+  {
+    "id": "fabric-api",
+    "name": "Fabric API",
+    "description": "Vereist voor PVPSE.",
+    "filename": "fabric-api-0.155.4+26.1.2.jar",
+    "version": "0.155.4+26.1.2",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/1Tj1Vv5F/fabric-api-0.155.4%2B26.1.2.jar",
+    "sha512": "db6bf7e28e8f1fb26bcd17408f82f747f61556b77a4b2635aa67fb22815523dba1bdfd1e05d8be126c154a4dc3e9988ab56adbdf06481a7d3168289981e3c60b",
+    "required": true,
+    "modId": "fabric-api"
+  },
+  {
+    "id": "sodium",
+    "name": "Sodium",
+    "description": "Optimaliseert de blokrenderer.",
+    "filename": "sodium-fabric-0.9.4+mc26.1.2.jar",
+    "version": "mc26.1.2-0.9.4-fabric",
+    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/PpYtWuMk/sodium-fabric-0.9.4%2Bmc26.1.2.jar",
+    "sha512": "3ce85d6e3d551f2c5492e039ec5469e453b4da37e686756fe15f8b01666bd24418057259ee1a7f97510673f995ead93aa0d70504a3b0b9162e134af97e63f6e5",
+    "required": false,
+    "modId": "sodium"
+  },
+  {
+    "id": "lithium",
+    "name": "Lithium",
+    "description": "Optimaliseert spelberekeningen.",
+    "filename": "lithium-fabric-0.24.7+mc26.1.2.jar",
+    "version": "mc26.1.2-0.24.7-fabric",
+    "url": "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Oqq8TOAV/lithium-fabric-0.24.7%2Bmc26.1.2.jar",
+    "sha512": "37240bdbf93c19fdc6aa632d89223639f0ef9d923ee1793b33d624946b0482cc972834049ed07d71db3494e16c9de68e755937aac7c4ac5d7291bd38c1425899",
+    "required": false,
+    "modId": "lithium"
+  },
+  {
+    "id": "ferritecore",
+    "name": "FerriteCore",
+    "description": "Vermindert geheugengebruik.",
+    "filename": "ferritecore-9.0.0-fabric.jar",
+    "version": "9.0.0-fabric",
+    "url": "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar",
+    "sha512": "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584",
+    "required": false,
+    "modId": "ferritecore"
+  },
+  {
+    "id": "immediatelyfast",
+    "name": "ImmediatelyFast",
+    "description": "Optimaliseert directe rendering.",
+    "filename": "ImmediatelyFast-Fabric-1.15.3+26.1.jar",
+    "version": "1.15.3+26.1-fabric",
+    "url": "https://cdn.modrinth.com/data/5ZwdcRci/versions/xOA9hbpf/ImmediatelyFast-Fabric-1.15.3%2B26.1.jar",
+    "sha512": "b665037aee8e76e330f068f640b340b97ce8c0c0e940dfccda8a5b00f772dfa9b2d20594bb950e4f2595b359ad3c27190a4d998da28d4507a9747ab507980d11",
+    "required": false,
+    "modId": "immediatelyfast"
+  }
+]

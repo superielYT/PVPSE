@@ -1,0 +1,3 @@
+const fs=require('node:fs/promises'),path=require('node:path'),crypto=require('node:crypto');
+async function main(){const root=path.join(__dirname,'..'),catalog=require('../catalog.json');await fs.mkdir(path.join(root,'payload'),{recursive:true});for(const mod of catalog.filter(m=>m.required)){const r=await fetch(mod.url,{signal:AbortSignal.timeout(120000)});if(!r.ok)throw Error(`Download ${mod.id}: ${r.status}`);const bytes=Buffer.from(await r.arrayBuffer());if(crypto.createHash('sha512').update(bytes).digest('hex')!==mod.sha512)throw Error('Hash mismatch: '+mod.id);await fs.writeFile(path.join(root,'payload',mod.filename),bytes);}console.log('Verified required payloads.');}
+main().catch(e=>{console.error(e.message);process.exit(1)});

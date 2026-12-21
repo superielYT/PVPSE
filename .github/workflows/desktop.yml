@@ -1,0 +1,91 @@
+name: PVPSE desktop preview
+on:
+  push:
+    branches: [pvpse-desktop-0.2]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows
+            args: --win --x64
+          - os: macos-latest
+            platform: macos-arm64
+            args: --mac --arm64
+          - os: macos-15-intel
+            platform: macos-x64
+            args: --mac --x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: node scripts/prepare.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow==11.3.0
+      - name: Prepare app icons
+        run: |
+          python - <<'PY'
+          import base64
+          from pathlib import Path
+          from PIL import Image
+          Path('ui/icon.png').write_bytes(base64.b64decode(Path('../assets/transparent-logo.png.b64').read_bytes()))
+          image=Image.open('ui/icon.png').convert('RGBA')
+          image.save('ui/icon.ico',sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          PY
+      - run: npm run dist -- ${{ matrix.args }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PVPSE-desktop-${{ matrix.platform }}
+          path: |
+            desktop/out/*.exe
+            desktop/out/*.dmg
+            desktop/out/*.zip
+          if-no-files-found: error
+  preview-release:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish preview and checksums
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd packages
+          sha256sum * > SHA256SUMS.txt
+          cat > /tmp/desktop-notes.md <<'TXT'
+          PVPSE Desktop 0.2.0 preview: native Windows installer and macOS app with a warm Minecraft-inspired dashboard, optional pinned performance mods, instance selection, verified installation, mod inventory and Java detection.
+
+          This is a desktop companion preview, not yet a full Minecraft launcher. Minecraft Java 26.1.2 and Fabric Loader 0.19.3+ must already be installed. Start and sign in through your existing Minecraft launcher. No Microsoft credentials are requested.
+
+          Includes PVPSE 5.1.1 + Fabric API. Optional Sodium, Lithium, FerriteCore and ImmediatelyFast are downloaded with pinned SHA-512 verification. Close Minecraft before installing. Existing conflicting mods must be moved aside by the user; no existing mods are overwritten.
+
+          Packages are unsigned; macOS builds are not notarized. Build and automated installer tests run on Windows and macOS; interactive UI and Minecraft play-testing remain pending. Do not disable operating-system security to run a blocked preview.
+          TXT
+          gh release create desktop-v0.2.0 --repo "$GH_REPO" --target "$GITHUB_SHA" --title 'PVPSE Desktop 0.2.0 Preview' --notes-file /tmp/desktop-notes.md --prerelease
+          gh release upload desktop-v0.2.0 ./* --repo "$GH_REPO"
