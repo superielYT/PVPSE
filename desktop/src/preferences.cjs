@@ -1,0 +1,5 @@
+'use strict';
+const themes=['sunset','end','midnight'];
+function normalize(p={},catalog=[]){const ids=catalog.map(m=>m.id);const list=key=>Array.isArray(p[key])?[...new Set(p[key].filter(id=>ids.includes(id)))]:[];return {theme:themes.includes(p.theme)?p.theme:'sunset',motion:p.motion!==false,quiet:p.quiet===true,sounds:p.sounds===true,volume:typeof p.volume==='number'&&Number.isFinite(p.volume)?Math.max(0,Math.min(.35,p.volume)):.15,mascot:p.mascot!==false,playerName:typeof p.playerName==='string'?p.playerName.replace(/[^\w -]/g,'').slice(0,20):'PVPSE-speler',favorites:list('favorites'),selectedMods:list('selectedMods')};}
+function validateSkin(data){if(typeof data!=='string'||data.length>1400000||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data))throw Error('Ongeldige PNG-skin.');const bytes=Buffer.from(data.split(',')[1],'base64');if(bytes.length<24||bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||bytes.readUInt32BE(16)!==64||![32,64].includes(bytes.readUInt32BE(20)))throw Error('Skin moet 64×64 of 64×32 pixels zijn.');return data;}
+module.exports={normalize,validateSkin};

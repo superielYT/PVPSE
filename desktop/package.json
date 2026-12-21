@@ -1,6 +1,6 @@
 {
   "name": "pvpse-desktop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "PVPSE desktop companion and Minecraft mod installer preview",
   "author": "superielYT",
@@ -9,7 +9,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
-    "dist": "electron-builder --publish never"
+    "dist": "electron-builder --publish never",
+    "smoke": "electron ."
   },
   "dependencies": {
     "adm-zip": "0.6.1"
@@ -28,7 +29,8 @@
       "src/**",
       "ui/**",
       "catalog.json",
-      "package.json"
+      "package.json",
+      "!ui/*.b64"
     ],
     "extraResources": [
       {

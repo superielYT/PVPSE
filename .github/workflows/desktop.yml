@@ -1,7 +1,7 @@
 name: PVPSE desktop preview
 on:
   push:
-    branches: [pvpse-desktop-0.2]
+    branches: [pvpse-desktop-0.3]
     paths: ['desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 permissions:
@@ -50,6 +50,21 @@ jobs:
           image=Image.open('ui/icon.png').convert('RGBA')
           image.save('ui/icon.ico',sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
           PY
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Test real official Fabric installation
+        run: node scripts/test-fabric.cjs
+      - name: Test native UI
+        run: npm run smoke
+        env:
+          PVPSE_SMOKE_TEST: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PVPSE-ui-${{ matrix.platform }}
+          path: desktop/smoke.png
+          if-no-files-found: error
       - run: npm run dist -- ${{ matrix.args }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -70,6 +85,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: packages
+          pattern: PVPSE-desktop-*
           merge-multiple: true
       - name: Publish preview and checksums
         env:
@@ -79,13 +95,13 @@ jobs:
           cd packages
           sha256sum * > SHA256SUMS.txt
           cat > /tmp/desktop-notes.md <<'TXT'
-          PVPSE Desktop 0.2.0 preview: native Windows installer and macOS app with a warm Minecraft-inspired dashboard, optional pinned performance mods, instance selection, verified installation, mod inventory and Java detection.
+          PVPSE Desktop 0.3.0 preview: native Windows installer and macOS app with Sunset/End/Midnight landscapes, a local 3D skin preview, searchable mod library and favorites, Ember mascot, optional sounds and volume, reduced-motion controls, draggable HUD/crosshair/texture demonstrations, update cards, direct official Fabric installation and an existing-launcher shortcut.
 
-          This is a desktop companion preview, not yet a full Minecraft launcher. Minecraft Java 26.1.2 and Fabric Loader 0.19.3+ must already be installed. Start and sign in through your existing Minecraft launcher. No Microsoft credentials are requested.
+          This is a desktop companion preview, not yet a full Minecraft launcher. Minecraft Java 26.1.2 must already be installed. The app can install pinned Fabric Loader 0.19.3 through the verified official Fabric installer. Start and sign in through your existing Minecraft launcher. PVPSE has no Microsoft application registration yet: its own Microsoft login is disabled. Local skin previews do not sign you in. No Microsoft credentials are requested.
 
           Includes PVPSE 5.1.1 + Fabric API. Optional Sodium, Lithium, FerriteCore and ImmediatelyFast are downloaded with pinned SHA-512 verification. Close Minecraft before installing. Existing conflicting mods must be moved aside by the user; no existing mods are overwritten.
 
-          Packages are unsigned; macOS builds are not notarized. Build and automated installer tests run on Windows and macOS; interactive UI and Minecraft play-testing remain pending. Do not disable operating-system security to run a blocked preview.
+          Packages are unsigned; macOS builds are not notarized. Builds, core installer tests, real official Fabric CLI installation and native UI smoke tests run on Windows and macOS. Manual interactive and Minecraft play-testing remain pending. Do not disable operating-system security to run a blocked preview.
           TXT
-          gh release create desktop-v0.2.0 --repo "$GH_REPO" --target "$GITHUB_SHA" --title 'PVPSE Desktop 0.2.0 Preview' --notes-file /tmp/desktop-notes.md --prerelease
-          gh release upload desktop-v0.2.0 ./* --repo "$GH_REPO"
+          gh release create desktop-v0.3.0 --repo "$GH_REPO" --target "$GITHUB_SHA" --title 'PVPSE Desktop 0.3.0 Preview' --notes-file /tmp/desktop-notes.md --prerelease
+          gh release upload desktop-v0.3.0 ./* --repo "$GH_REPO"

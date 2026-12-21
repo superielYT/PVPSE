@@ -1,13 +1,16 @@
-# PVPSE Desktop 0.2 Preview
+# PVPSE Desktop 0.3 Preview
 
-Own desktop companion, packaged as a Windows NSIS EXE and macOS DMG/APP (Apple Silicon and Intel). Warm Minecraft-inspired UI, subtle animations, reduced-motion support, optional completion sound, Minecraft-instance picker, mod inventory and Java detection.
+Native Windows NSIS EXE and macOS DMG/APP builds. The homepage adds Sunset, End and Midnight landscapes; a local, rotatable Minecraft skin preview and wave; original Ember mascot; optional sounds with volume; reduced-motion/quiet controls; draggable HUD/crosshair and actual Ignite-texture previews; clickable update cards.
 
-Not yet a full Minecraft launcher: authentication, automatic Minecraft/Fabric installation and game startup remain future work. Use an existing Minecraft Java 26.1.2 / Fabric 0.19.3+ installation and its launcher. The app itself bundles its Electron runtime; gameplay needs Java 25. No Microsoft credentials are requested or stored.
+The mod library has search, required/performance/favorite filters, favorites and persisted mod selections. Choices add mods; they never remove existing mods. Presets and installation safety from 0.2 remain available.
 
-PVPSE 5.1.1 and Fabric API are embedded. Optional Sodium, Lithium, FerriteCore and ImmediatelyFast versions are pinned in catalog.json and verified against SHA-512 before installation. Source version metadata was checked against Modrinth's 26.1.2/Fabric listings. Downloads need internet. No measured FPS claim or complete stack play-test is implied.
+Minecraft Java 26.1.2 must already be installed. The app installs pinned Fabric Loader 0.19.3 using the embedded, SHA-256-verified official Fabric installer, and checks its resulting profile. Java must be in PATH for this operation. PVPSE and Fabric API are embedded; optional Sodium/Lithium/FerriteCore/ImmediatelyFast downloads retain pinned SHA-512 validation.
 
-The app only installs into a chosen existing Minecraft instance, detects renamed duplicates through mod metadata, verifies embedded payloads, and never overwrites existing mod files. Close Minecraft before installing. Package builds and core tests run on actual Windows/macOS CI runners; interactive GUI and Minecraft integration testing are still required. Preview packages are unsigned and not notarized.
+Choose an existing Minecraft-launcher application to open from the homepage. It still handles authentication and game launch. Own Microsoft login is disabled because PVPSE has no Microsoft application/client ID yet. No borrowed app ID or offline authentication bypass is used. Local skin PNGs are previews, not account skin changes. A full automatic Minecraft installer and direct authenticated game start remain incomplete.
+
+Presentation settings and local skin are stored in the user's app data, with serialized atomic settings writes. No password or authentication token is stored. The sandboxed renderer only receives narrow IPC methods, and downloads/launch commands remain in the main process.
+
+CI runs core tests, the real official Fabric installer in a temporary instance, and native UI smoke tests (search, theme, skin rig and disabled-login state) before building packages for Windows x64, macOS Apple Silicon and macOS Intel. Native screenshots are retained as CI artifacts. Manual testing and gameplay with the complete optional modset remain pending. Packages are unsigned/not notarized.
 
 Development: npm ci; node scripts/prepare.cjs; npm test; npm start.
-Packaging: npm run dist -- --win --x64 / --mac --arm64 / --mac --x64, on the matching OS.
-The GitHub workflow publishes a prerelease only after all package jobs pass. It never uses the main branch's stable Minecraft release workflow.
+Build on the relevant OS with npm run dist -- --win --x64 / --mac --arm64 / --mac --x64. Assets are restored from source .b64 files in CI. The normal stable Minecraft release workflow is unchanged.
