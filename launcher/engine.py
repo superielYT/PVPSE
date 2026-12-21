@@ -19,13 +19,13 @@ from typing import Callable
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
 PVPSE_VERSION = "5.1.1"
-LAUNCHER_VERSION = "0.1.0"
+LAUNCHER_VERSION = "2.0.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
 PVPSE_SHA256 = "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"
 FABRIC_FILE = "fabric-api-0.155.2+26.1.2.jar"
 FABRIC_URL = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.155.2%2B26.1.2/fabric-api-0.155.2%2B26.1.2.jar"
-USER_AGENT = "PVPSE-Launcher/0.1.0"
+USER_AGENT = "PVPSE-Launcher/" + LAUNCHER_VERSION
 REDIRECT_URI = "http://localhost:8765/"
 MAX_DOWNLOAD = 100 * 1024 * 1024
 Status = Callable[[str], None]
@@ -90,7 +90,7 @@ def browser_login(client_id: str, status: Status, cancel: threading.Event | None
     account = mcl.microsoft_account
     login_url, state, verifier = account.get_secure_login_data(client_id, REDIRECT_URI)
     parsed = urllib.parse.urlsplit(login_url)
-    if parsed.scheme != "https" or parsed.hostname not in {"login.microsoftonline.com", "login.live.com"}:
+    if parsed.scheme != "https" or parsed.hostname not in {"login.microsoftonline.com", "login.live.com"} or parsed.username or parsed.password or parsed.port not in (None, 443):
         raise LauncherError("Unexpected sign-in address. Login stopped.")
     result: dict[str, str] = {}
 
@@ -140,10 +140,14 @@ def browser_login(client_id: str, status: Status, cancel: threading.Event | None
         raise LauncherError(result["error"])
     if "code" not in result:
         raise LauncherError("Sign-in timed out. Try again.")
+    if cancel and cancel.is_set():
+        raise LauncherError("Sign-in cancelled.")
     status("Verifying Minecraft account and license…")
     try:
         # No client secret. The library raises AccountNotOwnMinecraft for unlicensed accounts.
         data = account.complete_login(client_id, None, REDIRECT_URI, result["code"], verifier)
+        if cancel and cancel.is_set():
+            raise LauncherError("Sign-in cancelled.")
         return Session.from_response(client_id, data)
     except Exception as exc:
         raise safe_auth_error(exc) from None
