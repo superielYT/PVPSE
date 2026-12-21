@@ -95,7 +95,7 @@ jobs:
           cd packages
           sha256sum * > SHA256SUMS.txt
           cat > /tmp/desktop-notes.md <<'TXT'
-          PVPSE Desktop 0.3.0 preview: native Windows installer and macOS app with Sunset/End/Midnight landscapes, a local 3D skin preview, searchable mod library and favorites, Ember mascot, optional sounds and volume, reduced-motion controls, draggable HUD/crosshair/texture demonstrations, update cards, direct official Fabric installation and an existing-launcher shortcut.
+          PVPSE Desktop 0.3.1 preview: native Windows installer and macOS app with Sunset/End/Midnight landscapes, a local 3D skin preview, searchable mod library and favorites, Ember mascot, optional sounds and volume, reduced-motion controls, draggable HUD/crosshair/texture demonstrations, update cards, direct official Fabric installation and an existing-launcher shortcut.
 
           This is a desktop companion preview, not yet a full Minecraft launcher. Minecraft Java 26.1.2 must already be installed. The app can install pinned Fabric Loader 0.19.3 through the verified official Fabric installer. Start and sign in through your existing Minecraft launcher. PVPSE has no Microsoft application registration yet: its own Microsoft login is disabled. Local skin previews do not sign you in. No Microsoft credentials are requested.
 
@@ -103,5 +103,5 @@ jobs:
 
           Packages are unsigned; macOS builds are not notarized. Builds, core installer tests, real official Fabric CLI installation and native UI smoke tests run on Windows and macOS. Manual interactive and Minecraft play-testing remain pending. Do not disable operating-system security to run a blocked preview.
           TXT
-          gh release create desktop-v0.3.0 --repo "$GH_REPO" --target "$GITHUB_SHA" --title 'PVPSE Desktop 0.3.0 Preview' --notes-file /tmp/desktop-notes.md --prerelease
-          gh release upload desktop-v0.3.0 ./* --repo "$GH_REPO"
+          gh release create desktop-v0.3.1 --repo "$GH_REPO" --target "$GITHUB_SHA" --title 'PVPSE Desktop 0.3.1 Preview' --notes-file /tmp/desktop-notes.md --prerelease
+          gh release upload desktop-v0.3.1 ./* --repo "$GH_REPO"
