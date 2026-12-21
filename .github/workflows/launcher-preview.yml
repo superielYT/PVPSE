@@ -16,8 +16,8 @@ jobs:
       run:
         working-directory: launcher
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Install launcher dependencies
@@ -26,7 +26,7 @@ jobs:
         run: python -m unittest -v test_engine.py
       - name: Build standalone Windows executable
         run: python -m PyInstaller --noconfirm --clean --windowed --onefile --name PVPSE-Launcher --collect-all minecraft_launcher_lib --copy-metadata minecraft-launcher-lib --add-data "logo.png;." launcher.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: PVPSE-Launcher-0.1.0-Windows-Preview
           path: launcher/dist/PVPSE-Launcher.exe
