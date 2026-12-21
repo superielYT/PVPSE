@@ -1,3 +1,12 @@
+# PVPSE v5.2.0 — Ignite Flow
+
+- New in-game Home screen with real FPS, HUD status, active module count and current theme, and direct access to existing settings and profiles.
+- Smooth, bounded pointer illumination, rounded menu cards and animated toggles. Animation and cosmetic draw costs respect existing adaptive/lightweight performance settings.
+- Rounded HUD surfaces and chips in normal detail, preserving compact lightweight rendering and existing layouts, profiles and information.
+- New automated Home/Modules screenshot checks. Minecraft 26.1.2 and Fabric dependencies unchanged.
+
+---
+
 # PVPSE v5.1.1 — Resource pack toggle fix
 
 - Bundled visuals are opt-in (OFF by default); existing externally selected packs remain selected.

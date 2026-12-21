@@ -307,7 +307,7 @@ final class ClientSettingsScreen extends Screen {
         var theme = ThemeManager.getInstance().getTheme();
         com.codex.pvphud.gui.MenuBackdrop.draw(c,width,height,theme);
         int bottom=Math.min(height-34,top()+134);
-        com.codex.pvphud.render.RoundedRenderer.fill(c,x()-8,top()-54,w()+16,bottom-top()+54,7,theme.panel());
+        com.codex.pvphud.render.RoundedRenderer.fill(c,x()-8,top()-54,w()+16,bottom-top()+54,11,theme.panel());
         c.text(font, Component.literal("PVPSE / SETTINGS"), x(), top() - 90, theme.accent());
         String helper = switch (tab) {
             case EXTRA -> alertPage?"One supply notice per episode. Sounds default off.":"Adaptive effects reduce decoration; aim and HUD information stay available.";

@@ -1,6 +1,8 @@
 package com.codex.pvphud;
 
 import java.util.List;
+import com.codex.pvphud.render.RoundedRenderer;
+import com.codex.pvphud.render.RenderBudget;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -82,16 +84,12 @@ final class HudPanel {
 
     private static void drawCoolFrame(GuiGraphicsExtractor context, int x, int y, int width, int height, HudConfig config, boolean editorOverlay) {
         int background = config.backgroundColor();
-        context.fill(x + 3, y + 3, x + width + 3, y + height + 3, 0x44000000);
-        context.fill(x, y, x + width, y + height, background);
-        context.fill(x, y, x + width, y + 2, config.accentColor());
-        context.fill(x, y + 2, x + width, y + 3, withAlpha(config.accentColor(), 0x55));
-        context.fill(x, y + height - 1, x + width, y + height, 0x55000000);
-        context.fill(x, y, x + 1, y + height, withAlpha(config.accentColor(), 0x33));
-        context.fill(x + width - 1, y, x + width, y + height, 0x22000000);
-        if (config.glowEffects) {
-            context.fill(x + 2, y + 2, x + 5, y + 5, withAlpha(config.glowColor(), editorOverlay ? 0xAA : 0x66));
+        if (RenderBudget.lightweight()) context.fill(x,y,x+width,y+height,background);
+        else {
+            RoundedRenderer.fill(context,x,y+2,width,height,7,0x44000000);
+            RoundedRenderer.fill(context,x,y,width,height,7,background);
         }
+        if(width>18) context.fill(x+8,y,x+Math.min(width-8,25),y+1,config.accentColor());
     }
 
     private static void drawTitle(GuiGraphicsExtractor context, Font text, int x, int y, Component title, int width, HudConfig config, boolean editorOverlay) {
@@ -135,8 +133,8 @@ final class HudPanel {
             }
 
             int bg = chip.danger() ? 0x55FF647C : 0x44000000;
-            context.fill(chipX, chipY, chipX + chipWidth, chipY + chipHeight, bg);
-            context.fill(chipX, chipY, chipX + chipWidth, chipY + 1, chip.danger() ? config.dangerColor() : config.accentColor());
+            RoundedRenderer.fill(context,chipX,chipY,chipWidth,chipHeight,5,bg);
+            context.fill(chipX+4, chipY, chipX + chipWidth-4, chipY + 1, chip.danger() ? config.dangerColor() : config.accentColor());
             context.text(text, chip.label(), chipX + chipPadX, chipY + chipPadY, config.mutedColor(), false);
             context.text(text, chip.value(), chipX + chipPadX + labelWidth + 4, chipY + chipPadY, chip.danger() ? config.dangerColor() : config.textColor(), false);
 

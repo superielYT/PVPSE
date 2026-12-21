@@ -17,12 +17,12 @@ public final class RenderUtil {
         if (RenderBudget.lightweight()) {
             context.fill(x, y, x + width, y + height, tint);
         } else {
-            if (shadows) RoundedRenderer.fill(context, x, y + 2, width, height, 5,
+            if (shadows) RoundedRenderer.fill(context, x, y + 2, width, height, 8,
                     ColorUtil.withAlpha(0, opacity / 5));
             RoundedRenderer.fill(context, x, y, width, height, 5, tint);
         }
-        if (width > 12) {
-            context.fill(x + 5, y, x + width - 5, y + 1, ColorUtil.withAlpha(0xFFFFFF, opacity / 14));
+        if (width > 18 && height > 8) {
+            context.fill(x + 7, y, x + width - 7, y + 1, ColorUtil.withAlpha(0xFFFFFF, opacity / 14));
             if ("glass".equals(theme.id()) && !RenderBudget.lightweight()) {
                 // Inner rim and cool lower reflection sell the glass depth without a costly blur pass.
                 context.fill(x + 1, y + 5, x + 2, y + height - 4, ColorUtil.withAlpha(0xDDF4FF, Math.max(12, opacity / 5)));
@@ -31,7 +31,7 @@ public final class RenderUtil {
             }
             if (accents) {
                 // A short ember signature instead of two full-width decorative lines.
-                context.fill(x + 6, y, x + Math.min(width - 6, 22), y + 1,
+                context.fill(x + 8, y, x + Math.min(width - 8, 24), y + 1,
                         ColorUtil.withAlpha(theme.accent(), Math.round(opacity * .8F)));
                 context.fill(x + width - 9, y, x + width - 6, y + 1,
                         ColorUtil.withAlpha(theme.accentSecondary(), opacity / 3));

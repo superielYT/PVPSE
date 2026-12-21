@@ -26,6 +26,12 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         context.waitForScreen(ClickGuiScreen.class);
         context.waitTicks(5);
         context.takeScreenshot("pvpse-menu-title");
+        context.clickScreenButton("ALL");
+        context.waitTicks(2);
+        context.takeScreenshot("pvpse-menu-modules");
+        context.clickScreenButton("HOME");
+        context.waitTicks(2);
+        context.takeScreenshot("pvpse-menu-home");
         context.clickScreenButton("Settings & profiles");
         context.waitForScreen(ClientSettingsScreen.class);
         for (String tab : new String[]{"COMBAT", "HITBOX", "EFFECTS", "STYLE", "PROFILE", "FPS", "AIM", "ITEMS", "ENEMY", "EXTRA", "GENERAL"}) {
