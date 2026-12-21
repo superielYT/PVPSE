@@ -18,11 +18,12 @@ from typing import Callable
 
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
-PVPSE_VERSION = "5.1.1"
-LAUNCHER_VERSION = "2.2.0"
+PVPSE_VERSION = "5.2.0"
+LAUNCHER_VERSION = "2.2.1"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
-PVPSE_SHA256 = "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"
+PVPSE_SHA256 = "b63ba9eee63ed1cac60f106a0422ecdf3162995f27b7f9b067dba217d429e1f1"
+PREVIOUS_PVPSE = {"PVPSE-5.1.1.jar": "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"}
 FABRIC_FILE = "fabric-api-0.155.2+26.1.2.jar"
 FABRIC_URL = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.155.2%2B26.1.2/fabric-api-0.155.2%2B26.1.2.jar"
 USER_AGENT = "PVPSE-Launcher/" + LAUNCHER_VERSION
@@ -274,6 +275,32 @@ def loader_callbacks(status: Status, progress: Progress) -> dict:
     return {"setStatus": lambda s: status(str(s)[:150]), "setProgress": lambda n: progress(int(n), current_max), "setMax": setmax}
 
 
+def known_previous_mods(mods: Path) -> list[Path]:
+    """Only recognize previously pinned, unmodified PVPSE jars; never other mods."""
+    previous = []
+    for path in mods.glob("*.jar"):
+        if path.name.lower().startswith(("pvpse-", "fabric-api-")) and path.name not in {PVPSE_FILE, FABRIC_FILE}:
+            digest = PREVIOUS_PVPSE.get(path.name)
+            if not digest or path.is_symlink() or sha256_file(path) != digest:
+                raise LauncherError(f"Different or modified PVPSE/Fabric API version found: {path.name}. Back up and move it before continuing.")
+            previous.append(path)
+    return previous
+
+def backup_previous_mods(root: Path, previous: list[Path], status: Status) -> None:
+    if not previous:return
+    backup = root / "backups" / "client-mods"
+    if backup.is_symlink() or backup.parent.is_symlink():
+        raise LauncherError("Unexpected backup directory link.")
+    backup.mkdir(parents=True, exist_ok=True)
+    for path in previous:
+        digest=PREVIOUS_PVPSE.get(path.name)
+        if path.is_symlink() or not digest or sha256_file(path)!=digest:
+            raise LauncherError("Old PVPSE package changed during installation; backup stopped.")
+        target=backup/path.name
+        if target.exists() or target.is_symlink():target=backup/f"{path.stem}-{time.time_ns()}.jar"
+        path.rename(target)
+        status(f"Backed up {path.name}")
+
 def install_client(root: Path, status: Status, progress: Progress, mcl=None) -> str:
     """Install official vanilla runtime and Fabric, then two pinned, verified jars."""
     mcl = mcl or library()
@@ -282,9 +309,7 @@ def install_client(root: Path, status: Status, progress: Progress, mcl=None) -> 
     game.mkdir(parents=True, exist_ok=True)
     mods = game / "mods"
     mods.mkdir(exist_ok=True)
-    for path in mods.glob("*.jar"):
-        if path.name.lower().startswith(("pvpse-", "fabric-api-")) and path.name not in {PVPSE_FILE, FABRIC_FILE}:
-            raise LauncherError(f"Different PVPSE/Fabric API version found in the dedicated mods folder: {path.name}. Back up and move that file before continuing.")
+    previous = known_previous_mods(mods)
     status(f"Installing Minecraft {MC_VERSION} and Fabric {FABRIC_LOADER}…")
     fabric = mcl.mod_loader.get_mod_loader("fabric")
     version = fabric.install(MC_VERSION, str(runtime), loader_version=FABRIC_LOADER, callback=loader_callbacks(status, progress))
@@ -293,6 +318,7 @@ def install_client(root: Path, status: Status, progress: Progress, mcl=None) -> 
     verified_download(PVPSE_URL, mods / PVPSE_FILE, PVPSE_SHA256, status, progress)
     fabric_hash = fetch_checksum(FABRIC_URL)
     verified_download(FABRIC_URL, mods / FABRIC_FILE, fabric_hash, status, progress)
+    backup_previous_mods(root, previous, status)
     marker = root / "installed.json"
     pending = marker.with_suffix(".tmp")
     pending.write_text(json.dumps({"minecraft":MC_VERSION,"fabric":FABRIC_LOADER,"pvpse":PVPSE_VERSION,"version":version,"fabric_sha256":fabric_hash}, indent=2))

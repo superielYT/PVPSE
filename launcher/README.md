@@ -1,7 +1,7 @@
-# PVPSE Launcher 2.2.0 — Developer Preview
+# PVPSE Launcher 2.2.1 — Developer Preview
 
 An independent, original desktop application that is designed to install and launch
-the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.1.1.
+the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.2.0.
 It does not depend on launching the official Minecraft Launcher executable.
 The built-in PVPSE mod remains Fabric-based; the launcher handles the setup.
 
@@ -59,5 +59,5 @@ Not affiliated with Mojang or Microsoft.
 ## Ignite 2.1
 Local profiles can be created and selected without internet access. They store only performance and UI preferences and do not authenticate a Minecraft account. Licensed Microsoft sign-in is still required to play. Home pointer glow and rounded panels are controlled by the smooth motion preference. The project website opens at the Netlify production URL.
 
-## Launcher 2.2 — HUD & Hub
-The launcher now includes a native, offline HUD-preview studio with Ignite/Frost/Classic palettes and independent sample-module switches, plus links to the site's features, releases, downloads and help. The preview does not edit the game's actual HUD; the in-game editor does. The pinned game release remains verified by the engine.
+## Launcher 2.2.1
+Includes native HUD & Hub with three palettes and module switches. The official PVPSE 5.2.0 release is pinned by its GitHub asset SHA-256. A verified older 5.1.1 JAR inside the isolated launcher game directory is backed up only after the new downloads pass verification. Unknown or modified older mods are not removed. No Minecraft license or account checks are changed.
