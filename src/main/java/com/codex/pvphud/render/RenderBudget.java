@@ -15,6 +15,7 @@ public final class RenderBudget {
     public static int adaptiveLevel(){return adaptive?governor.level():0;}
     public static boolean reducedAnimations(){return maximum()||adaptiveLevel()>=2;}
     public static boolean suppressParticles(){return maximum()||adaptiveLevel()>=2;}
+    public static String modeLabel(){return mode.label;}
     private RenderBudget() {}
     public static void configure(PerformanceMode next, boolean light) { mode = next; lightHud = light; governor.reset(); }
     public static boolean lightweight() { return lightHud && (mode != PerformanceMode.OFF || adaptiveLevel()>0); }

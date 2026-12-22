@@ -21,6 +21,7 @@ public final class ConfigManager {
     private final Path directory = base.resolve("profiles");
     private String activeProfile = "default";
     private boolean needsInitialLayout;
+    private String lastSavedName, lastSavedJson;
     private final List<String> newCards = new ArrayList<>();
 
     public ConfigManager() {
@@ -82,7 +83,9 @@ public final class ConfigManager {
             state.locked = element.locked();
             profile.hud.put(element.id(), state);
         }
-        return write(profile);
+        String encoded=GSON.toJson(profile);
+        if(profile.name.equals(lastSavedName)&&encoded.equals(lastSavedJson)&&Files.isRegularFile(path(profile.name)))return true;
+        boolean ok=write(profile);if(ok){lastSavedName=profile.name;lastSavedJson=encoded;}return ok;
     }
 
     public synchronized boolean switchProfile(String name, HudManager hudManager) {

@@ -20,6 +20,8 @@ public final class HudManager {
         register(new ArrayListHUD());
         register(new FPSHUD());
         register(new FrameTimeHUD());
+        register(new PerformanceHUD());
+        register(new MemoryHUD());
         register(new PingHUD());
         register(new CPSHUD());
         register(new KeystrokesHUD());
