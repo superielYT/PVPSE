@@ -9,14 +9,14 @@ import java.util.Locale;
 
 public final class PerformanceCompareScreen extends Screen {
     private final Screen parent;
-    public PerformanceCompareScreen(Screen parent){super(Component.literal("PERFORMANCE COMPARISON"));this.parent=parent;}
+    public PerformanceCompareScreen(Screen parent){super(com.codex.pvphud.gui.UiText.component("PERFORMANCE COMPARISON"));this.parent=parent;}
     @Override protected void init(){
         int w=Math.min(420,width-24),left=(width-w)/2,third=(w-12)/4;
         String[] names={"Current","Balanced","Max","Turbo"};PerformanceMode[] modes={null,PerformanceMode.BALANCED,PerformanceMode.MAX,PerformanceMode.TURBO};
         for(int i=0;i<4;i++){final int index=i;var button=addRenderableWidget(PvpButton.styled(Component.literal("Measure "+names[i]),b->FrameMonitor.start(minecraft,names[index],modes[index])).bounds(left+i*(third+4),55,third,20).build());button.active=minecraft.player!=null&&!FrameMonitor.active();}
-        addRenderableWidget(PvpButton.styled(Component.literal("Cancel measurement"),b->{FrameMonitor.cancel(minecraft);rebuildWidgets();}).bounds(left,height-52,(w-4)/2,20).build());
-        addRenderableWidget(PvpButton.styled(Component.literal("Copy report"),b->minecraft.keyboardHandler.setClipboard(FrameMonitor.report())).bounds(left+(w+4)/2,height-52,(w-4)/2,20).build());
-        addRenderableWidget(PvpButton.styled(Component.literal("Done"),b->onClose()).bounds(left,height-28,w,20).build());
+        addRenderableWidget(PvpButton.styled(com.codex.pvphud.gui.UiText.component("Cancel measurement"),b->{FrameMonitor.cancel(minecraft);rebuildWidgets();}).bounds(left,height-52,(w-4)/2,20).build());
+        addRenderableWidget(PvpButton.styled(com.codex.pvphud.gui.UiText.component("Copy report"),b->minecraft.keyboardHandler.setClipboard(FrameMonitor.report())).bounds(left+(w+4)/2,height-52,(w-4)/2,20).build());
+        addRenderableWidget(PvpButton.styled(com.codex.pvphud.gui.UiText.component("Done"),b->onClose()).bounds(left,height-28,w,20).build());
     }
     @Override public void extractRenderState(GuiGraphicsExtractor c,int mx,int my,float delta){
         var theme=ThemeManager.getInstance().getTheme();com.codex.pvphud.gui.MenuBackdrop.draw(c,width,height,theme);

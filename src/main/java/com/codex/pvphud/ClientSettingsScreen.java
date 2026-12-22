@@ -32,7 +32,7 @@ final class ClientSettingsScreen extends Screen {
     private boolean restoreSearchFocus;
 
     ClientSettingsScreen(Screen parent, HudConfig config, ConfigManager profiles, HudManager hud) {
-        super(Component.literal("SETTINGS")); this.parent = parent; this.config = config; this.profiles = profiles; this.hud = hud;
+        super(com.codex.pvphud.gui.UiText.component("SETTINGS")); this.parent = parent; this.config = config; this.profiles = profiles; this.hud = hud;
     }
 
     private int x() { return (width - w()) / 2; }
@@ -100,8 +100,8 @@ final class ClientSettingsScreen extends Screen {
                 }
             }
             case EXTRA -> {
-                var preview=addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal("PREVIEW & FPS"),b->{alertPage=false;rebuildWidgets();}).bounds(x(),y,half,20).build());preview.active=alertPage;
-                var alerts=addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal("WARNINGS"),b->{alertPage=true;rebuildWidgets();}).bounds(x()+half+6,y,half,20).build());alerts.active=!alertPage;
+                var preview=addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(com.codex.pvphud.gui.UiText.component("PREVIEW & FPS"),b->{alertPage=false;rebuildWidgets();}).bounds(x(),y,half,20).build());preview.active=alertPage;
+                var alerts=addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(com.codex.pvphud.gui.UiText.component("WARNINGS"),b->{alertPage=true;rebuildWidgets();}).bounds(x()+half+6,y,half,20).build());alerts.active=!alertPage;
                 if(!alertPage){
                     String[] detail={"High","Balanced","Light"};
                     action(x(),y+22,w(),"Trajectory detail: "+detail[config.trajectoryDetail]+" >",()->{config.trajectoryDetail=(config.trajectoryDetail+1)%3;config.save();rebuildWidgets();});
@@ -252,8 +252,8 @@ final class ClientSettingsScreen extends Screen {
                     status = profiles.switchProfile(names.get(next), hud) ? "Profile loaded" : "Could not load profile";
                     rebuildWidgets();
                 });
-                profileName = addRenderableWidget(new EditBox(font, x(), y + 22, half, 20, Component.literal("New profile name")));
-                profileName.setHint(Component.literal("New profile name..."));
+                profileName = addRenderableWidget(new EditBox(font, x(), y + 22, half, 20, com.codex.pvphud.gui.UiText.component("New profile name")));
+                profileName.setHint(com.codex.pvphud.gui.UiText.component("New profile name..."));
                 profileName.setMaxLength(32); profileName.setValue(draftName);
                 action(x() + half + 6, y + 22, half, "COPY CURRENT", () -> {
                     rememberDraft();
@@ -271,7 +271,7 @@ final class ClientSettingsScreen extends Screen {
                             profiles.save(hud); status = "HUD layout restored";
                         }
                         minecraft.setScreen(this);
-                    }, Component.literal("Reset HUD layout?"), Component.literal("Your module switches and other profiles are kept.")));
+                    }, com.codex.pvphud.gui.UiText.component("Reset HUD layout?"), com.codex.pvphud.gui.UiText.component("Your module switches and other profiles are kept.")));
                 });
                 action(x(), y + 66, w(), "AUTO ARRANGE", () -> {
                     if (minecraft.player == null) { status = "Join a world first"; return; }
@@ -333,7 +333,7 @@ final class ClientSettingsScreen extends Screen {
             };
         };
         if (!query.isBlank() && SettingsSearch.find(query).isEmpty()) {
-            c.text(font, Component.literal("No settings found. Try armor, HUD or geluid."), x(), top() + 8, theme.mutedText());
+            c.text(font, com.codex.pvphud.gui.UiText.component("No settings found. Try armor, HUD or geluid."), x(), top() + 8, theme.mutedText());
         }
         int footer = top() + 116;
         if (query.isBlank() && footer < height - 39) {

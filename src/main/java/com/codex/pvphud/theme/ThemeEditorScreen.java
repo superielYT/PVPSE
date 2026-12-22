@@ -18,7 +18,7 @@ public final class ThemeEditorScreen extends Screen {
     private int panelY;
 
     public ThemeEditorScreen(Screen parent) {
-        super(Component.literal("PVPSE Theme Editor"));
+        super(com.codex.pvphud.gui.UiText.component("PVPSE Theme Editor"));
         this.parent = parent;
         int accent = ThemeManager.getInstance().customTheme().accent();
         glow=ThemeManager.getInstance().customTheme().glowOpacity();

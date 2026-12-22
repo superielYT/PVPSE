@@ -15,14 +15,14 @@ public final class WaypointScreen extends Screen {
     private int scroll, selected = -1;
     private EditBox nameField;
     private String draft = "";
-    public WaypointScreen(Screen parent) { super(Component.literal("WAYPOINTS & RADAR")); this.parent = parent; }
+    public WaypointScreen(Screen parent) { super(com.codex.pvphud.gui.UiText.component("WAYPOINTS & RADAR")); this.parent = parent; }
     private int panelWidth() { return Math.min(420, width - 16); }
     private int left() { return (width - panelWidth()) / 2; }
     protected void init() {
-        nameField = addRenderableWidget(new EditBox(font, left(), 34, panelWidth(), 20, Component.literal("Waypoint name")));
+        nameField = addRenderableWidget(new EditBox(font, left(), 34, panelWidth(), 20, com.codex.pvphud.gui.UiText.component("Waypoint name")));
         nameField.setMaxLength(24);
         nameField.setValue(draft);
-        nameField.setHint(Component.literal("Name your waypoint..."));
+        nameField.setHint(com.codex.pvphud.gui.UiText.component("Name your waypoint..."));
         nameField.setResponder(value -> draft = value);
         row(60, new String[]{"ADD HERE", "RENAME", "DELETE", "TRACK"}, new Runnable[]{
             () -> { var point = manager.addCurrent(minecraft, nameField.getValue()); if (point != null) { selected = manager.waypoints().size() - 1; nameField.setValue(""); } },
@@ -32,11 +32,11 @@ public final class WaypointScreen extends Screen {
         row(84, new String[]{"SHOW / HIDE", "COLOR", "COPY XYZ", "CLEAR ALL"}, new Runnable[]{
             () -> manager.toggleHidden(selected), () -> manager.cycleColor(selected),
             () -> { if (valid()) { var p = manager.waypoints().get(selected); minecraft.keyboardHandler.setClipboard(p.x() + " " + p.y() + " " + p.z()); } },
-            () -> minecraft.setScreen(new ConfirmScreen(yes -> { if (yes) { manager.clear(); selected = -1; } minecraft.setScreen(this); }, Component.literal("Clear all waypoints?"), Component.literal("This removes saved waypoints from every world.")))});
+            () -> minecraft.setScreen(new ConfirmScreen(yes -> { if (yes) { manager.clear(); selected = -1; } minecraft.setScreen(this); }, com.codex.pvphud.gui.UiText.component("Clear all waypoints?"), com.codex.pvphud.gui.UiText.component("This removes saved waypoints from every world.")))});
         row(108, new String[]{"RANGE " + manager.mapRange() + "m", manager.northUp() ? "NORTH UP" : "ROTATING", manager.labels() ? "LABELS ON" : "LABELS OFF", manager.deathMarkers() ? "DEATH ON" : "DEATH OFF"}, new Runnable[]{
             () -> { manager.cycleRange(); rebuildWidgets(); }, () -> { manager.toggleNorth(); rebuildWidgets(); },
             () -> { manager.toggleLabels(); rebuildWidgets(); }, () -> { manager.toggleDeaths(); rebuildWidgets(); }});
-        addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal("Done"), b -> onClose()).bounds(left(), height - 26, panelWidth(), 20).build());
+        addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(com.codex.pvphud.gui.UiText.component("Done"), b -> onClose()).bounds(left(), height - 26, panelWidth(), 20).build());
         clamp();
     }
     private boolean valid() { return selected >= 0 && selected < manager.waypoints().size(); }
@@ -64,7 +64,7 @@ public final class WaypointScreen extends Screen {
                 String detail = p.x() + ", " + p.y() + ", " + p.z() + " | " + p.dimension().replace("minecraft:", "") + (p.world() == null ? " | legacy" : " | " + (p.world().startsWith("server:") ? p.world().substring(7) : "singleplayer"));
                 c.text(font, Component.literal(font.plainSubstrByWidth(detail, panelWidth() - 20)), left() + 9, y + 21, t.mutedText());
             }
-            if (points.isEmpty()) c.centeredText(font, Component.literal("Press ADD HERE to save your location"), width / 2, 148, t.mutedText());
+            if (points.isEmpty()) c.centeredText(font, com.codex.pvphud.gui.UiText.component("Press ADD HERE to save your location"), width / 2, 148, t.mutedText());
             c.disableScissor();
             int available = height - 174, total = points.size() * 40;
             if (total > available) { int thumb = Math.max(12, available * available / total); int y = 138 + (available - thumb) * scroll / Math.max(1, total - available); c.fill(left() + panelWidth() - 3, y, left() + panelWidth(), y + thumb, t.accent()); }

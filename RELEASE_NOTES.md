@@ -1,3 +1,16 @@
+# PVPSE v5.4.2 — Overdrive refinement
+
+- Original animated title background and branded resource/world loading overlays, while retaining actual Minecraft navigation and loading progress.
+- Optional pointer motion trails and menu customization, disabled for reduced-effect modes.
+- Bounded caches for large rounded geometry and visible waypoint lists, stationary terrain sampling pauses, merged same-color terrain tiles, and off-screen module rendering skips.
+- Heap-pressure hysteresis in Adaptive mode decreases the managed chunk distance gradually when sustained memory demand exceeds 88%, with cautious recovery. No forced garbage collection.
+- Primitive benchmark sample buffer and less frequent option snapshots; added item/ambient-particle culling counters.
+- Expanded Dutch and French UI localization based on Minecraft language, with English fallback. User-defined names remain unchanged.
+- Core Minecraft renderer, chunk pipeline and JVM are not replaced. Performance gains depend on hardware; run the in-game benchmark.
+- Minecraft 26.1.2 Fabric edition.
+
+---
+
 # PVPSE v5.4.1 — Overdrive expansion
 
 - Hold Z and scroll to adjust zoom, releasing Z restores the prior field of view (vanilla FOV bounds apply).

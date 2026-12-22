@@ -20,14 +20,14 @@ public final class HudModulesScreen extends Screen {
     private boolean restoreFocus;
 
     public HudModulesScreen(HudManager manager, Screen parent, Runnable save) {
-        super(Component.literal("Choose HUDs")); this.manager = manager; this.parent = parent; this.save = save;
+        super(com.codex.pvphud.gui.UiText.component("Choose HUDs")); this.manager = manager; this.parent = parent; this.save = save;
     }
 
     @Override protected void init() {
         int w = Math.min(360, width - 24), x = (width - w) / 2;
         boolean typing = restoreFocus || (search != null && search.isFocused()); restoreFocus = false;
-        search = addRenderableWidget(new EditBox(font, x(), 31, w, 20, Component.literal("Search HUDs")));
-        search.setMaxLength(64); search.setHint(Component.literal("Find a HUD: armor, held, packs...")); search.setValue(query);
+        search = addRenderableWidget(new EditBox(font, x(), 31, w, 20, com.codex.pvphud.gui.UiText.component("Search HUDs")));
+        search.setMaxLength(64); search.setHint(com.codex.pvphud.gui.UiText.component("Find a HUD: armor, held, packs...")); search.setValue(query);
         search.setResponder(value -> {
             if (query.equals(value)) return;
             query = value; page = 0; restoreFocus = true; rebuildWidgets();
@@ -86,7 +86,7 @@ public final class HudModulesScreen extends Screen {
         c.fill(0, 0, width, height, theme.background());
         long shown = manager.layoutElements().stream().filter(HudElement::enabled).count();
         c.centeredText(font, Component.literal("Choose HUDs  |  " + shown + "/" + manager.layoutElements().size() + " shown"), width / 2, 12, theme.accent());
-        if (matches().isEmpty()) c.centeredText(font, Component.literal("No matching HUDs"), width / 2, 91, theme.mutedText());
+        if (matches().isEmpty()) c.centeredText(font, com.codex.pvphud.gui.UiText.component("No matching HUDs"), width / 2, 91, theme.mutedText());
         c.centeredText(font, Component.literal(font.plainSubstrByWidth("ON: visible | OFF: hidden | Saves immediately", width - 24)), width / 2, height - 43, theme.mutedText());
         super.extractRenderState(c, mx, my, delta);
     }
