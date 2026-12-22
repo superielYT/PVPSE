@@ -2,7 +2,7 @@
 import json,re
 from pathlib import Path
 DEFAULT="Default"
-PRESETS=("Competitive","Balanced","Visual","Custom")
+PRESETS=("Competitive","Balanced","Visual","Turbo","Low power","High refresh","Custom")
 RAM=(2,3,4,6,8)
 def clean_name(name):
     name=str(name).strip()

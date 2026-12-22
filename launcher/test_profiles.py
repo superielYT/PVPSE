@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from profiles import apply_profile, newer_release
+from profiles import apply_profile, restore_profile, newer_release
 
 class ProfileTests(unittest.TestCase):
     def test_isolated_options(self):
@@ -14,6 +14,19 @@ class ProfileTests(unittest.TestCase):
             self.assertIn("key_custom:key.test",p.read_text())
             self.assertIn("renderDistance:16",(root/"game/options.pvpse-backup.txt").read_text())
             before=p.read_text();apply_profile(root,"Custom");self.assertEqual(p.read_text(),before)
+    def test_turbo_and_restore(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);game=root/"game";game.mkdir()
+            p=game/"options.txt";p.write_text("version:123\nrenderDistance:16\nao:true\ncutoutLeaves:false\nkey_custom:key.test\n")
+            apply_profile(root,"Turbo")
+            self.assertIn("renderDistance:4",p.read_text())
+            self.assertIn("ao:false",p.read_text())
+            p.write_text(p.read_text().replace("renderDistance:4","renderDistance:7"))
+            self.assertTrue(restore_profile(root))
+            self.assertIn("renderDistance:7",p.read_text())
+            self.assertIn("ao:true",p.read_text())
+            self.assertIn("cutoutLeaves:false",p.read_text())
+            self.assertIn("key_custom:key.test",p.read_text())
     def test_release_filter(self):
         rows=[{"tag_name":"v99.0.0"},{"tag_name":"launcher-v3.0.0","prerelease":True},{"tag_name":"launcher-v2.1.0"},{"tag_name":"launcher-v8.0.0","draft":True}]
         self.assertEqual(newer_release(rows,"2.0.0"),"launcher-v2.1.0")
