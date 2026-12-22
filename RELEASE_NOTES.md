@@ -1,3 +1,13 @@
+# PVPSE v5.3.0 — Ignite 3.0 visual update
+
+- Slowly moving menu glows with lightweight and reduced-motion fallbacks.
+- Animated keystroke activation and adjustable custom RGB glow intensity.
+- Press P in the HUD editor to preview real modules without editing outlines; press P or Escape to return.
+- Existing in-world FPS benchmark, crosshair drawing, HUD editor and safe resource-pack preferences remain available.
+- Minecraft 26.1.2 Fabric edition only. Vanilla title screen and world loading are unchanged in this release.
+
+---
+
 # PVPSE v5.2.0 — Ignite Flow
 
 - New in-game Home screen with real FPS, HUD status, active module count and current theme, and direct access to existing settings and profiles.
