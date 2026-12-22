@@ -19,7 +19,7 @@ from typing import Callable
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
 PVPSE_VERSION = "5.2.0"
-LAUNCHER_VERSION = "2.2.1"
+LAUNCHER_VERSION = "3.0.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
 PVPSE_SHA256 = "b63ba9eee63ed1cac60f106a0422ecdf3162995f27b7f9b067dba217d429e1f1"
@@ -385,3 +385,40 @@ def launch_game(root: Path, session: Session, memory_gb: int, status: Status, mc
     except (OSError, ValueError):
         raise LauncherError("Minecraft could not start. Repair the installation and try again.") from None
     return proc, session
+
+# Other game versions are vanilla only, in independent directories; never copy PVPSE there.
+VANILLA_VERSIONS = ("1.21.4","1.20.1")
+def vanilla_paths(root, version):
+    if version not in VANILLA_VERSIONS:
+        raise LauncherError("Unsupported vanilla version.")
+    base=root/"vanilla"/version
+    return base/"runtime",base/"game"
+
+def install_vanilla(root, version, status, progress, mcl=None):
+    runtime,game=vanilla_paths(root,version)
+    mcl=mcl or library()
+    runtime.mkdir(parents=True,exist_ok=True)
+    game.mkdir(parents=True,exist_ok=True)
+    mcl.install.install_minecraft_version(version,str(runtime),callback=loader_callbacks(status,progress))
+    progress(1,1)
+    return version
+
+def launch_vanilla(root,version,session,memory_gb,status,progress,mcl=None):
+    runtime,game=vanilla_paths(root,version)
+    if memory_gb not in (2,3,4,6,8):raise LauncherError("Choose supported memory.")
+    mcl=mcl or library()
+    session=refresh_session(session,mcl)
+    install_vanilla(root,version,status,progress,mcl)
+    try:
+        meta=json.loads((runtime/"versions"/version/(version+".json")).read_text())
+        java=mcl.runtime.get_executable_path(meta["javaVersion"]["component"],str(runtime))
+        if not java or not Path(java).is_file():raise LauncherError("Official Java runtime missing.")
+    except (OSError,KeyError,ValueError,TypeError):
+        raise LauncherError("Could not verify the official Java runtime.") from None
+    options={"username":session.name,"uuid":session.uuid,"token":session.access_token,"executablePath":str(java),"jvmArguments":["-Xms1G",f"-Xmx{memory_gb}G"],"gameDirectory":str(game),"launcherName":"PVPSE Launcher","launcherVersion":LAUNCHER_VERSION}
+    command=mcl.command.get_minecraft_command(version,str(runtime),options)
+    status("Starting licensed vanilla Minecraft "+version+"…")
+    try:
+        proc=subprocess.Popen(command,cwd=game,shell=False,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    except (OSError,ValueError):raise LauncherError("Minecraft could not start.") from None
+    return proc,session

@@ -4,11 +4,13 @@ import json, os, sys, threading, queue, subprocess, webbrowser, wave, math, stru
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPointF, QRectF
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QPainterPath, QColor, QRadialGradient, QCursor, QBrush
-from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea,QInputDialog)
-from engine import (LauncherError, LAUNCHER_VERSION, MC_VERSION, PVPSE_VERSION, browser_login, install_client, installed_version, launch_game, valid_client_id)
+from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea,QInputDialog,QColorDialog,QSlider,QSplashScreen)
+from engine import (LauncherError, LAUNCHER_VERSION, MC_VERSION, PVPSE_VERSION, browser_login, install_client, installed_version, launch_game, valid_client_id, VANILLA_VERSIONS, install_vanilla, launch_vanilla)
 from profiles import PROFILES, apply_profile, check_updates, RELEASE_PAGE
 from local_profiles import LocalProfiles
+from hardware import detect_hardware
 
+TRANSLATIONS={"Home":["Home","Accueil"],"Performance":["Prestaties","Performance"],"Accounts":["Accounts","Comptes"],"Updates":["Updates","Mises à jour"],"HUD & Hub":["HUD & Hub","HUD et communauté"],"Game folder":["Gamemap","Dossier du jeu"],"Project website":["Projectwebsite","Site du projet"],"Ready to ignite?":["Klaar om te spelen?","Prêt à jouer ?"],"One launcher. Your licensed Minecraft Java setup.":["Eén launcher voor jouw gelicentieerde Minecraft Java.","Un lanceur pour votre Minecraft Java sous licence."],"Install / Repair":["Installeren / herstellen","Installer / réparer"],"Installation status":["Installatiestatus","État de l’installation"],"Manage profiles & account":["Profielen en account beheren","Gérer les profils et le compte"],"HUD studio & news":["HUD-studio en nieuws","Studio HUD et actualités"],"Game profile":["Gameprofiel","Profil de jeu"],"Memory allocation (GB)":["Geheugen (GB)","Mémoire (Go)"],"Detected hardware":["Gedetecteerde hardware","Matériel détecté"],"Experience":["Ervaring","Expérience"],"Interface sounds":["Interfacegeluiden","Sons de l’interface"],"Smooth page transitions and mouse glow":["Vloeiende overgangen en muisgloed","Transitions fluides et lueur de souris"],"Choose accent color":["Kies accentkleur","Choisir une couleur"],"Glow intensity":["Gloedsterkte","Intensité de lueur"],"Test sound":["Test geluid","Tester le son"],"Profiles & account":["Profielen en account","Profils et compte"],"Local profiles • offline":["Lokale profielen • offline","Profils locaux • hors ligne"],"Add local profile":["Voeg lokaal profiel toe","Ajouter un profil local"],"Secure browser sign-in":["Veilige browserlogin","Connexion sécurisée"],"Open Microsoft sign-in":["Open Microsoft-login","Ouvrir la connexion Microsoft"],"Cancel sign-in":["Annuleer login","Annuler la connexion"],"Sign out":["Afmelden","Se déconnecter"],"Automatically check for launcher releases on startup":["Zoek automatisch naar updates bij starten","Vérifier automatiquement les mises à jour"],"Check for updates":["Zoek updates","Rechercher des mises à jour"],"Official releases":["Officiële releases","Versions officielles"],"HUD & community":["HUD en community","HUD et communauté"],"HUD studio":["HUD-studio","Studio HUD"],"Reset HUD preview":["Reset HUD-preview","Réinitialiser l’aperçu HUD"],"Open interactive HUD Studio":["Open interactieve HUD-studio","Ouvrir le studio HUD interactif"],"Explore features":["Bekijk functies","Découvrir les fonctions"],"Client downloads":["Clientdownloads","Téléchargements"],"Release notes":["Release notes","Notes de version"],"Help & support":["Hulp en support","Aide et assistance"],"SIGN IN TO PLAY":["MELD AAN OM TE SPELEN","CONNECTEZ-VOUS POUR JOUER"],"▶   PLAY PVPSE":["▶   SPEEL PVPSE","▶   JOUER PVPSE"],"▶   PLAY VANILLA":["▶   SPEEL VANILLA","▶   JOUER VANILLA"],"Not signed in":["Niet aangemeld","Non connecté"],"Language":["Taal","Langue"]}
 ROOT=Path(os.environ["LOCALAPPDATA"])/"PVPSE Launcher" if os.name=="nt" and os.environ.get("LOCALAPPDATA") else Path.home()/".pvpse-launcher"
 ASSETS=Path(getattr(sys,"_MEIPASS",Path(__file__).resolve().parent))
 REPO="https://github.com/superielYT/PVPSE"
@@ -50,8 +52,8 @@ def flame_pixmap():
     return image
 
 class GlowHero(QFrame):
-    def __init__(self,enabled):
-        super().__init__();self.enabled=enabled;self.cursor=QPointF(0,0);self.intensity=0.0
+    def __init__(self,enabled,appearance):
+        super().__init__();self.enabled=enabled;self.appearance=appearance;self.phase=0;self.cursor=QPointF(0,0);self.intensity=0.0
         self.clock=QTimer(self);self.clock.setInterval(25);self.clock.timeout.connect(self.tick);self.clock.start()
     def tick(self):
         if not self.isVisible():return
@@ -62,15 +64,19 @@ class GlowHero(QFrame):
         if active:
             if old<.015:self.cursor=pos
             self.cursor+=(pos-self.cursor)*.18
-        if active or abs(old-self.intensity)>.002:self.update()
+        if self.enabled():self.phase=(self.phase+.012)%(2*math.pi);self.update()
+        elif abs(old-self.intensity)>.002:self.update()
     def paintEvent(self,event):
         super().paintEvent(event)
-        if self.intensity<.01:return
+        if self.intensity<.01 and not self.enabled():return
         painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         clip=QPainterPath();clip.addRoundedRect(QRectF(self.rect()).adjusted(1,1,-1,-1),28,28);painter.setClipPath(clip)
+        color,strength=self.appearance();tint=QColor(color)
+        center=QPointF(self.width()*(.65+.15*math.sin(self.phase)),self.height()*.35)
+        background=QRadialGradient(center,max(200,self.width()*.6));tint.setAlpha(int(35*strength));background.setColorAt(0,tint);tint.setAlpha(0);background.setColorAt(1,tint);painter.fillPath(clip,QBrush(background))
         glow=QRadialGradient(self.cursor,220)
-        glow.setColorAt(0,QColor(255,132,71,int(85*self.intensity)))
-        glow.setColorAt(.5,QColor(172,75,135,int(28*self.intensity)))
+        tint.setAlpha(int(85*self.intensity*strength));glow.setColorAt(0,tint)
+        tint.setAlpha(int(28*self.intensity*strength));glow.setColorAt(.5,tint)
         glow.setColorAt(1,QColor(255,132,71,0))
         painter.fillPath(clip,QBrush(glow));painter.end()
 
@@ -78,8 +84,11 @@ class Launcher(QMainWindow):
     def __init__(self, smoke=False):
         super().__init__();self.smoke=smoke;self.root=ROOT;self.root.mkdir(parents=True,exist_ok=True)
         self.settings=self.load();self.local=LocalProfiles(self.root/"local-profiles.json",self.settings);self.settings.update(self.local.items[self.local.active]);self.session=None;self.game=None;self.task=None;self.cancel=threading.Event();self.events=queue.Queue();self.update_busy=False;self.anim=None
+        self.accent=QColor(str(self.settings.get("accent","#ff8450")));self.accent=self.accent if self.accent.isValid() else QColor("#ff8450");self.glow=60
+        try:self.glow=max(0,min(100,int(self.settings.get("glow",60))))
+        except (ValueError,TypeError):pass
         self.setWindowTitle("PVPSE • Ignite "+LAUNCHER_VERSION+" Preview");self.resize(1060,730);self.setMinimumSize(820,620)
-        self.setWindowIcon(QIcon(flame_pixmap()));self.setStyleSheet(STYLE)
+        self.setWindowIcon(QIcon(flame_pixmap()));self.apply_accent()
         outer=QWidget();self.setCentralWidget(outer);layout=QHBoxLayout(outer);layout.setContentsMargins(13,13,13,13);layout.setSpacing(8)
         rail=QFrame();rail.setObjectName("rail");rail.setFixedWidth(205);nav=QVBoxLayout(rail);nav.setContentsMargins(17,25,17,20);nav.setSpacing(9)
         brand=QLabel();brand.setPixmap(flame_pixmap().scaled(70,70,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));brand.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(brand)
@@ -87,12 +96,13 @@ class Launcher(QMainWindow):
         self.stack=QStackedWidget();self.navs=[]
         for i,name in enumerate(("Home","Performance","Accounts","Updates","HUD & Hub")):
             b=self.button(name,lambda i=i:self.page(i),"nav");b.setCheckable(True);nav.addWidget(b);self.navs.append(b)
+        self.language=QComboBox();self.language.addItems(["English","Nederlands","Français"]);self.language.setCurrentIndex({"en":0,"nl":1,"fr":2}.get(self.settings.get("language"),0));nav.addWidget(self.language)
         nav.addStretch();self.local_badge=label("Local: "+self.local.active,"accent",True);nav.addWidget(self.local_badge);self.account=label("Not signed in","muted",True);nav.addWidget(self.account);nav.addWidget(self.button("Game folder",self.open_folder));nav.addWidget(self.button("Project website",lambda:webbrowser.open(SITE)));nav.addWidget(label(LAUNCHER_VERSION+"  /  PREVIEW","muted"));layout.addWidget(rail)
         content=QWidget();col=QVBoxLayout(content);col.setContentsMargins(25,21,25,17);col.setSpacing(12)
         top=QHBoxLayout();top.addWidget(label("IGNITE DESKTOP","accent"));top.addStretch();top.addWidget(label("Minecraft "+MC_VERSION+"  •  Fabric","muted"));col.addLayout(top)
         col.addWidget(self.stack,1);self.status=label("Sign in to begin. Your game stays in a separate folder.","muted",True);col.addWidget(self.status)
         self.progress=QProgressBar();self.progress.setRange(0,100);self.progress.setTextVisible(False);self.progress.setValue(0);col.addWidget(self.progress);layout.addWidget(content,1)
-        self.overview();self.performance();self.account_page();self.updates();self.hub();self.page(0,False);self.refresh()
+        self.overview();self.performance();self.account_page();self.updates();self.hub();self.page(0,False);self.language.currentIndexChanged.connect(self.translate_ui);self.translate_ui();self.refresh()
         self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(100)
         if not smoke: QTimer.singleShot(900,lambda:self.auto_check(False))
     def load(self):
@@ -101,7 +111,7 @@ class Launcher(QMainWindow):
         except (OSError,ValueError):return {}
     def save(self):
         try:
-            data={"client_id":self.client.text().strip(),"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked(),"updates":self.auto.isChecked()}
+            data={"client_id":self.client.text().strip(),"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked(),"updates":self.auto.isChecked(),"accent":self.accent.name(),"glow":self.glow,"version":self.version.currentText(),"language":("en","nl","fr")[self.language.currentIndex()]}
             path=self.root/"settings.json";temp=path.with_suffix(".tmp");temp.write_text(json.dumps(data,indent=2));temp.replace(path)
             self.local.save(data)
         except (OSError,ValueError): self.status.setText("Preferences could not be saved.")
@@ -110,7 +120,8 @@ class Launcher(QMainWindow):
     def add_page(self):
         page=QWidget();l=QVBoxLayout(page);l.setContentsMargins(0,0,0,0);l.setSpacing(12);scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setWidget(page);self.stack.addWidget(scroll);return l
     def overview(self):
-        l=self.add_page();hero,h=panel("hero",GlowHero(lambda:getattr(self,"motion",None) is not None and self.motion.isChecked()));h.addWidget(label("PVPSE  /  SEASON IGNITE","accent"));h.addWidget(label("Ready to ignite?","headline"));h.addWidget(label("One launcher. Your licensed Minecraft Java setup.","muted",True));h.addSpacing(13)
+        l=self.add_page();hero,h=panel("hero",GlowHero(lambda:getattr(self,"motion",None) is not None and self.motion.isChecked(),lambda:(self.accent.name(),self.glow/100)));h.addWidget(label("PVPSE  /  SEASON IGNITE","accent"));h.addWidget(label("Ready to ignite?","headline"));h.addWidget(label("One launcher. Your licensed Minecraft Java setup.","muted",True));h.addSpacing(13)
+        self.version=QComboBox();self.version.addItems([MC_VERSION+" • PVPSE"]+[v+" • Vanilla" for v in VANILLA_VERSIONS]);self.version.setCurrentText(self.settings.get("version",MC_VERSION+" • PVPSE"));h.addWidget(self.version);self.version.currentTextChanged.connect(lambda _:self.refresh())
         self.playbtn=self.button("▶   PLAY PVPSE",self.play,"primary");self.installbtn=self.button("Install / Repair",self.install);h.addLayout(row(self.playbtn,self.installbtn));l.addWidget(hero)
         a,al=panel();al.addWidget(label("CLIENT","accent"));al.addWidget(label(PVPSE_VERSION,"metric"));al.addWidget(label("Fabric edition • verified packages","muted",True))
         b,bl=panel();bl.addWidget(label("ACTIVE PROFILE","accent"));self.profile_summary=label("Balanced","metric");bl.addWidget(self.profile_summary);self.memory_summary=label("4 GB memory","muted");bl.addWidget(self.memory_summary)
@@ -119,8 +130,25 @@ class Launcher(QMainWindow):
         l=self.add_page();l.addWidget(label("Performance","headline"));l.addWidget(label("Choose actual Minecraft settings, not simulated FPS numbers.","muted",True));p,pl=panel()
         pl.addWidget(label("Game profile","title"));self.profile=QComboBox();self.profile.addItems(["Competitive","Balanced","Visual","Custom"]);v=self.settings.get("profile","Balanced");self.profile.setCurrentText(v if v in ("Competitive","Balanced","Visual","Custom") else "Balanced");pl.addWidget(self.profile)
         self.details=label("","muted",True);pl.addWidget(self.details);pl.addWidget(label("Memory allocation (GB)","title"));self.ram=QComboBox();self.ram.addItems(["2","3","4","6","8"]);v=str(self.settings.get("ram",4));self.ram.setCurrentText(v if v in ["2","3","4","6","8"] else "4");pl.addWidget(self.ram);pl.addWidget(label("Use an amount appropriate for your Mac or PC. Presets apply to the dedicated game options after Minecraft creates them. Custom leaves settings unchanged.","muted",True));l.addWidget(p)
-        fx,fl=panel();fl.addWidget(label("Experience","title"));self.sound=QCheckBox("Interface sounds");self.sound.setChecked(bool(self.settings.get("sound",False)));self.motion=QCheckBox("Smooth page transitions and mouse glow");self.motion.setChecked(bool(self.settings.get("motion",True)));fl.addWidget(self.sound);fl.addWidget(self.motion);fl.addWidget(self.button("Test sound",lambda:self.click_sound(True)));l.addWidget(fx);l.addStretch()
+        hardware=detect_hardware();hp,hl=panel();hl.addWidget(label("Detected hardware","title"));hl.addWidget(label(f"{hardware['system']} · {hardware['architecture']} · {hardware['cores']} logical cores · RAM: {hardware['ram_gb'] or 'unknown'} GB","muted",True));hl.addWidget(self.button(f"Use recommended RAM ({hardware['recommended']} GB)",lambda:self.ram.setCurrentText(str(hardware["recommended"]))));hl.addWidget(label("FPS benchmark: open PVPSE performance settings inside a loaded world.","muted",True));l.addWidget(hp)
+        fx,fl=panel();fl.addWidget(label("Experience","title"));self.sound=QCheckBox("Interface sounds");self.sound.setChecked(bool(self.settings.get("sound",False)));self.motion=QCheckBox("Smooth page transitions and mouse glow");self.motion.setChecked(bool(self.settings.get("motion",True)));fl.addWidget(self.sound);fl.addWidget(self.motion);fl.addWidget(self.button("Choose accent color",self.pick_accent));fl.addWidget(label("Glow intensity","title"));gs=QSlider(Qt.Orientation.Horizontal);gs.setRange(0,100);gs.setValue(self.glow);gs.valueChanged.connect(self.change_glow);fl.addWidget(gs);fl.addWidget(self.button("Test sound",lambda:self.click_sound(True)));l.addWidget(fx);l.addStretch()
         self.profile.currentTextChanged.connect(self.profile_changed);self.ram.currentTextChanged.connect(self.profile_changed);self.profile_changed()
+    def tr_ui(self,text):
+        idx=self.language.currentIndex() if hasattr(self,"language") else 0
+        return TRANSLATIONS.get(text,[text,text])[idx-1] if idx else text
+    def translate_ui(self,*_):
+        for w in self.findChildren(QWidget):
+            if isinstance(w,(QLabel,QPushButton,QCheckBox)):
+                source=w.property("englishText")
+                if source is None and w.text() in TRANSLATIONS:source=w.text();w.setProperty("englishText",source)
+                if source is not None:w.setText(self.tr_ui(source))
+        self.refresh()
+    def apply_accent(self):
+        color=self.accent.name();self.setStyleSheet(STYLE.replace("#ff9158",color).replace("#ff925e",color).replace("#ffad7a",color).replace("#ff7948",color).replace("#ff5b43",color))
+    def pick_accent(self):
+        color=QColorDialog.getColor(self.accent,self,"PVPSE accent")
+        if color.isValid():self.accent=color;self.apply_accent()
+    def change_glow(self,value):self.glow=value
     def profile_changed(self,*_):
         v=self.profile.currentText();self.profile_summary.setText(v);self.memory_summary.setText(self.ram.currentText()+" GB memory");p=PROFILES.get(v);self.details.setText(f"Render {p['renderDistance']} chunks • simulation {p['simulationDistance']} • cap {p['maxFps']} FPS • VSync {p['enableVsync']}" if p else "Keep your in-game settings.")
     def account_page(self):
@@ -159,7 +187,7 @@ class Launcher(QMainWindow):
         pl.addLayout(grid);pl.addLayout(toggles);self.hud_theme.currentTextChanged.connect(self.hud_palette);self.hud_palette("Ignite")
         pl.addWidget(self.button("Reset HUD preview",self.reset_hud_preview));l.addWidget(p)
         n,nl=panel();nl.addWidget(label("PVPSE client hub","title"));nl.addWidget(label("Read the same feature guide, changelog, downloads and support pages available on the website.","muted",True))
-        for title,path in (("Explore features","features.html"),("Client downloads","downloads.html"),("Release notes","changelog.html"),("Help & support","support.html")):
+        for title,path in (("Open interactive HUD Studio","community.html"),("Explore features","features.html"),("Client downloads","downloads.html"),("Release notes","changelog.html"),("Help & support","support.html")):
             nl.addWidget(self.button(title,lambda path=path:webbrowser.open(SITE+"/"+path)))
         l.addWidget(n);l.addStretch()
     def hud_palette(self,name):
@@ -199,7 +227,7 @@ class Launcher(QMainWindow):
     def progress_event(self,a,b):self.events.put(("progress",max(0,min(100,int(100*a/max(1,b))))))
     def worker(self,name,fn):
         if self.task:return
-        self.task=name;self.cancel.clear();self.refresh()
+        self.task=name;self.cancel.clear();self.progress.setRange(0,0);self.refresh()
         def work():
             try:self.events.put(("done",name,fn()))
             except LauncherError as e:self.events.put(("error",name,str(e)))
@@ -212,12 +240,15 @@ class Launcher(QMainWindow):
     def logout(self):
         self.session=None;self.account.setText("Not signed in");self.status.setText("Signed out. Session removed from memory.");self.refresh()
     def install(self):
-        if self.session:self.worker("install",lambda:install_client(self.root,self.status_event,self.progress_event))
-        else:self.page(2)
+        if not self.session:self.page(2);return
+        version=self.version.currentText().split(" ")[0]
+        if version in VANILLA_VERSIONS:self.worker("install",lambda:install_vanilla(self.root,version,self.status_event,self.progress_event))
+        else:self.worker("install",lambda:install_client(self.root,self.status_event,self.progress_event))
     def play(self):
         if not self.session:self.page(2);return
-        self.save();session=self.session;ram=int(self.ram.currentText());profile=self.profile.currentText()
+        self.save();session=self.session;ram=int(self.ram.currentText());profile=self.profile.currentText();version=self.version.currentText().split(" ")[0]
         def work():
+            if version in VANILLA_VERSIONS:return launch_vanilla(self.root,version,session,ram,self.status_event,self.progress_event)
             if installed_version(self.root) is None:install_client(self.root,self.status_event,self.progress_event)
             apply_profile(self.root,profile)
             return launch_game(self.root,session,ram,self.status_event)
@@ -234,17 +265,19 @@ class Launcher(QMainWindow):
     def refresh(self):
         running=self.game is not None and self.game.poll() is None;idle=not self.task and not running
         self.playbtn.setEnabled(idle);self.installbtn.setEnabled(idle);self.loginbtn.setEnabled(idle and not self.session);self.logoutbtn.setEnabled(idle and bool(self.session));self.cancelbtn.setEnabled(self.task=="login");self.client.setEnabled(idle and not self.session);self.profile.setEnabled(idle);self.ram.setEnabled(idle);self.local_combo.setEnabled(idle);self.add_local_btn.setEnabled(idle)
-        self.playbtn.setText("▶   PLAY PVPSE" if self.session else "SIGN IN TO PLAY")
+        self.version.setEnabled(idle)
+        play=("▶   PLAY PVPSE" if self.version.currentText().startswith(MC_VERSION) else "▶   PLAY VANILLA") if self.session else "SIGN IN TO PLAY"
+        self.playbtn.setProperty("englishText",play);self.playbtn.setText(self.tr_ui(play))
     def poll(self):
         while True:
             try:m=self.events.get_nowait()
             except queue.Empty:break
             if m[0]=="status":self.status.setText(m[1])
-            elif m[0]=="progress":self.progress.setValue(m[1])
+            elif m[0]=="progress":self.progress.setRange(0,100);self.progress.setValue(m[1])
             elif m[0]=="update":
                 self.update_busy=False;self.checkbtn.setEnabled(True);self.update_label.setText("Update available: "+m[1]+". Open official releases." if m[1] else "No newer stable launcher release found." if m[2] else "Update check unavailable. Try again.")
             elif m[0] in ("done","error"):
-                self.task=None;name=m[1]
+                self.task=None;name=m[1];self.progress.setRange(0,100);self.progress.setValue(100 if m[0]=="done" else 0)
                 if m[0]=="error":self.status.setText(m[2])
                 elif name=="login":self.session=m[2];self.account.setText("Signed in: "+self.session.name);self.status.setText("Licensed Minecraft profile verified.");self.page(0)
                 elif name=="install":self.install_state.setText("Installed • verified");self.status.setText("Ready to play.")
@@ -267,7 +300,12 @@ class Launcher(QMainWindow):
 
 if __name__=="__main__":
     smoke="--smoke-test" in sys.argv
-    app=QApplication(sys.argv);window=Launcher(smoke);window.show()
+    app=QApplication(sys.argv);window=Launcher(smoke)
+    if not smoke and window.motion.isChecked():
+        splash=QSplashScreen(flame_pixmap().scaled(260,260,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));splash.setWindowOpacity(.0);splash.show()
+        intro=QPropertyAnimation(splash,b"windowOpacity");intro.setDuration(650);intro.setStartValue(.0);intro.setEndValue(1.0);intro.setEasingCurve(QEasingCurve.Type.OutCubic);intro.start()
+        QTimer.singleShot(800,lambda:(window.show(),splash.finish(window)))
+    else:window.show()
     if smoke:
         window.page(4,False);window.hud_theme.setCurrentText("Frost");window.hud_switches[0].setChecked(False);window.reset_hud_preview()
         QTimer.singleShot(350,app.quit)
