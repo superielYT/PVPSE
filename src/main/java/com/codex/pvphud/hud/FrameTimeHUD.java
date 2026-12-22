@@ -16,7 +16,8 @@ public final class FrameTimeHUD extends HudElement {
         c.fill(7,20,153,55,0x44000000);
         c.fill(7,49,153,50,0x4446E0A0);c.fill(7,43,153,44,0x44FFB454);
         var samples=FrameMonitor.recent();
-        for(int i=0;i<samples.length;i++){int h=Math.clamp((int)Math.ceil(samples[i]/100*34),1,34),color=samples[i]<=16.7?0xFF46E0A0:samples[i]<=33.4?0xFFFFB454:theme.danger();c.fill(8+i,55-h,9+i,55,color);}
+        int stride=com.codex.pvphud.render.RenderBudget.lightweight()?3:1;
+        for(int i=0;i<samples.length;i+=stride){double peak=samples[i];for(int j=i+1;j<Math.min(i+stride,samples.length);j++)peak=Math.max(peak,samples[j]);int h=Math.clamp((int)Math.ceil(peak/100*34),1,34),color=peak<=16.7?0xFF46E0A0:peak<=33.4?0xFFFFB454:theme.danger();c.fill(8+i,55-h,8+Math.min(i+stride,samples.length),55,color);}
         HudStyles.label(c,mc,Component.literal("16.7 / 33.3ms targets"),6,57,theme.mutedText());
     }
 }

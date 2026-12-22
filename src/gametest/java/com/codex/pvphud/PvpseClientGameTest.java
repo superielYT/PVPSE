@@ -11,6 +11,11 @@ import net.minecraft.client.gui.screens.PauseScreen;
 public final class PvpseClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
+        var adaptive=new AdaptiveDistance();int distance=12;
+        for(int i=0;i<200;i++)distance=adaptive.sample(25,distance,4,12);
+        if(distance!=4)throw new AssertionError("Adaptive distance did not respect lower bound");
+        for(int i=0;i<400;i++)distance=adaptive.sample(100,distance,4,12);
+        if(distance!=12)throw new AssertionError("Adaptive distance did not recover to ceiling");
         context.waitForScreen(TitleScreen.class);
         context.runOnClient(mc -> {
             for (String path : new String[]{"textures/item/mace.png", "textures/item/books/mending.png",
@@ -872,6 +877,13 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
 
     private static void testPerformance(ClientGameTestContext context) {
         var original = context.computeOnClient(PerformanceController.Snapshot::capture);
+        context.runOnClient(mc -> {
+            var before=PerformanceController.Snapshot.capture(mc);PerformanceController.applyLimits(mc,before,PerformanceMode.TURBO);
+            var applied=PerformanceController.Snapshot.capture(mc);
+            if(applied.view>4||applied.ao||applied.transparency||!applied.leaves||applied.blur!=0)throw new AssertionError("Turbo graphics not applied");
+            PerformanceController.restoreSnapshot(mc,before,applied);
+            if(!PerformanceController.sameSettings(before,PerformanceController.Snapshot.capture(mc)))throw new AssertionError("Turbo graphics restoration failed");
+        });
         context.runOnClient(mc -> {
             mc.options.renderDistance().set(16); mc.options.simulationDistance().set(12);
             mc.options.entityShadows().set(true); mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);

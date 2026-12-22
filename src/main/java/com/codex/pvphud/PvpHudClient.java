@@ -161,6 +161,7 @@ public final class PvpHudClient implements ClientModInitializer {
         FrameMonitor.tick(client);
         SaturationState.tick(client);
         performance.initialize(client);
+        performance.tick(client);
         backgroundFps.tick(client, config);
         movement.tick(client, config);
         gameplayAlerts.tick(client,config);

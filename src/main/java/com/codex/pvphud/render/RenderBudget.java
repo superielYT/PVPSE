@@ -13,12 +13,12 @@ public final class RenderBudget {
     public static void sample(double milliseconds){if(adaptive)governor.sample(milliseconds);}
     public static void resetAdaptive(){governor.reset();}
     public static int adaptiveLevel(){return adaptive?governor.level():0;}
-    public static boolean reducedAnimations(){return adaptiveLevel()>=2;}
+    public static boolean reducedAnimations(){return maximum()||adaptiveLevel()>=2;}
     public static boolean suppressParticles(){return maximum()||adaptiveLevel()>=2;}
     private RenderBudget() {}
     public static void configure(PerformanceMode next, boolean light) { mode = next; lightHud = light; governor.reset(); }
     public static boolean lightweight() { return lightHud && (mode != PerformanceMode.OFF || adaptiveLevel()>0); }
-    public static boolean maximum() { return mode == PerformanceMode.MAX; }
+    public static boolean maximum() { return mode.aggressive(); }
     public static int particles(int requested) {
         return suppressParticles()?0:Math.min(particleLimit,Math.min(mode==PerformanceMode.BALANCED||adaptiveLevel()>0?8:48,Math.max(0,requested)));
     }

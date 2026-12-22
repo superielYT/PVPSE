@@ -11,9 +11,9 @@ public final class PerformanceCompareScreen extends Screen {
     private final Screen parent;
     public PerformanceCompareScreen(Screen parent){super(Component.literal("PERFORMANCE COMPARISON"));this.parent=parent;}
     @Override protected void init(){
-        int w=Math.min(420,width-24),left=(width-w)/2,third=(w-8)/3;
-        String[] names={"Current","Balanced","Max"};PerformanceMode[] modes={null,PerformanceMode.BALANCED,PerformanceMode.MAX};
-        for(int i=0;i<3;i++){final int index=i;var button=addRenderableWidget(PvpButton.styled(Component.literal("Measure "+names[i]),b->FrameMonitor.start(minecraft,names[index],modes[index])).bounds(left+i*(third+4),55,third,20).build());button.active=minecraft.player!=null&&!FrameMonitor.active();}
+        int w=Math.min(420,width-24),left=(width-w)/2,third=(w-12)/4;
+        String[] names={"Current","Balanced","Max","Turbo"};PerformanceMode[] modes={null,PerformanceMode.BALANCED,PerformanceMode.MAX,PerformanceMode.TURBO};
+        for(int i=0;i<4;i++){final int index=i;var button=addRenderableWidget(PvpButton.styled(Component.literal("Measure "+names[i]),b->FrameMonitor.start(minecraft,names[index],modes[index])).bounds(left+i*(third+4),55,third,20).build());button.active=minecraft.player!=null&&!FrameMonitor.active();}
         addRenderableWidget(PvpButton.styled(Component.literal("Cancel measurement"),b->{FrameMonitor.cancel(minecraft);rebuildWidgets();}).bounds(left,height-52,(w-4)/2,20).build());
         addRenderableWidget(PvpButton.styled(Component.literal("Copy report"),b->minecraft.keyboardHandler.setClipboard(FrameMonitor.report())).bounds(left+(w+4)/2,height-52,(w-4)/2,20).build());
         addRenderableWidget(PvpButton.styled(Component.literal("Done"),b->onClose()).bounds(left,height-28,w,20).build());

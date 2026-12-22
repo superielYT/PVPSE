@@ -324,7 +324,9 @@ final class ClientSettingsScreen extends Screen {
             case FPS -> switch (config.performanceMode) {
                 case OFF -> "OFF: previous settings. Presets reduce view distance and effects.";
                 case BALANCED -> "View <=12, simulation <=8, fewer particles, clouds/shadows off.";
-                case MAX -> "View <=6, simulation <=5, minimal particles, clouds/shadows off.";
+                case MAX -> "View <=6, sim <=5, fast leaves, simpler lighting and transparency.";
+                case TURBO -> "View <=4, sim <=5, minimal weather and effects. Restore previous settings to disable.";
+                case ADAPTIVE -> "Adjusts view distance slowly using real FPS. Cycle mode to OFF to restore.";
             };
         };
         if (!query.isBlank() && SettingsSearch.find(query).isEmpty()) {

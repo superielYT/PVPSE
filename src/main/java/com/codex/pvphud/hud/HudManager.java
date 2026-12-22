@@ -10,6 +10,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public final class HudManager {
     private final List<HudElement> elements = new ArrayList<>();
+    private final java.util.Map<String,HudElement> indexed=new java.util.HashMap<>();
+    private final java.util.EnumMap<FeatureModule.Type,FeatureModule> features=new java.util.EnumMap<>(FeatureModule.Type.class);
+    private final List<HudElement> layout=new ArrayList<>();
+    private final List<HudElement> layoutView=Collections.unmodifiableList(layout),elementView=Collections.unmodifiableList(elements);
 
     public HudManager() {
         register(new WatermarkHUD());
@@ -37,24 +41,24 @@ public final class HudManager {
     }
 
     public void register(HudElement element) {
-        elements.add(element);
+        elements.add(element);indexed.putIfAbsent(element.id(),element);
+        if(element instanceof FeatureModule f){features.putIfAbsent(f.type(),f);if(f.type()==FeatureModule.Type.WAYPOINT)layout.add(element);}else layout.add(element);
     }
 
     public List<HudElement> elements() {
-        return Collections.unmodifiableList(elements);
+        return elementView;
     }
 
     public List<HudElement> layoutElements() {
-        return elements.stream().filter(e -> !(e instanceof FeatureModule f) || f.type() == FeatureModule.Type.WAYPOINT).toList();
+        return layoutView;
     }
 
     public Optional<HudElement> find(String id) {
-        return elements.stream().filter(element -> element.id().equals(id)).findFirst();
+        return Optional.ofNullable(indexed.get(id));
     }
 
     public Optional<FeatureModule> feature(FeatureModule.Type type) {
-        return elements.stream().filter(FeatureModule.class::isInstance).map(FeatureModule.class::cast)
-                .filter(feature -> feature.type() == type).findFirst();
+        return Optional.ofNullable(features.get(type));
     }
 
     public void render(GuiGraphicsExtractor context, Minecraft client, boolean editorMode) {
@@ -62,7 +66,8 @@ public final class HudManager {
         var theme = ThemeManager.getInstance().getTheme();
         for (HudElement element : elements) {
             if (editorMode && element instanceof FeatureModule feature && feature.type() != FeatureModule.Type.WAYPOINT) continue;
-            if (!editorMode && element.enabled()) element.keepOnScreen(client);
+            if (!editorMode && !element.enabled()) continue;
+            if (!editorMode) element.keepOnScreen(client);
             element.render(context, client, theme, editorMode);
         }
     }

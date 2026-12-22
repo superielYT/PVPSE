@@ -1,7 +1,9 @@
 package com.codex.pvphud;
 
 public enum PerformanceMode {
-    OFF("OFF", 32, 32, 1.0, 5), BALANCED("Balanced", 12, 8, 0.75, 2), MAX("Max FPS", 6, 5, 0.5, 0);
+    OFF("OFF", 32, 32, 1.0, 5), BALANCED("Balanced", 12, 8, 0.75, 2), MAX("Max FPS", 6, 5, 0.5, 0), TURBO("Turbo", 4, 5, 0.5, 0), ADAPTIVE("Adaptive", 12, 6, 0.75, 1);
+    public boolean aggressive(){return this==MAX||this==TURBO;}
+    public boolean advanced(){return aggressive()||this==ADAPTIVE;}
     public final String label;
     public final int viewCap, simulationCap, biomeBlend;
     public final double entityDistance;
