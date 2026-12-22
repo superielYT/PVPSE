@@ -24,7 +24,6 @@ public final class FeatureModule extends HudElement {
 
     protected void renderElement(GuiGraphicsExtractor context, Minecraft client, Theme theme, boolean editorMode, float alpha) {
         if (type != Type.WAYPOINT && !editorMode) return;
-        if (type == Type.WAYPOINT && !editorMode && WaypointManager.getInstance().visible(client).isEmpty()) return;
         HudStyles.card(context, theme, width(client), height(client), alpha);
         context.text(client.font, Component.literal(nameText()), 7, 7, theme.text());
         if (type == Type.WAYPOINT) {
@@ -40,13 +39,13 @@ public final class FeatureModule extends HudElement {
     public boolean adjustable() { return type == Type.ZOOM || type == Type.FULLBRIGHT || type == Type.MELEE_HITBOXES; }
     public String valueName() {
         return switch (type) {
-            case ZOOM -> "Zoom FOV";
+            case ZOOM -> "Zoom FOV (scroll while held)";
             case FULLBRIGHT -> "Brightness";
             case MELEE_HITBOXES -> "View range";
             default -> "Value";
         };
     }
-    public double minimum() { return type == Type.ZOOM ? 10.0 : type == Type.MELEE_HITBOXES ? 2.0 : 0.0; }
+    public double minimum() { return type == Type.ZOOM ? 30.0 : type == Type.MELEE_HITBOXES ? 2.0 : 0.0; }
     public double maximum() { return type == Type.ZOOM ? 70.0 : type == Type.MELEE_HITBOXES ? 32.0 : 1.0; }
     public double value() { return value; }
     @Override public void resetSettings() { super.resetSettings(); value = defaultValue; }
@@ -54,7 +53,7 @@ public final class FeatureModule extends HudElement {
 
     private String nameText() {
         return switch (type) {
-            case WAYPOINT -> "WAYPOINT";
+            case WAYPOINT -> "MINIMAP";
             case ZOOM -> "ZOOM";
             case NO_PUMPKIN -> "NO PUMPKIN";
             case FULLBRIGHT -> "FULLBRIGHT";

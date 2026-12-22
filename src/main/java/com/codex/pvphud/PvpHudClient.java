@@ -72,6 +72,12 @@ public final class PvpHudClient implements ClientModInitializer {
     private int profileSaveTicks;
     private Double previousDamageTilt;
     private Integer previousFov;
+    private double scrollFov = 30;
+    public boolean scrollZoom(Minecraft mc,double delta) {
+        if(previousFov==null || zoomKey==null || !zoomKey.isDown() || mc.screen!=null || mc.player==null || !Double.isFinite(delta) || delta==0) return false;
+        scrollFov=Math.clamp(scrollFov*Math.pow(0.85,Math.clamp(delta,-4,4)),30,Math.max(30,previousFov));
+        return true;
+    }
     private Double previousGamma;
 
     @Override
@@ -167,6 +173,7 @@ public final class PvpHudClient implements ClientModInitializer {
         gameplayAlerts.tick(client,config);
         cps.tick(client);
         WaypointManager.getInstance().tick(client);
+        com.codex.pvphud.waypoint.TerrainPreview.tick(client,config.enabled && hudManager.feature(FeatureModule.Type.WAYPOINT).map(FeatureModule::enabled).orElse(false));
         combatFeedback.tick(client, config);
         armorSound.tick(client, config);
         PvpStats.getInstance().tick(client);
@@ -189,7 +196,7 @@ public final class PvpHudClient implements ClientModInitializer {
             joinHintShown = true;
             profileManager.initializeLayout(client, hudManager);
             client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "PVPSE v5 Complete loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
+                    "PVPSE 5.4 Overdrive loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
                             + (config.enabled ? "ON" : "OFF") + " | Use Restore HUD if hidden"));
         }
         while (toggleHudKey.consumeClick()) {
@@ -234,7 +241,13 @@ public final class PvpHudClient implements ClientModInitializer {
         boolean zooming = zoom != null && zoom.enabled() && zoomKey.isDown() && client.player != null && client.screen == null;
         if (zooming && previousFov == null) {
             previousFov = client.options.fov().get();
-            client.options.fov().set((int) Math.round(zoom.value()));
+            scrollFov = Math.clamp(zoom.value(),30,Math.max(30,previousFov));
+            client.options.fov().set((int)Math.round(scrollFov));
+        } else if (zooming) {
+            int current = client.options.fov().get();
+            int desired = (int)Math.round(scrollFov);
+            int step = desired-current;
+            if(step!=0) client.options.fov().set(current + (Math.abs(step)<=2?step:(int)Math.copySign(Math.max(1,Math.abs(step)/2),step)));
         } else if (!zooming && previousFov != null) {
             client.options.fov().set(previousFov);
             previousFov = null;

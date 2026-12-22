@@ -18,10 +18,11 @@ public final class PvpStats {
     private int pendingHurtTime;
     private int pendingTicks;
     private boolean attackWasDown;
-    private int combo;
+    private int combo, bestCombo, attempts, observedHits, ownPops;
+    private float prevHealth=-1, damageTaken;
     private double lastReach;
     private long lastHitAt;
-    private final Map<UUID, Integer> totemPops = new HashMap<>();
+    private final Map<UUID, Integer> totemPops = new java.util.LinkedHashMap<>();
 
     private PvpStats() {}
 
@@ -35,9 +36,11 @@ public final class PvpStats {
             return;
         }
         if (observedPlayer != client.player) { reset(); observedPlayer = client.player; }
+        float health=client.player.getHealth(); if(prevHealth>=0&&health<prevHealth)damageTaken+=prevHealth-health;prevHealth=health;
         boolean attackDown = client.screen == null && client.options.keyAttack.isDown();
         if (attackDown && !attackWasDown && client.hitResult instanceof EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity living && living != client.player) {
+            attempts++;
             pendingTarget = living;
             pendingHurtTime = living.hurtTime;
             pendingTicks = 6;
@@ -50,7 +53,7 @@ public final class PvpStats {
                 if (comboTarget != pendingTarget) combo = 0;
                 comboTarget = pendingTarget;
                 lastReach = pendingReach;
-                combo++;
+                combo++; observedHits++; bestCombo=Math.max(bestCombo,combo);
                 lastHitAt = System.currentTimeMillis();
                 pendingTarget = null;
             } else if (--pendingTicks <= 0 || pendingTarget.isRemoved()) {
@@ -62,12 +65,20 @@ public final class PvpStats {
 
     }
 
+    public int attempts(){return attempts;}
+    public int observedHits(){return observedHits;}
+    public int bestCombo(){return bestCombo;}
+    public int ownPops(){return ownPops;}
+    public float damageTaken(){return damageTaken;}
     public int combo() { return combo; }
     public double lastReach() { return lastReach; }
     public int totemPops(UUID player) { return totemPops.getOrDefault(player, 0); }
     public void recordTotemPop(Entity entity) {
-        if (entity instanceof Player player && Minecraft.getInstance().player != player)
-            totemPops.merge(player.getUUID(), 1, Integer::sum);
+        var mc=Minecraft.getInstance();
+        if(mc.level==null||entity.level()!=mc.level || !(entity instanceof Player player))return;
+        if(mc.player==player){ownPops++;return;}
+        if(totemPops.size()>=256&&!totemPops.containsKey(player.getUUID()))totemPops.remove(totemPops.keySet().iterator().next());
+        totemPops.merge(player.getUUID(), 1, Integer::sum);
     }
 
     private void reset() {
@@ -79,6 +90,7 @@ public final class PvpStats {
         attackWasDown = false;
         combo = 0;
         lastReach = 0;
+        bestCombo=attempts=observedHits=ownPops=0; prevHealth=-1; damageTaken=0;
         totemPops.clear();
     }
 }

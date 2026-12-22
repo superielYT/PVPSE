@@ -12,6 +12,7 @@ public final class WaypointRadar {
         var manager = WaypointManager.getInstance();
         int cx = 72, cy = 86, radius = 43;
         c.fill(cx - 46, cy - 46, cx + 47, cy + 47, 0xE00C1016);
+        TerrainPreview.render(c,mc,cx-radius,cy-radius,radius*2);
         for (int i = -1; i <= 1; i++) {
             c.fill(cx + i * 22, cy - radius, cx + i * 22 + 1, cy + radius, 0x333D5368);
             c.fill(cx - radius, cy + i * 22, cx + radius, cy + i * 22 + 1, 0x333D5368);
@@ -25,7 +26,7 @@ public final class WaypointRadar {
         if (mc.player == null) return;
         var points = manager.visible(mc);
         // Draw the destination last so nearby points cannot obscure it.
-        for (int i = points.size() - 1; i >= 0; i--) {
+        for (int i = Math.min(32,points.size()) - 1; i >= 0; i--) {
             var p = points.get(i);
             var projection = RadarMath.project(p.x() + .5 - mc.player.getX(), p.z() + .5 - mc.player.getZ(), mc.player.getYRot(), manager.northUp(), manager.mapRange(), radius - 4);
             int x = cx + (int) Math.round(projection.x()), y = cy + (int) Math.round(projection.y());

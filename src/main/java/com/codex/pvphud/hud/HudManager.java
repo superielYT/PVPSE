@@ -34,6 +34,10 @@ public final class HudManager {
         register(new HealthIndicatorHUD());
         register(new SessionHUD());
         register(new ComboHUD());
+        register(new CombatStatsHUD("combat_stats","Combat Stats",150,210));
+        register(new CombatStatsHUD("totem_counter","Totem Counter",150,270));
+        register(new CombatStatsHUD("damage_indicator","Damage Indicator",150,310));
+        register(new CombatStatsHUD("cooldown_hud","Cooldown HUD",150,350));
         register(new ReachHUD());
         register(new FeatureModule(FeatureModule.Type.WAYPOINT, "Waypoint", 198, 250, 0));
         register(new FeatureModule(FeatureModule.Type.ZOOM, "Zoom", 10, 292, 30));

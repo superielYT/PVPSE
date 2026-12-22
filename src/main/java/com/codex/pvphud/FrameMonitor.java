@@ -9,6 +9,8 @@ public final class FrameMonitor {
     private static final FrameTimes recent=new FrameTimes();
     private static long last,statsAt;
     private static double lastMs;
+    private static long lagspikes;
+    public static long lagspikes(){return lagspikes;}
     public static double lastMilliseconds(){return lastMs;}
     private static WeakReference<Object> world=new WeakReference<>(null);
     private static FrameTimes.Stats cached=FrameTimes.summarize(new double[0]);
@@ -61,7 +63,7 @@ public final class FrameMonitor {
         if(last==0){last=now;return;}
         long elapsed=now-last;last=now;
         if(elapsed<=0||elapsed>10_000_000_000L){cancel(mc);return;}
-        lastMs=elapsed/1e6;recent.add(lastMs);
+        lastMs=elapsed/1e6;recent.add(lastMs);if(lastMs>=50)lagspikes++;
         if(session==null&&mc.isWindowActive()&&mc.options.framerateLimit().get()>=60)com.codex.pvphud.render.RenderBudget.sample(lastMs);
         else com.codex.pvphud.render.RenderBudget.resetAdaptive();
         var s=session;if(s==null)return;
@@ -76,5 +78,5 @@ public final class FrameMonitor {
             cancel(mc);NotificationManager.getInstance().push("Benchmark complete",s.label+": "+Math.round(stats.fps())+" FPS / "+Math.round(stats.lowOnePercent())+" 1% low. Options restored.");
         }
     }
-    public static String report(){StringBuilder out=new StringBuilder("PVPSE frame benchmark (15s after 3s warmup)\n");for(var r:results.values())out.append(String.format(Locale.ROOT,"%s: %.1f FPS, %.1f 1%% low, p95 %.2fms, p99 %.2fms; view %d, cap %d, VSync %s; %dx%d\n",r.label(),r.stats().fps(),r.stats().lowOnePercent(),r.stats().p95(),r.stats().p99(),r.view(),r.fpsCap(),r.vsync(),r.scene().width(),r.scene().height()));return out.toString();}
+    public static String report(){StringBuilder out=new StringBuilder("PVPSE frame benchmark (15s after 3s warmup)\n");for(var r:results.values())out.append(String.format(Locale.ROOT,"%s: %.1f FPS, %.1f 1%% low, p95 %.2fms, p99 %.2fms; view %d, cap %d, VSync %s; %dx%d\n",r.label(),r.stats().fps(),r.stats().lowOnePercent(),r.stats().p95(),r.stats().p99(),r.view(),r.fpsCap(),r.vsync(),r.scene().width(),r.scene().height()));out.append("Observed frames >= 50ms since start: ").append(lagspikes).append('\n');return out.toString();}
 }

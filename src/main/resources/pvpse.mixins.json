@@ -14,7 +14,10 @@
     "SaturationDataMixin",
     "PlayerNameHealthMixin",
     "TotemPopMixin",
-    "FastXpMixin"
+    "FastXpMixin",
+    "ScrollZoomMixin",
+    "EntityBudgetMixin",
+    "ParticleBudgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1
