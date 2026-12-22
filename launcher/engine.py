@@ -19,7 +19,7 @@ from typing import Callable
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
 PVPSE_VERSION = "5.4.1"
-LAUNCHER_VERSION = "3.2.1"
+LAUNCHER_VERSION = "3.3.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
 PVPSE_SHA256 = "e4929d22b4695e8124133b8b27a35095c21004c03c3071d441327f1a5bb20b0d"
@@ -228,6 +228,7 @@ def verified_download(url: str, destination: Path, expected: str,
                       status: Status, progress: Progress, opener=open_upstream) -> None:
     if not re.fullmatch(r"[0-9a-fA-F]{64}", expected):
         raise LauncherError("Invalid expected checksum.")
+    if destination.is_symlink():raise LauncherError("Unexpected package symlink.")
     if destination.exists() and sha256_file(destination) == expected.lower():
         status(f"Verified {destination.name}")
         return
@@ -275,25 +276,100 @@ def loader_callbacks(status: Status, progress: Progress) -> dict:
     return {"setStatus": lambda s: status(str(s)[:150]), "setProgress": lambda n: progress(int(n), current_max), "setMax": setmax}
 
 
-def known_previous_mods(mods: Path) -> list[Path]:
-    """Only recognize previously pinned, unmodified PVPSE jars; never other mods."""
+
+@dataclass(frozen=True)
+class ClientPackage:
+    version: str
+    sha256: str
+    @property
+    def filename(self):return f"PVPSE-{self.version}.jar"
+    @property
+    def url(self):return f"https://github.com/superielYT/PVPSE/releases/download/v{self.version}/{self.filename}"
+
+def pinned_package():return ClientPackage(PVPSE_VERSION,PVPSE_SHA256)
+def patch_version(version):
+    if not isinstance(version,str) or not re.fullmatch(r"5\.4\.\d{1,4}",version):return None
+    return tuple(map(int,version.split(".")))
+
+def release_package(row):
+    """Only stable 5.4 patch assets from our exact GitHub repository, with GitHub SHA-256."""
+    if not isinstance(row,dict) or row.get("draft") or row.get("prerelease"):return None
+    tag=row.get("tag_name")
+    if not isinstance(tag,str) or not tag.startswith("v") or patch_version(tag[1:]) is None:return None
+    version=tag[1:]
+    if patch_version(version)<=patch_version(PVPSE_VERSION):return None
+    for a in row.get("assets",[]):
+        if not isinstance(a,dict):continue
+        digest=a.get("digest","")
+        if not isinstance(digest,str) or not re.fullmatch(r"sha256:[0-9a-f]{64}",digest):continue
+        package=ClientPackage(version,digest[7:])
+        if a.get("name")==package.filename and a.get("browser_download_url")==package.url and 0<a.get("size",0)<=MAX_DOWNLOAD:return package
+    return None
+
+def remembered_package(root):
+    """Only the previously verified installation record and matching local file."""
+    try:
+        path=root/"installed.json"
+        if path.is_symlink() or path.stat().st_size>64*1024:return None
+        row=json.loads(path.read_text())
+        v=row.get("pvpse");digest=row.get("pvpse_sha256")
+        if patch_version(v) is None or not isinstance(digest,str) or not re.fullmatch(r"[a-f0-9]{64}",digest):return None
+        if row.get("minecraft")!=MC_VERSION or row.get("fabric")!=FABRIC_LOADER:return None
+        package=ClientPackage(v,digest);jar=root/"game"/"mods"/package.filename
+        if jar.is_symlink() or sha256_file(jar)!=digest:return None
+        if patch_version(v)>patch_version(PVPSE_VERSION):validate_compatible_jar(jar,package)
+        return package
+    except (OSError,ValueError,TypeError,KeyError,LauncherError):return None
+
+def select_client_package(root, auto, status):
+    current=remembered_package(root)
+    base=current if current and patch_version(current.version)>patch_version(PVPSE_VERSION) else pinned_package()
+    if not auto:return base
+    url="https://api.github.com/repos/superielYT/PVPSE/releases/latest"
+    try:
+        req=urllib.request.Request(url,headers={"User-Agent":USER_AGENT,"Accept":"application/vnd.github+json"})
+        with urllib.request.urlopen(req,timeout=8) as response:
+            if response.geturl()!=url:return base
+            data=response.read(1024*1024+1)
+        if len(data)>1024*1024:return base
+        candidate=release_package(json.loads(data))
+        if candidate and patch_version(candidate.version)>patch_version(base.version):return candidate
+    except (OSError,ValueError,TypeError,LauncherError):status("Update check unavailable; using the verified installed client.")
+    return base
+
+def validate_compatible_jar(jar,package):
+    import zipfile
+    try:
+        with zipfile.ZipFile(jar) as z:
+            info=z.getinfo("fabric.mod.json")
+            if info.file_size>64*1024:raise ValueError()
+            meta=json.loads(z.read(info))
+        deps=meta["depends"]
+        if meta["id"]!="pvp_hud_client" or meta["version"]!=package.version or meta["environment"]!="client" or deps.get("minecraft")!=MC_VERSION or deps.get("fabricloader")!=">="+FABRIC_LOADER or deps.get("java")!=">=25" or deps.get("fabric-api")!=">=0.155.2":raise ValueError()
+    except (OSError,ValueError,KeyError,TypeError,zipfile.BadZipFile,RuntimeError) as exc:
+        raise LauncherError("New release is not compatible with this Minecraft/Fabric runtime; keep the verified client.") from None
+
+def known_previous_mods(mods: Path, package=None, known=None) -> list[Path]:
+    package=package or pinned_package();known=known or PREVIOUS_PVPSE;
+    # Only recognize verified prior PVPSE jars; never other mods.
     previous = []
     for path in mods.glob("*.jar"):
-        if path.name.lower().startswith(("pvpse-", "fabric-api-")) and path.name not in {PVPSE_FILE, FABRIC_FILE}:
-            digest = PREVIOUS_PVPSE.get(path.name)
+        if path.name.lower().startswith(("pvpse-", "fabric-api-")) and path.name not in {package.filename, FABRIC_FILE}:
+            digest = known.get(path.name)
             if not digest or path.is_symlink() or sha256_file(path) != digest:
                 raise LauncherError(f"Different or modified PVPSE/Fabric API version found: {path.name}. Back up and move it before continuing.")
             previous.append(path)
     return previous
 
-def backup_previous_mods(root: Path, previous: list[Path], status: Status) -> None:
+def backup_previous_mods(root: Path, previous: list[Path], status: Status,known=None) -> None:
+    known=known or PREVIOUS_PVPSE;
     if not previous:return
     backup = root / "backups" / "client-mods"
     if backup.is_symlink() or backup.parent.is_symlink():
         raise LauncherError("Unexpected backup directory link.")
     backup.mkdir(parents=True, exist_ok=True)
     for path in previous:
-        digest=PREVIOUS_PVPSE.get(path.name)
+        digest=known.get(path.name)
         if path.is_symlink() or not digest or sha256_file(path)!=digest:
             raise LauncherError("Old PVPSE package changed during installation; backup stopped.")
         target=backup/path.name
@@ -301,7 +377,7 @@ def backup_previous_mods(root: Path, previous: list[Path], status: Status) -> No
         path.rename(target)
         status(f"Backed up {path.name}")
 
-def install_client(root: Path, status: Status, progress: Progress, mcl=None) -> str:
+def install_client(root: Path, status: Status, progress: Progress, mcl=None,package=None) -> str:
     """Install official vanilla runtime and Fabric, then two pinned, verified jars."""
     mcl = mcl or library()
     runtime, game = game_paths(root)
@@ -309,53 +385,68 @@ def install_client(root: Path, status: Status, progress: Progress, mcl=None) -> 
     game.mkdir(parents=True, exist_ok=True)
     mods = game / "mods"
     mods.mkdir(exist_ok=True)
-    previous = known_previous_mods(mods)
+    package=package or pinned_package();known={**PREVIOUS_PVPSE,PVPSE_FILE:PVPSE_SHA256}
+    remembered=remembered_package(root)
+    if remembered:known[remembered.filename]=remembered.sha256
+    previous = known_previous_mods(mods,package,known)
     status(f"Installing Minecraft {MC_VERSION} and Fabric {FABRIC_LOADER}…")
     fabric = mcl.mod_loader.get_mod_loader("fabric")
     version = fabric.install(MC_VERSION, str(runtime), loader_version=FABRIC_LOADER, callback=loader_callbacks(status, progress))
     if version != fabric.get_installed_version(MC_VERSION, FABRIC_LOADER):
         raise LauncherError("Fabric installed an unexpected version.")
-    verified_download(PVPSE_URL, mods / PVPSE_FILE, PVPSE_SHA256, status, progress)
+    staged=None
+    if package==pinned_package():verified_download(package.url,mods/package.filename,package.sha256,status,progress)
+    else:
+        cache=root/"verified-updates"
+        if cache.is_symlink():raise LauncherError("Unexpected update folder link.")
+        cache.mkdir(exist_ok=True)
+        staged=cache/package.filename
+        verified_download(package.url,staged,package.sha256,status,progress)
+        validate_compatible_jar(staged,package)
+        if (mods/package.filename).is_symlink():raise LauncherError("Unexpected mod file link.")
     fabric_hash = fetch_checksum(FABRIC_URL)
     verified_download(FABRIC_URL, mods / FABRIC_FILE, fabric_hash, status, progress)
-    backup_previous_mods(root, previous, status)
+    if staged is not None:staged.replace(mods/package.filename)
+    backup_previous_mods(root, previous, status,known)
     marker = root / "installed.json"
     pending = marker.with_suffix(".tmp")
-    pending.write_text(json.dumps({"minecraft":MC_VERSION,"fabric":FABRIC_LOADER,"pvpse":PVPSE_VERSION,"version":version,"fabric_sha256":fabric_hash}, indent=2))
+    pending.write_text(json.dumps({"minecraft":MC_VERSION,"fabric":FABRIC_LOADER,"pvpse":package.version,"pvpse_sha256":package.sha256,"version":version,"fabric_sha256":fabric_hash}, indent=2))
     pending.replace(marker)
     progress(1, 1)
     status("Client installed and verified.")
     return version
 
 
-def installed_version(root: Path, mcl=None) -> str | None:
+def installed_version(root: Path, mcl=None, package=None) -> str | None:
+    package=package or remembered_package(root) or pinned_package()
     mcl = mcl or library()
     runtime, game = game_paths(root)
     try:
         marker = json.loads((root / "installed.json").read_text())
         version = mcl.mod_loader.get_mod_loader("fabric").get_installed_version(MC_VERSION, FABRIC_LOADER)
-        if marker["version"] != version or marker["minecraft"] != MC_VERSION or marker["pvpse"] != PVPSE_VERSION:
+        if marker["version"] != version or marker["minecraft"] != MC_VERSION or marker["pvpse"] != package.version:
             return None
+        if marker.get("fabric",FABRIC_LOADER)!=FABRIC_LOADER:return None
         if not (runtime / "versions" / version / (version + ".json")).is_file():
             return None
         mods = game / "mods"
-        if sha256_file(mods / PVPSE_FILE) != PVPSE_SHA256 or sha256_file(mods / FABRIC_FILE) != marker.get("fabric_sha256"):
+        if sha256_file(mods / package.filename) != package.sha256 or sha256_file(mods / FABRIC_FILE) != marker.get("fabric_sha256"):
             return None
         for path in mods.glob("*.jar"):
-            if path.name.lower().startswith(("pvpse-", "fabric-api-")) and path.name not in {PVPSE_FILE, FABRIC_FILE}:
+            if path.name.lower().startswith(("pvpse-", "fabric-api-")) and path.name not in {package.filename, FABRIC_FILE}:
                 return None
         return version
     except (OSError, KeyError, ValueError, TypeError):
         return None
 
 
-def launch_game(root: Path, session: Session, memory_gb: int, status: Status, mcl=None):
+def launch_game(root: Path, session: Session, memory_gb: int, status: Status, mcl=None,package=None):
     """Launch the real Java process through official account-derived credentials."""
     if not isinstance(memory_gb, int) or memory_gb not in (2, 3, 4, 6, 8):
         raise LauncherError("Choose the supported memory setting.")
     mcl = mcl or library()
     session = refresh_session(session, mcl)
-    version = installed_version(root, mcl)
+    version = installed_version(root, mcl,package)
     if version is None:
         raise LauncherError("Install or repair the PVPSE client before launching.")
     runtime, game = game_paths(root)

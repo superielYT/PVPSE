@@ -15,4 +15,9 @@ def detect_hardware():
     except (OSError,ValueError,AttributeError,subprocess.SubprocessError):pass
     gb=round(ram/1024**3,1) if ram and ram>0 else None
     recommendation=2 if gb is None or gb<8 else 4 if gb<16 else 6 if gb<24 else 8
-    return {"architecture":platform.machine(),"system":platform.system(),"cores":os.cpu_count() or 1,"ram_gb":gb,"recommended":recommendation}
+    native=platform.machine()
+    if sys.platform=="darwin":
+        try:
+            if subprocess.check_output(["/usr/sbin/sysctl","-n","hw.optional.arm64"],timeout=2,text=True).strip()=="1":native="arm64"
+        except (OSError,subprocess.SubprocessError):pass
+    return {"native_architecture":native,"architecture":platform.machine(),"system":platform.system(),"cores":os.cpu_count() or 1,"ram_gb":gb,"recommended":recommendation}

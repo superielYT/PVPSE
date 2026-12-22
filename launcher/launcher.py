@@ -5,13 +5,13 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPointF, QRectF
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QPainterPath, QColor, QRadialGradient, QCursor, QBrush
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea,QInputDialog,QColorDialog,QSlider,QSplashScreen)
-from engine import (LauncherError, LAUNCHER_VERSION, MC_VERSION, PVPSE_VERSION, browser_login, install_client, installed_version, launch_game, valid_client_id, VANILLA_VERSIONS, install_vanilla, launch_vanilla)
+from engine import (LauncherError, LAUNCHER_VERSION, MC_VERSION, PVPSE_VERSION, browser_login, install_client, installed_version, launch_game, valid_client_id, VANILLA_VERSIONS, install_vanilla, launch_vanilla, select_client_package)
 from profiles import PROFILES, apply_profile, restore_profile, check_updates, RELEASE_PAGE
 from local_profiles import LocalProfiles
 from hardware import detect_hardware
 from diagnostics import backup_preferences, diagnostic_report
 
-TRANSLATIONS={"Back up profiles":["Back-up van profielen","Sauvegarder les profils"],"Copy diagnostics":["Kopieer diagnose","Copier le diagnostic"],"Home":["Home","Accueil"],"Performance":["Prestaties","Performance"],"Accounts":["Accounts","Comptes"],"Updates":["Updates","Mises à jour"],"HUD & Hub":["HUD & Hub","HUD et communauté"],"Game folder":["Gamemap","Dossier du jeu"],"Project website":["Projectwebsite","Site du projet"],"Ready to ignite?":["Klaar om te spelen?","Prêt à jouer ?"],"One launcher. Your licensed Minecraft Java setup.":["Eén launcher voor jouw gelicentieerde Minecraft Java.","Un lanceur pour votre Minecraft Java sous licence."],"Install / Repair":["Installeren / herstellen","Installer / réparer"],"Installation status":["Installatiestatus","État de l’installation"],"Manage profiles & account":["Profielen en account beheren","Gérer les profils et le compte"],"HUD studio & news":["HUD-studio en nieuws","Studio HUD et actualités"],"Game profile":["Gameprofiel","Profil de jeu"],"Memory allocation (GB)":["Geheugen (GB)","Mémoire (Go)"],"Detected hardware":["Gedetecteerde hardware","Matériel détecté"],"Experience":["Ervaring","Expérience"],"Interface sounds":["Interfacegeluiden","Sons de l’interface"],"Smooth page transitions and mouse glow":["Vloeiende overgangen en muisgloed","Transitions fluides et lueur de souris"],"Choose accent color":["Kies accentkleur","Choisir une couleur"],"Glow intensity":["Gloedsterkte","Intensité de lueur"],"Test sound":["Test geluid","Tester le son"],"Profiles & account":["Profielen en account","Profils et compte"],"Local profiles • offline":["Lokale profielen • offline","Profils locaux • hors ligne"],"Add local profile":["Voeg lokaal profiel toe","Ajouter un profil local"],"Secure browser sign-in":["Veilige browserlogin","Connexion sécurisée"],"Open Microsoft sign-in":["Open Microsoft-login","Ouvrir la connexion Microsoft"],"Cancel sign-in":["Annuleer login","Annuler la connexion"],"Sign out":["Afmelden","Se déconnecter"],"Automatically check for launcher releases on startup":["Zoek automatisch naar updates bij starten","Vérifier automatiquement les mises à jour"],"Check for updates":["Zoek updates","Rechercher des mises à jour"],"Official releases":["Officiële releases","Versions officielles"],"HUD & community":["HUD en community","HUD et communauté"],"HUD studio":["HUD-studio","Studio HUD"],"Reset HUD preview":["Reset HUD-preview","Réinitialiser l’aperçu HUD"],"Open interactive HUD Studio":["Open interactieve HUD-studio","Ouvrir le studio HUD interactif"],"Explore features":["Bekijk functies","Découvrir les fonctions"],"Client downloads":["Clientdownloads","Téléchargements"],"Release notes":["Release notes","Notes de version"],"Help & support":["Hulp en support","Aide et assistance"],"SIGN IN TO PLAY":["MELD AAN OM TE SPELEN","CONNECTEZ-VOUS POUR JOUER"],"▶   PLAY PVPSE":["▶   SPEEL PVPSE","▶   JOUER PVPSE"],"▶   PLAY VANILLA":["▶   SPEEL VANILLA","▶   JOUER VANILLA"],"Not signed in":["Niet aangemeld","Non connecté"],"Language":["Taal","Langue"]}
+TRANSLATIONS={"Automatically install compatible PVPSE patches":["Installeer automatisch compatibele PVPSE-patches","Installer automatiquement les correctifs PVPSE compatibles"],"Back up profiles":["Back-up van profielen","Sauvegarder les profils"],"Copy diagnostics":["Kopieer diagnose","Copier le diagnostic"],"Home":["Home","Accueil"],"Performance":["Prestaties","Performance"],"Accounts":["Accounts","Comptes"],"Updates":["Updates","Mises à jour"],"HUD & Hub":["HUD & Hub","HUD et communauté"],"Game folder":["Gamemap","Dossier du jeu"],"Project website":["Projectwebsite","Site du projet"],"Ready to ignite?":["Klaar om te spelen?","Prêt à jouer ?"],"One launcher. Your licensed Minecraft Java setup.":["Eén launcher voor jouw gelicentieerde Minecraft Java.","Un lanceur pour votre Minecraft Java sous licence."],"Install / Repair":["Installeren / herstellen","Installer / réparer"],"Installation status":["Installatiestatus","État de l’installation"],"Manage profiles & account":["Profielen en account beheren","Gérer les profils et le compte"],"HUD studio & news":["HUD-studio en nieuws","Studio HUD et actualités"],"Game profile":["Gameprofiel","Profil de jeu"],"Memory allocation (GB)":["Geheugen (GB)","Mémoire (Go)"],"Detected hardware":["Gedetecteerde hardware","Matériel détecté"],"Experience":["Ervaring","Expérience"],"Interface sounds":["Interfacegeluiden","Sons de l’interface"],"Smooth page transitions and mouse glow":["Vloeiende overgangen en muisgloed","Transitions fluides et lueur de souris"],"Choose accent color":["Kies accentkleur","Choisir une couleur"],"Glow intensity":["Gloedsterkte","Intensité de lueur"],"Test sound":["Test geluid","Tester le son"],"Profiles & account":["Profielen en account","Profils et compte"],"Local profiles • offline":["Lokale profielen • offline","Profils locaux • hors ligne"],"Add local profile":["Voeg lokaal profiel toe","Ajouter un profil local"],"Secure browser sign-in":["Veilige browserlogin","Connexion sécurisée"],"Open Microsoft sign-in":["Open Microsoft-login","Ouvrir la connexion Microsoft"],"Cancel sign-in":["Annuleer login","Annuler la connexion"],"Sign out":["Afmelden","Se déconnecter"],"Automatically check for launcher releases on startup":["Zoek automatisch naar updates bij starten","Vérifier automatiquement les mises à jour"],"Check for updates":["Zoek updates","Rechercher des mises à jour"],"Official releases":["Officiële releases","Versions officielles"],"HUD & community":["HUD en community","HUD et communauté"],"HUD studio":["HUD-studio","Studio HUD"],"Reset HUD preview":["Reset HUD-preview","Réinitialiser l’aperçu HUD"],"Open interactive HUD Studio":["Open interactieve HUD-studio","Ouvrir le studio HUD interactif"],"Explore features":["Bekijk functies","Découvrir les fonctions"],"Client downloads":["Clientdownloads","Téléchargements"],"Release notes":["Release notes","Notes de version"],"Help & support":["Hulp en support","Aide et assistance"],"SIGN IN TO PLAY":["MELD AAN OM TE SPELEN","CONNECTEZ-VOUS POUR JOUER"],"▶   PLAY PVPSE":["▶   SPEEL PVPSE","▶   JOUER PVPSE"],"▶   PLAY VANILLA":["▶   SPEEL VANILLA","▶   JOUER VANILLA"],"Not signed in":["Niet aangemeld","Non connecté"],"Language":["Taal","Langue"]}
 ROOT=Path(os.environ["LOCALAPPDATA"])/"PVPSE Launcher" if os.name=="nt" and os.environ.get("LOCALAPPDATA") else Path.home()/".pvpse-launcher"
 ASSETS=Path(getattr(sys,"_MEIPASS",Path(__file__).resolve().parent))
 REPO="https://github.com/superielYT/PVPSE"
@@ -112,7 +112,7 @@ class Launcher(QMainWindow):
         except (OSError,ValueError):return {}
     def save(self):
         try:
-            data={"client_id":self.client.text().strip(),"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked(),"updates":self.auto.isChecked(),"accent":self.accent.name(),"glow":self.glow,"version":self.version.currentText(),"language":("en","nl","fr")[self.language.currentIndex()]}
+            data={"client_id":self.client.text().strip(),"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked(),"updates":self.auto.isChecked(),"client_auto_updates":self.client_auto.isChecked(),"accent":self.accent.name(),"glow":self.glow,"version":self.version.currentText(),"language":("en","nl","fr")[self.language.currentIndex()]}
             path=self.root/"settings.json";temp=path.with_suffix(".tmp");temp.write_text(json.dumps(data,indent=2));temp.replace(path)
             self.local.save(data)
         except (OSError,ValueError): self.status.setText("Preferences could not be saved.")
@@ -177,7 +177,7 @@ class Launcher(QMainWindow):
             self.local_combo.addItem(name);self.local_combo.setCurrentText(name)
         except ValueError as exc:self.status.setText(str(exc))
     def updates(self):
-        l=self.add_page();l.addWidget(label("Updates","headline"));p,pl=panel();pl.addWidget(label("Launcher "+LAUNCHER_VERSION,"title"));self.auto=QCheckBox("Automatically check for launcher releases on startup");self.auto.setChecked(bool(self.settings.get("updates",True)));pl.addWidget(self.auto);self.update_label=label("No update check yet.","muted",True);pl.addWidget(self.update_label);self.checkbtn=self.button("Check for updates",self.auto_check);pl.addWidget(self.checkbtn);pl.addWidget(self.button("Official releases",lambda:webbrowser.open(RELEASE_PAGE)));pl.addWidget(label("Preview updates are downloaded manually from official releases. Unsigned executables are never installed automatically. Play checks and repairs the pinned client packages.","muted",True));pl.addWidget(self.button("Back up profiles",self.backup_settings));pl.addWidget(self.button("Copy diagnostics",self.copy_diagnostics));l.addWidget(p);l.addStretch()
+        l=self.add_page();l.addWidget(label("Updates","headline"));p,pl=panel();pl.addWidget(label("Launcher "+LAUNCHER_VERSION,"title"));self.auto=QCheckBox("Automatically check for launcher releases on startup");self.auto.setChecked(bool(self.settings.get("updates",True)));pl.addWidget(self.auto);self.client_auto=QCheckBox("Automatically install compatible PVPSE patches");self.client_auto.setChecked(bool(self.settings.get("client_auto_updates",False)));pl.addWidget(self.client_auto);self.update_label=label("No update check yet.","muted",True);pl.addWidget(self.update_label);self.checkbtn=self.button("Check for updates",self.auto_check);pl.addWidget(self.checkbtn);pl.addWidget(self.button("Official releases",lambda:webbrowser.open(RELEASE_PAGE)));pl.addWidget(label("Preview updates are downloaded manually from official releases. Unsigned executables are never installed automatically. Optional client patch updates use official release SHA-256 and exact Minecraft/Fabric metadata.","muted",True));pl.addWidget(self.button("Back up profiles",self.backup_settings));pl.addWidget(self.button("Copy diagnostics",self.copy_diagnostics));l.addWidget(p);l.addStretch()
     def backup_settings(self):
         try:
             self.save()
@@ -188,7 +188,7 @@ class Launcher(QMainWindow):
     def copy_diagnostics(self):
         try:
             QApplication.clipboard().setText(diagnostic_report(self.root))
-            self.status.setText("Local diagnostics copied. No credentials or logs included.")
+            self.status.setText("Local diagnostics copied. No credentials or raw crash text included.")
         except (OSError,ValueError):
             self.status.setText("Diagnostics unavailable.")
     def hub(self):
@@ -261,15 +261,23 @@ class Launcher(QMainWindow):
         if not self.session:self.page(2);return
         version=self.version.currentText().split(" ")[0]
         if version in VANILLA_VERSIONS:self.worker("install",lambda:install_vanilla(self.root,version,self.status_event,self.progress_event))
-        else:self.worker("install",lambda:install_client(self.root,self.status_event,self.progress_event))
+        else:
+            auto=self.client_auto.isChecked()
+            self.worker("install",lambda:install_client(self.root,self.status_event,self.progress_event,package=select_client_package(self.root,auto,self.status_event)))
     def play(self):
         if not self.session:self.page(2);return
-        self.save();session=self.session;ram=int(self.ram.currentText());profile=self.profile.currentText();version=self.version.currentText().split(" ")[0]
+        self.save();session=self.session;ram=int(self.ram.currentText());profile=self.profile.currentText();version=self.version.currentText().split(" ")[0];auto=self.client_auto.isChecked()
         def work():
             if version in VANILLA_VERSIONS:return launch_vanilla(self.root,version,session,ram,self.status_event,self.progress_event)
-            if installed_version(self.root) is None:install_client(self.root,self.status_event,self.progress_event)
+            package=select_client_package(self.root,auto,self.status_event)
+            if installed_version(self.root,package=package) is None:
+                try:install_client(self.root,self.status_event,self.progress_event,package=package)
+                except LauncherError:
+                    fallback=select_client_package(self.root,False,self.status_event)
+                    if fallback==package or installed_version(self.root,package=fallback) is None:raise
+                    package=fallback;self.status_event("Update unavailable; launching the previously verified client.")
             apply_profile(self.root,profile)
-            return launch_game(self.root,session,ram,self.status_event)
+            return launch_game(self.root,session,ram,self.status_event,package=package)
         self.worker("play",work)
     def auto_check(self, manual=True):
         if self.update_busy or self.smoke:return
