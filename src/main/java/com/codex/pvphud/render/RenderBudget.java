@@ -9,11 +9,20 @@ public final class RenderBudget {
     private static final com.codex.pvphud.CosmeticGovernor governor=new com.codex.pvphud.CosmeticGovernor();
     private static volatile boolean adaptive;
     private static volatile int particleLimit=48;
+    private static volatile boolean memoryPressure;
+    public static void memoryPressure(boolean value){memoryPressure=value;}
+    public static boolean memoryPressure(){return memoryPressure;}
+    private static long culledEntities,culledParticles;
+    public static void countEntity(){culledEntities++;}
+    public static void countParticle(){culledParticles++;}
+    public static long culledEntities(){return culledEntities;}
+    public static long culledParticles(){return culledParticles;}
+    public static void resetCounts(){culledEntities=culledParticles=0;}
     public static void configureEffects(boolean enabled,int limit){adaptive=enabled;particleLimit=Math.clamp(limit,0,48);governor.reset();}
     public static void sample(double milliseconds){if(adaptive)governor.sample(milliseconds);}
     public static void resetAdaptive(){governor.reset();}
     public static int adaptiveLevel(){return adaptive?governor.level():0;}
-    public static boolean reducedAnimations(){return maximum()||adaptiveLevel()>=2;}
+    public static boolean reducedAnimations(){return memoryPressure||maximum()||adaptiveLevel()>=2;}
     public static boolean suppressParticles(){return maximum()||adaptiveLevel()>=2;}
     public static String modeLabel(){return mode.label;}
     private RenderBudget() {}

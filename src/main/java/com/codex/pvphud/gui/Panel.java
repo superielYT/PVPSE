@@ -41,20 +41,23 @@ public final class Panel {
                        int mouseX, int mouseY, String query) {
         this.x = x; this.y = y; this.width = width; this.viewportHeight = Math.max(80, viewportHeight);
         if (!java.util.Objects.equals(lastQuery, query)) { release(); scrollOffset = 0; lastQuery = query; }
-        clampScroll(query);
+        var visible=filtered(query);
+        int content=heightOf(visible);
+        scrollOffset=Math.clamp(scrollOffset,0,Math.max(0,content-Math.max(1,this.viewportHeight-32)));
         RenderUtil.panel(context, x, y, width, this.viewportHeight, theme);
-        context.text(client.font, Component.literal(title + " / " + filtered(query).size()), x + 9, y + 8, theme.accent());
+        context.text(client.font, Component.literal(com.codex.pvphud.gui.UiText.text(title) + " / " + visible.size()), x + 9, y + 8, theme.accent());
         int contentTop = y + 27;
         int contentBottom = y + this.viewportHeight - 5;
         context.enableScissor(x + 2, contentTop, x + width - 2, contentBottom);
         int by = y + 28 - scrollOffset;
-        for (ModuleButton button : filtered(query)) {
-            button.render(context, client, theme, x + 5, by, width - 10, mouseX, mouseY);
+        for (ModuleButton button : visible) {
+            button.layout(x+5,by,width-10);
+            if(by+button.totalHeight()>contentTop&&by<contentBottom)button.render(context, client, theme, x + 5, by, width - 10, mouseX, mouseY);
             by += button.totalHeight() + 4;
         }
         context.disableScissor();
-        if (filtered(query).isEmpty()) context.centeredText(client.font, Component.literal("No matching modules"), x + width / 2, contentTop + 10, theme.mutedText());
-        drawScrollbar(context, theme, query, contentTop, contentBottom);
+        if (visible.isEmpty()) context.centeredText(client.font, com.codex.pvphud.gui.UiText.component("No matching modules"), x + width / 2, contentTop + 10, theme.mutedText());
+        drawScrollbar(context, theme, heightOf(visible), contentTop, contentBottom);
     }
 
     public boolean click(double mouseX, double mouseY, int button, String query) {
@@ -103,8 +106,10 @@ public final class Panel {
     }
 
     private int contentHeight(String query) {
-        return filtered(query).stream().mapToInt(button -> button.totalHeight() + 4).sum() + 3;
+        return heightOf(filtered(query));
     }
+
+    private int heightOf(List<ModuleButton> list){int h=3;for(var button:list)h+=button.totalHeight()+4;return h;}
 
     private void clampScroll(String query) {
         int available = Math.max(1, viewportHeight - 32);
@@ -112,10 +117,9 @@ public final class Panel {
         scrollOffset = Math.clamp(scrollOffset, 0, maximum);
     }
 
-    private void drawScrollbar(GuiGraphicsExtractor context, Theme theme, String query, int top, int bottom) {
+    private void drawScrollbar(GuiGraphicsExtractor context, Theme theme, int content, int top, int bottom) {
         trackTop = top;
         trackBottom = bottom;
-        int content = contentHeight(query);
         int available = bottom - top;
         if (content <= available) {
             scrollbarDragging = false;

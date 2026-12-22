@@ -24,7 +24,7 @@ public final class FrameMonitor {
     private static final class Session {
         final String label;final Object world,player;final Scene scene;
         final PerformanceController.Snapshot before,applied;
-        final ArrayList<Double> values=new ArrayList<>();
+        final double[] values=new double[60000];int count;long lastOptionsCheck=0;
         long warmup=3_000_000_000L,elapsed,target=15_000_000_000L;
         Session(String label,Minecraft mc,PerformanceMode mode){
             this.label=label;world=mc.level;player=mc.player;scene=Scene.capture(mc);before=PerformanceController.Snapshot.capture(mc);
@@ -58,7 +58,7 @@ public final class FrameMonitor {
     public static void frame(Minecraft mc){
         long now=System.nanoTime();
         if(mc.player==null||mc.level==null){cancel(mc);last=0;return;}
-        if(world.get()!=mc.level){cancel(mc);world=new WeakReference<>(mc.level);recent.clear();results.clear();last=0;lastMs=0;lagspikes=0;cached=FrameTimes.summarize(new double[0]);statsAt=0;com.codex.pvphud.render.RenderBudget.resetAdaptive();}
+        if(world.get()!=mc.level){cancel(mc);world=new WeakReference<>(mc.level);recent.clear();results.clear();last=0;lastMs=0;lagspikes=0;com.codex.pvphud.render.RenderBudget.resetCounts();cached=FrameTimes.summarize(new double[0]);statsAt=0;com.codex.pvphud.render.RenderBudget.resetAdaptive();}
         if(mc.screen!=null){last=0;return;}
         if(last==0){last=now;return;}
         long elapsed=now-last;last=now;
@@ -67,16 +67,17 @@ public final class FrameMonitor {
         if(session==null&&mc.isWindowActive()&&mc.options.framerateLimit().get()>=60)com.codex.pvphud.render.RenderBudget.sample(lastMs);
         else com.codex.pvphud.render.RenderBudget.resetAdaptive();
         var s=session;if(s==null)return;
-        if(!s.scene.matches(Scene.capture(mc))||!PerformanceController.sameSettings(s.applied,PerformanceController.Snapshot.capture(mc))){
+        if(!s.scene.matches(Scene.capture(mc))||((now-s.lastOptionsCheck>250_000_000L || s.elapsed+elapsed>=s.target) && !PerformanceController.sameSettings(s.applied,PerformanceController.Snapshot.capture(mc)))){
             cancel(mc);NotificationManager.getInstance().push("Benchmark canceled","View or settings changed; original options restored");return;
         }
+        if(now-s.lastOptionsCheck>250_000_000L)s.lastOptionsCheck=now;
         if(s.warmup>0){s.warmup-=elapsed;return;}
-        s.elapsed+=elapsed;if(s.values.size()<60000)s.values.add(elapsed/1e6);
+        s.elapsed+=elapsed;if(s.count<s.values.length)s.values[s.count++]=elapsed/1e6;
         if(s.elapsed>=s.target){
-            var stats=FrameTimes.summarize(s.values.stream().mapToDouble(Double::doubleValue).toArray());
+            var stats=FrameTimes.summarize(Arrays.copyOf(s.values,s.count));
             results.put(s.label,new Result(s.label,stats,s.applied.view,s.applied.fpsCap,s.applied.vsync,s.scene));
             cancel(mc);NotificationManager.getInstance().push("Benchmark complete",s.label+": "+Math.round(stats.fps())+" FPS / "+Math.round(stats.lowOnePercent())+" 1% low. Options restored.");
         }
     }
-    public static String report(){StringBuilder out=new StringBuilder("PVPSE frame benchmark (15s after 3s warmup)\n");for(var r:results.values())out.append(String.format(Locale.ROOT,"%s: %.1f FPS, %.1f 1%% low, p95 %.2fms, p99 %.2fms; view %d, cap %d, VSync %s; %dx%d\n",r.label(),r.stats().fps(),r.stats().lowOnePercent(),r.stats().p95(),r.stats().p99(),r.view(),r.fpsCap(),r.vsync(),r.scene().width(),r.scene().height()));out.append("Observed frames >= 50ms in this world: ").append(lagspikes).append('\n');return out.toString();}
+    public static String report(){StringBuilder out=new StringBuilder("PVPSE frame benchmark (15s after 3s warmup)\n");for(var r:results.values())out.append(String.format(Locale.ROOT,"%s: %.1f FPS, %.1f 1%% low, p95 %.2fms, p99 %.2fms; view %d, cap %d, VSync %s; %dx%d\n",r.label(),r.stats().fps(),r.stats().lowOnePercent(),r.stats().p95(),r.stats().p99(),r.view(),r.fpsCap(),r.vsync(),r.scene().width(),r.scene().height()));out.append("Observed frames >= 50ms in this world: ").append(lagspikes).append('\n');out.append("Skipped render checks: ").append(com.codex.pvphud.render.RenderBudget.culledEntities()).append(" items, ").append(com.codex.pvphud.render.RenderBudget.culledParticles()).append(" ambient particles\n");return out.toString();}
 }

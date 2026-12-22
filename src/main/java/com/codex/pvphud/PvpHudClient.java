@@ -31,6 +31,8 @@ public final class PvpHudClient implements ClientModInitializer {
     }
     public boolean enemyHealthEnabled() { return nativeHudVisible() && config.enemyHealth; }
     public boolean enemyPopsEnabled() { return nativeHudVisible() && config.enemyTotemPops; }
+    public boolean customMenusEnabled(){return config!=null&&config.customMenus;}
+    public boolean menuTrailsEnabled(){return config!=null&&config.menuTrails&&config.animatedThemes;}
     public boolean performanceLightHud() { return config != null && config.performanceLightHud; }
     public boolean fastXpEnabled() { return config != null && config.fastXp; }
     public int xpUseInterval() { return config == null ? 4 : config.xpUseInterval; }
@@ -173,7 +175,7 @@ public final class PvpHudClient implements ClientModInitializer {
         gameplayAlerts.tick(client,config);
         cps.tick(client);
         WaypointManager.getInstance().tick(client);
-        com.codex.pvphud.waypoint.TerrainPreview.tick(client,config.enabled && hudManager.feature(FeatureModule.Type.WAYPOINT).map(FeatureModule::enabled).orElse(false));
+        com.codex.pvphud.waypoint.TerrainPreview.tick(client,!client.options.hideGui && client.screen==null && config.enabled && hudManager.feature(FeatureModule.Type.WAYPOINT).map(FeatureModule::enabled).orElse(false));
         combatFeedback.tick(client, config);
         armorSound.tick(client, config);
         PvpStats.getInstance().tick(client);

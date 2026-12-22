@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class EntityBudgetMixin {
     @Inject(method="shouldRender",at=@At("HEAD"),cancellable=true)
     private void pvpse$distance(Entity e,Frustum frustum,double x,double y,double z,CallbackInfoReturnable<Boolean> ci){
-        if(RenderBudget.maximum() && e instanceof ItemEntity && e.distanceToSqr(x,y,z)>48*48) ci.setReturnValue(false);
+        if(RenderBudget.maximum() && e instanceof ItemEntity && e.distanceToSqr(x,y,z)>48*48) {RenderBudget.countEntity();ci.setReturnValue(false);}
     }
 }

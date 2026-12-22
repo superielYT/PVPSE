@@ -9,11 +9,11 @@ public final class RoundedGeometry {
     private static final List<List<Span>> CACHE;
     static {
         var cache = new ArrayList<List<Span>>();
-        for (int radius = 0; radius <= 64; radius++) cache.add(build(radius));
+        for (int radius = 0; radius <= 128; radius++) cache.add(build(radius));
         CACHE = List.copyOf(cache);
     }
     private RoundedGeometry() {}
-    public static List<Span> spans(int radius) { return radius <= 64 ? CACHE.get(Math.max(0, radius)) : build(radius); }
+    public static List<Span> spans(int radius) { return radius <= 128 ? CACHE.get(Math.max(0, radius)) : build(radius); }
     private static List<Span> build(int radius) {
         var spans = new ArrayList<Span>();
         for (int y = 0; y < radius; y++) {

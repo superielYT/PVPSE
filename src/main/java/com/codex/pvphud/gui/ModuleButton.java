@@ -46,15 +46,15 @@ public final class ModuleButton {
         }
         this.settings = List.copyOf(controls);
     }
+    public void layout(int x,int y,int width){this.x=x;this.y=y;this.width=width;expansion.animateTo(expanded?1:0);renderedHeight=totalHeight();}
     public void render(GuiGraphicsExtractor context, Minecraft client, Theme theme, int x, int y, int width, int mouseX, int mouseY) {
-        this.x = x; this.y = y; this.width = width;
-        expansion.animateTo(expanded ? 1 : 0);
+        layout(x,y,width);
         boolean hover = RenderUtil.hovered(mouseX, mouseY, x, y, width, 24);
         hoverMotion.animateTo(hover ? 1 : 0); toggleMotion.animateTo(element.enabled() ? 1 : 0);
         float hoverAmount=hoverMotion.value(), toggleAmount=toggleMotion.value();
         RoundedRenderer.fill(context,x,y,width,totalHeight(),9,com.codex.pvphud.render.ColorUtil.lerp(theme.panelHeader(),theme.accent(),hoverAmount*.15F));
         RoundedRenderer.fill(context,x+5,y+10,3,3,1,element.enabled()?theme.accent():theme.mutedText());
-        context.text(client.font, Component.literal(client.font.plainSubstrByWidth(element.name(), Math.max(1, width - 62))), x + 13, y + 8,
+        context.text(client.font, Component.literal(client.font.plainSubstrByWidth(UiText.text(element.name()), Math.max(1, width - 62))), x + 13, y + 8,
                 element.enabled() ? theme.text() : theme.mutedText(), false);
         RoundedRenderer.fill(context, x + width - 26, y + 7, 18, 10, 5, element.enabled() ? com.codex.pvphud.render.ColorUtil.withAlpha(theme.accent(), 145) : 0xFF3A414B);
         RoundedRenderer.fill(context, x + width - 25 + Math.round(toggleAmount*8), y + 8, 8, 8, 4,

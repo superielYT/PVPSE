@@ -6,7 +6,8 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 public final class MenuBackdrop {
  private MenuBackdrop() {}
  public static void draw(GuiGraphicsExtractor c,int width,int height,Theme theme){
-  for(int y=0;y<height;y+=4)c.fill(0,y,width,Math.min(height,y+4),ColorUtil.lerp(theme.background(),0xFF070B12,.35F*y/Math.max(1,height)));
+  int step=Math.max(4,(height+23)/24);
+  for(int y=0;y<height;y+=step)c.fill(0,y,width,Math.min(height,y+step),ColorUtil.lerp(theme.background(),0xFF070B12,.35F*y/Math.max(1,height)));
   boolean motion=!com.codex.pvphud.render.RenderBudget.lightweight()&&!com.codex.pvphud.render.RenderBudget.reducedAnimations();
   double time=(System.nanoTime()%20_000_000_000L)/20_000_000_000D*Math.PI*2;
   int dx=motion?(int)(Math.sin(time)*30):0,dy=motion?(int)(Math.cos(time)*16):0;
@@ -16,19 +17,25 @@ public final class MenuBackdrop {
  }
  /** Intentionally bounded: three soft layers, only on the Home card. */
  public static final class PointerGlow {
-  private float x,y,opacity;
+  private float x,y,opacity,trailX,trailY;
+  private static final int[] RADII={32,23,14};
   private long last;
   public void draw(GuiGraphicsExtractor c,int left,int top,int width,int height,int mx,int my,Theme theme) {
    if(com.codex.pvphud.render.RenderBudget.lightweight()||com.codex.pvphud.render.RenderBudget.reducedAnimations()){opacity=0;last=0;return;}
    long now=System.nanoTime();float dt=last==0?1F/60F:Math.clamp((now-last)/1_000_000_000F,0F,.05F);last=now;
    boolean active=mx>=left&&mx<left+width&&my>=top&&my<top+height;
    float t=(float)(1-Math.exp(-dt*12));
-   if(active&&opacity<.01F){x=mx;y=my;}
+   if(active&&opacity<.01F){x=mx;y=my;trailX=x;trailY=y;}
    if(active){x+=(mx-x)*t;y+=(my-y)*t;}
+   float trail=(float)(1-Math.exp(-dt*5));trailX+=(x-trailX)*trail;trailY+=(y-trailY)*trail;
    opacity+=((active?1F:0F)-opacity)*t;
    if(opacity<.02F)return;
    c.enableScissor(left+5,top+5,left+width-5,top+height-5);
-   for(int radius:new int[]{32,23,14})RoundedRenderer.fill(c,Math.round(x)-radius,Math.round(y)-radius,radius*2,radius*2,radius,
+   if(com.codex.pvphud.PvpHudClient.getInstance()!=null&&com.codex.pvphud.PvpHudClient.getInstance().menuTrailsEnabled()){
+    RoundedRenderer.fill(c,Math.round(trailX)-24,Math.round(trailY)-24,48,48,24,ColorUtil.withAlpha(theme.accentSecondary(),Math.round(opacity*16)));
+    RoundedRenderer.fill(c,Math.round((trailX+x)/2)-18,Math.round((trailY+y)/2)-18,36,36,18,ColorUtil.withAlpha(theme.accent(),Math.round(opacity*12)));
+   }
+   for(int radius:RADII)RoundedRenderer.fill(c,Math.round(x)-radius,Math.round(y)-radius,radius*2,radius*2,radius,
     ColorUtil.withAlpha(radius==32?theme.accentSecondary():theme.accent(),Math.min(255,Math.round(opacity*(radius==32?8:radius==23?11:15)*(theme.glow()>>>24)/102F))));
    c.disableScissor();
   }

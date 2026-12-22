@@ -78,7 +78,7 @@ public final class ClickGuiScreen extends Screen {
         });
     }
     private Button action(int y, String label, Runnable action) {
-        return addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(font.plainSubstrByWidth(label, sidebarWidth() - 10)), b -> action.run())
+        return addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(label), b -> action.run())
                 .bounds(12, y, sidebarWidth(), Math.min(20, Math.max(15, (height - 90) / 8 - 1))).build());
     }
     public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float delta) {
@@ -92,7 +92,7 @@ public final class ClickGuiScreen extends Screen {
         else hudPanel.render(c, minecraft, theme, contentX(), 85, contentWidth(), height - 116, mx, my, query);
         if (height > 225) {
             String hint = homeVisible() ? "Open a tab to customize your client" : minecraft.player == null ? "Join a world to see and edit the HUD" : "Click: toggle   |   Right-click / +: settings";
-            c.text(font, Component.literal(font.plainSubstrByWidth(hint, contentWidth())), contentX(), height - 22, theme.mutedText());
+            c.text(font, Component.literal(font.plainSubstrByWidth(UiText.text(hint), contentWidth())), contentX(), height - 22, theme.mutedText());
         }
         if (height > 320) {
             long enabled = hudManager.elements().stream().filter(e -> e.enabled()).count();
@@ -134,7 +134,7 @@ public final class ClickGuiScreen extends Screen {
         if(h>=29)homeText(c,value,x+7,y+20,w-14,theme.accent());
     }
     private void homeText(GuiGraphicsExtractor c,String text,int x,int y,int w,int color) {
-        c.text(font,Component.literal(font.plainSubstrByWidth(text,Math.max(1,w))),x,y,color);
+        c.text(font,Component.literal(font.plainSubstrByWidth(UiText.text(text),Math.max(1,w))),x,y,color);
     }
 
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {

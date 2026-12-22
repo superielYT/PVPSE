@@ -16,6 +16,6 @@ abstract class ParticleBudgetMixin {
         var mc=Minecraft.getInstance();
         if(!RenderBudget.suppressParticles() || mc.player==null || mc.player.distanceToSqr(x,y,z)<16*16)return;
         var type=options.getType();
-        if(type==ParticleTypes.ASH || type==ParticleTypes.WHITE_ASH || type==ParticleTypes.MYCELIUM || type==ParticleTypes.SPORE_BLOSSOM_AIR)ci.setReturnValue(null);
+        if(type==ParticleTypes.ASH || type==ParticleTypes.WHITE_ASH || type==ParticleTypes.MYCELIUM || type==ParticleTypes.SPORE_BLOSSOM_AIR){RenderBudget.countParticle();ci.setReturnValue(null);}
     }
 }

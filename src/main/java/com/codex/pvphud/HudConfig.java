@@ -92,6 +92,8 @@ final class HudConfig {
     boolean showDurabilityBars = true;
     boolean glowEffects = true;
     boolean animatedThemes = true;
+    boolean customMenus = true;
+    boolean menuTrails = true;
     boolean showHitMarker = true;
     boolean hitColor = true;
     int hitColorOpacity = 85;

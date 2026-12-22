@@ -37,7 +37,7 @@ public final class PvpButton extends Button {
             if (isFocused()) c.fill(x + 5, y + h - 1, x + w - 5, y + h, theme.accent());
         }
         var font = Minecraft.getInstance().font;
-        String label = font.plainSubstrByWidth(getMessage().getString(), Math.max(1, w - 12));
+        String label = font.plainSubstrByWidth(UiText.text(getMessage().getString()), Math.max(1, w - 12));
         c.centeredText(font, Component.literal(label), x + w / 2, y + (h - 8) / 2,
                 active ? theme.text() : theme.mutedText());
     }

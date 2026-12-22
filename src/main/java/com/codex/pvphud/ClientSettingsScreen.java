@@ -43,8 +43,8 @@ final class ClientSettingsScreen extends Screen {
         profileName = null;
         boolean typing = restoreSearchFocus || (search != null && search.isFocused());
         restoreSearchFocus = false;
-        search = addRenderableWidget(new EditBox(font, x(), top() - 76, w(), 20, Component.literal("Search settings")));
-        search.setHint(Component.literal("Find settings: armor, geluid, HUD..."));
+        search = addRenderableWidget(new EditBox(font, x(), top() - 76, w(), 20, com.codex.pvphud.gui.UiText.component("Search settings")));
+        search.setHint(com.codex.pvphud.gui.UiText.component("Find settings: armor, geluid, HUD..."));
         search.setMaxLength(80); search.setValue(query);
         search.setResponder(value -> {
             if (query.equals(value)) return;
@@ -205,6 +205,8 @@ final class ClientSettingsScreen extends Screen {
                 action(x(), y + 88, w(), "Preview sound", PvpAudio::menu);
             }
             case STYLE -> {
+                toggle(x(),y+88,half,"Custom menus",()->config.customMenus,v->config.customMenus=v);
+                toggle(x()+half+6,y+88,half,"Menu motion trails",()->config.menuTrails,v->config.menuTrails=v);
                 var style = ThemeManager.getInstance().appearance();
                 action(x(), y, w(), "Theme: " + ThemeManager.getInstance().getTheme().displayName() + " >", () -> {
                     ThemeManager.getInstance().cycle(); profiles.save(hud); rebuildWidgets();
@@ -309,7 +311,7 @@ final class ClientSettingsScreen extends Screen {
         com.codex.pvphud.gui.MenuBackdrop.draw(c,width,height,theme);
         int bottom=Math.min(height-34,top()+134);
         com.codex.pvphud.render.RoundedRenderer.fill(c,x()-8,top()-54,w()+16,bottom-top()+54,11,theme.panel());
-        c.text(font, Component.literal("PVPSE / SETTINGS"), x(), top() - 90, theme.accent());
+        c.text(font, com.codex.pvphud.gui.UiText.component("PVPSE / SETTINGS"), x(), top() - 90, theme.accent());
         String helper = switch (tab) {
             case EXTRA -> alertPage?"One supply notice per episode. Sounds default off.":"Adaptive effects reduce decoration; aim and HUD information stay available.";
             case AIM -> "Subtle attack readiness ring; hidden when fully charged.";
@@ -336,7 +338,7 @@ final class ClientSettingsScreen extends Screen {
         int footer = top() + 116;
         if (query.isBlank() && footer < height - 39) {
             String message = status.isBlank() ? helper : status;
-            c.text(font, Component.literal(font.plainSubstrByWidth(message, w())), x(), footer, theme.mutedText());
+            c.text(font, Component.literal(font.plainSubstrByWidth(com.codex.pvphud.gui.UiText.text(message), w())), x(), footer, theme.mutedText());
         }
         super.extractRenderState(c, mx, my, delta);
     }

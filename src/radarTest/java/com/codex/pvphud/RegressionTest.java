@@ -18,6 +18,8 @@ public final class RegressionTest {
     public static void main(String[] args) throws Exception {
         require(BuiltinVisuals.isIgnite(BuiltinVisuals.PACK_ID)&&BuiltinVisuals.isIgnite("file/PVPSE-Ignite-32x-26.1.2.zip")&&BuiltinVisuals.isIgnite("file/PVPSE-Ignite-16x"),"Known Ignite packs not recognized");
         require(!BuiltinVisuals.isIgnite("vanilla")&&!BuiltinVisuals.isIgnite("other:ignite")&&!BuiltinVisuals.isIgnite("file/My-PVPSE-Ignite-32x-26.1.2.zip"),"Unrelated packs must never be disabled");
+        var memory=new MemoryPressure(); for(int i=0;i<4;i++)require(!memory.sample(90,100),"Heap pressure must be sustained");require(memory.sample(90,100),"Sustained heap pressure missing");for(int i=0;i<14;i++)require(memory.sample(60,100),"Heap recovered too early");require(!memory.sample(60,100),"Heap pressure never recovered");memory.reset();require(!memory.sample(0,0),"Invalid heap sample");
+        require(com.codex.pvphud.render.RoundedGeometry.spans(110)==com.codex.pvphud.render.RoundedGeometry.spans(110),"Large glow geometry must be cached");
         var stock=new ThresholdAlert();
         require(!stock.update(0,2)&&!stock.update(8,2)&&stock.update(2,2)&&!stock.update(1,2)&&!stock.update(0,2),"Supply warnings must not repeat or warn on a fresh empty inventory");
         require(!stock.update(4,2)&&stock.update(1,2),"Restocking must re-arm the warning");stock.reset();require(!stock.update(0,2),"Supply reset kept previous ownership");

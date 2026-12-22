@@ -37,6 +37,7 @@ final class PerformanceController {
     private boolean initialized;
     private final AdaptiveDistance governor=new AdaptiveDistance();
     private int sampleTicks;
+    private final MemoryPressure memory=new MemoryPressure();
     private Object lastWorld;
     PerformanceController(HudConfig config) { this.config = config; }
 
@@ -54,7 +55,7 @@ final class PerformanceController {
         FrameMonitor.cancel(mc);
         initialize(mc);
         if (mode == config.performanceMode) return;
-        governor.reset();sampleTicks=0;
+        governor.reset();memory.reset();sampleTicks=0;
         restoreManaged(mc);
         config.performanceMode = mode;
         if (mode != PerformanceMode.OFF) apply(mc, mode);
@@ -111,17 +112,19 @@ final class PerformanceController {
     }
 
     void tick(Minecraft mc){
-        if(lastWorld!=mc.level){lastWorld=mc.level;governor.reset();sampleTicks=0;}
-        if(config.performanceMode!=PerformanceMode.ADAPTIVE||mc.level==null||mc.player==null||mc.screen!=null||!mc.isWindowActive()||FrameMonitor.active()||mc.options.framerateLimit().get()<60){governor.reset();sampleTicks=0;return;}
+        if(lastWorld!=mc.level){lastWorld=mc.level;governor.reset();memory.reset();RenderBudget.memoryPressure(false);sampleTicks=0;}
+        if(config.performanceMode!=PerformanceMode.ADAPTIVE||mc.level==null||mc.player==null||mc.screen!=null||!mc.isWindowActive()||FrameMonitor.active()||mc.options.framerateLimit().get()<60){governor.reset();memory.reset();RenderBudget.memoryPressure(false);sampleTicks=0;return;}
         if(++sampleTicks<20)return;
         sampleTicks=0;
         var before=config.performanceBefore;var applied=config.performanceApplied;
-        if(before==null||applied==null||mc.options.renderDistance().get()!=applied.view){governor.reset();return;}
+        if(before==null||applied==null||mc.options.renderDistance().get()!=applied.view){governor.reset();memory.reset();RenderBudget.memoryPressure(false);return;}
         var stats=FrameMonitor.stats();
         if(stats.count()<30)return;
+        Runtime rt=Runtime.getRuntime(); boolean pressure=memory.sample(rt.totalMemory()-rt.freeMemory(),rt.maxMemory());
+        RenderBudget.memoryPressure(pressure);
         int cap=Math.min(12,before.view),floor=Math.min(4,cap);
-        int next=governor.sample(stats.fps(),applied.view,floor,cap);
+        int next=governor.sample(pressure?Math.min(40,stats.fps()):stats.fps(),applied.view,floor,cap);
         if(next!=applied.view){mc.options.renderDistance().set(next);applied.view=mc.options.renderDistance().get();mc.options.save();config.save();}
     }
-    void refreshBudget() { RenderBudget.configure(config.performanceMode, config.performanceLightHud); RenderBudget.configureEffects(config.adaptiveEffects,config.cosmeticParticleLimit); }
+    void refreshBudget() { RenderBudget.memoryPressure(false); RenderBudget.configure(config.performanceMode, config.performanceLightHud); RenderBudget.configureEffects(config.adaptiveEffects,config.cosmeticParticleLimit); }
 }

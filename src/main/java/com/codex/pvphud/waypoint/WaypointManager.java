@@ -27,6 +27,10 @@ public final class WaypointManager {
     private transient boolean wasDead;
     private transient Waypoint temporary;
     private transient long temporaryUntil;
+    private transient Object cachedLevel,cachedPlayer;
+    private transient int cachedTick=-1;
+    private transient List<Waypoint> cachedVisible=List.of();
+    private void invalidate(){cachedTick=-1;cachedLevel=null;cachedPlayer=null;cachedVisible=List.of();}
     public static final int[] COLORS = {0xFF36D399, 0xFF60A5FA, 0xFFFBBF24, 0xFFFB7185, 0xFFBF5AF2, 0xFFFF7043};
 
     private WaypointManager() {}
@@ -60,17 +64,19 @@ public final class WaypointManager {
     }
     public synchronized List<Waypoint> visible(Minecraft client) {
         if (client.player == null || client.level == null) return List.of();
+        if(cachedLevel==client.level&&cachedPlayer==client.player&&cachedTick==client.player.tickCount)return cachedVisible;
         String dimension = client.level.dimension().identifier().toString(), world = worldKey(client);
         var candidates = new ArrayList<>(waypoints);
         if (temporary != null && System.nanoTime() < temporaryUntil) candidates.addFirst(temporary);
-        return candidates.stream().filter(p -> !p.hidden() && dimension.equals(p.dimension()) && (p.world() == null || p.world().equals(world)))
+        cachedVisible=candidates.stream().filter(p -> !p.hidden() && dimension.equals(p.dimension()) && (p.world() == null || p.world().equals(world)))
                 .sorted(Comparator.<Waypoint>comparingInt(p -> p.equals(temporary) ? -1 : tracked(p) ? 0 : 1).thenComparingDouble(p -> client.player.distanceToSqr(p.x(), p.y(), p.z())))
                 .toList();
+        cachedLevel=client.level;cachedPlayer=client.player;cachedTick=client.player.tickCount;return cachedVisible;
     }
     public void tick(Minecraft client) {
-        if (client.player == null || client.level == null) { wasDead = false; temporary = null; return; }
+        if (client.player == null || client.level == null) { wasDead = false; temporary = null; invalidate();return; }
         if (temporary != null && (System.nanoTime() >= temporaryUntil || !temporary.world().equals(worldKey(client))
-                || !temporary.dimension().equals(client.level.dimension().identifier().toString()))) temporary = null;
+                || !temporary.dimension().equals(client.level.dimension().identifier().toString()))) {temporary = null;invalidate();}
         boolean dead = client.player.isDeadOrDying();
         if (dead && !wasDead && deathMarkers) {
             addCurrent(client, "Death " + java.time.LocalTime.now().withNano(0));
@@ -92,7 +98,7 @@ public final class WaypointManager {
         var pos = block.getBlockPos();
         temporary = new Waypoint("Look target", pos.getX(), pos.getY(), pos.getZ(),
                 client.level.dimension().identifier().toString(), worldKey(client), COLORS[2], false);
-        temporaryUntil = System.nanoTime() + 300_000_000_000L;
+        invalidate();temporaryUntil = System.nanoTime() + 300_000_000_000L;
         return temporary;
     }
 
@@ -135,6 +141,7 @@ public final class WaypointManager {
     }
 
     public synchronized void save() {
+        invalidate();
         try {
             Files.createDirectories(PATH.getParent());
             Path temporary = PATH.resolveSibling("waypoints.json.tmp");
