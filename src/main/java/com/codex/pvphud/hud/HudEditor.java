@@ -19,6 +19,7 @@ public final class HudEditor extends Screen {
     private record Layout(float x,float y,float scale,boolean enabled,boolean locked) {}
     private Map<HudElement,Layout> gesture,externalBefore;
     private HudElement selected,dragging;
+    private boolean previewOnly;
     private boolean resizing,controlsVisible=true,controlDown;
     private double offsetX,offsetY,resizeStartX;
     private float resizeStartScale;
@@ -107,18 +108,20 @@ public final class HudEditor extends Screen {
     }
     @Override public void extractRenderState(GuiGraphicsExtractor c,int mx,int my,float delta){
         var theme=ThemeManager.getInstance().getTheme();c.fill(0,0,width,height,theme.background());
+        if(previewOnly){if(minecraft!=null)manager.render(c,minecraft,true);c.centeredText(font,Component.literal("P: return to editor"),width/2,height-14,theme.mutedText());return;}
         if(minecraft!=null){manager.render(c,minecraft,true);
             if(guideX!=null)c.fill(guideX,0,guideX+1,height,theme.accentSecondary());if(guideY!=null)c.fill(0,guideY,width,guideY+1,theme.accentSecondary());
             for(var e:manager.layoutElements())if(e.enabled())outline(c,e,theme,mx,my);
         }
         if(controlsVisible){
             int w=Math.min(420,width-16);RoundedRenderer.fill(c,(width-w)/2,4,w,54,6,theme.panelHeader());
-            String hint=status.isEmpty()?(selection.isEmpty()?"Ctrl+click: multi | L: lock | Ctrl+Z / Y | Tab: toolbar":selection.size()+" selected | "+String.format(Locale.ROOT,"%.2fx",selected==null?1:selected.scale())+" | L: lock | Ctrl+Z / Y | Tab: toolbar"):status;
+            String hint=status.isEmpty()?(selection.isEmpty()?"Ctrl+click: multi | L: lock | Ctrl+Z / Y | P: preview | Tab: toolbar":selection.size()+" selected | "+String.format(Locale.ROOT,"%.2fx",selected==null?1:selected.scale())+" | L: lock | Ctrl+Z / Y | P: preview | Tab: toolbar"):status;
             c.centeredText(font,Component.literal(font.plainSubstrByWidth(hint,width-16)),width/2,61,theme.mutedText());
         }
         super.extractRenderState(c,mx,my,delta);
     }
     @Override public boolean mouseClicked(MouseButtonEvent click,boolean doubled){
+        if(previewOnly)return true;
         if(super.mouseClicked(click,doubled))return true;
         if(minecraft!=null&&(click.button()==0||click.button()==1)){
             for(var e:manager.layoutElements().reversed()){
@@ -136,11 +139,13 @@ public final class HudEditor extends Screen {
         return super.mouseClicked(click,doubled);
     }
     @Override public boolean mouseDragged(MouseButtonEvent click,double dx,double dy){
+        if(previewOnly)return true;
         if(dragging==null)return super.mouseDragged(click,dx,dy);
         if(resizing)resizeSelected(resizeStartScale+(float)((click.x()-resizeStartX)/Math.max(40,dragging.width(minecraft))),true);
         else moveWithSnapping((float)(click.x()-offsetX),(float)(click.y()-offsetY));return true;
     }
     @Override public boolean mouseScrolled(double x,double y,double horizontal,double vertical){
+        if(previewOnly)return true;
         for(var e:manager.layoutElements().reversed())if(e.enabled()&&e.contains(x,y,minecraft)){
             select(e,false);if(!e.locked())resizeSelected((float)vertical*.05F,false);return true;
         }
@@ -165,6 +170,8 @@ public final class HudEditor extends Screen {
     @Override public boolean mouseReleased(MouseButtonEvent click){commitGesture();return super.mouseReleased(click);}
     @Override public boolean keyPressed(KeyEvent input){
         int key=input.key();boolean ctrl=(input.modifiers()&GLFW_MOD_CONTROL)!=0;
+        if(key==GLFW_KEY_P){commitGesture();previewOnly=!previewOnly;setFocused(null);return true;}
+        if(previewOnly){if(key==GLFW_KEY_ESCAPE){previewOnly=false;return true;}return true;}
         controlDown=ctrl||key==GLFW_KEY_LEFT_CONTROL||key==GLFW_KEY_RIGHT_CONTROL;
         if(key==GLFW_KEY_TAB){controlsVisible=!controlsVisible;setFocused(null);updateControls();return true;}
         if(ctrl&&key==GLFW_KEY_Z){if((input.modifiers()&GLFW_MOD_SHIFT)!=0)redoLayout();else undoLayout();return true;}

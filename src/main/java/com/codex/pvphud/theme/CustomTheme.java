@@ -13,6 +13,9 @@ import java.nio.file.Path;
 public final class CustomTheme implements Theme {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("pvpse/custom-theme.json");
+    private int glowOpacity = 102;
+    public synchronized int glowOpacity(){return Math.clamp(glowOpacity,0,255);}
+    public synchronized void setGlowOpacity(int value){glowOpacity=Math.clamp(value,0,255);save();}
     private int accent = 0xFFFF6500;
 
     public static CustomTheme load() {
@@ -45,7 +48,7 @@ public final class CustomTheme implements Theme {
     public int text() { return 0xFFF4F7FA; }
     public int mutedText() { return 0xFF929EAA; }
     public int danger() { return 0xFFFF4655; }
-    public synchronized int glow() { return 0x66000000 | accent & 0xFFFFFF; }
+    public synchronized int glow() { return glowOpacity()<<24 | accent & 0xFFFFFF; }
 
     private static int lighten(int color, float amount) {
         int r = color >> 16 & 0xFF;

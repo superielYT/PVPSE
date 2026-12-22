@@ -13,6 +13,7 @@ public final class ThemeEditorScreen extends Screen {
     private int red;
     private int green;
     private int blue;
+    private int glow;
     private int panelX;
     private int panelY;
 
@@ -20,6 +21,7 @@ public final class ThemeEditorScreen extends Screen {
         super(Component.literal("PVPSE Theme Editor"));
         this.parent = parent;
         int accent = ThemeManager.getInstance().customTheme().accent();
+        glow=ThemeManager.getInstance().customTheme().glowOpacity();
         red = accent >> 16 & 0xFF;
         green = accent >> 8 & 0xFF;
         blue = accent & 0xFF;
@@ -27,23 +29,24 @@ public final class ThemeEditorScreen extends Screen {
 
     protected void init() {
         panelX = width / 2 - 150;
-        panelY = height / 2 - 92;
+        panelY = height / 2 - 107;
     }
 
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         CustomTheme custom = ThemeManager.getInstance().customTheme();
-        context.fill(0, 0, width, height, custom.background());
-        RenderUtil.panel(context, panelX, panelY, 300, 184, custom);
+        com.codex.pvphud.gui.MenuBackdrop.draw(context,width,height,custom);
+        RenderUtil.panel(context, panelX, panelY, 300, 215, custom);
         context.centeredText(font, title, width / 2, panelY + 12, custom.accent());
         drawSlider(context, panelY + 44, "RED", red, 0xFFFF4B4B);
         drawSlider(context, panelY + 75, "GREEN", green, 0xFF45E58B);
         drawSlider(context, panelY + 106, "BLUE", blue, 0xFF4B9DFF);
+        drawSlider(context,panelY+137,"GLOW",glow,custom.accent());
         int preview = 0xFF000000 | red << 16 | green << 8 | blue;
-        RoundedRenderer.fill(context, panelX + 18, panelY + 141, 112, 28, 7, preview);
+        RoundedRenderer.fill(context, panelX + 18, panelY + 172, 112, 28, 7, preview);
         context.centeredText(font, Component.literal(String.format("#%02X%02X%02X", red, green, blue)),
-                panelX + 74, panelY + 151, 0xFFFFFFFF);
-        drawButton(context, panelX + 170, panelY + 141, 52, "APPLY", mouseX, mouseY, custom);
-        drawButton(context, panelX + 228, panelY + 141, 52, "DONE", mouseX, mouseY, custom);
+                panelX + 74, panelY + 182, 0xFFFFFFFF);
+        drawButton(context, panelX + 170, panelY + 172, 52, "APPLY", mouseX, mouseY, custom);
+        drawButton(context, panelX + 228, panelY + 172, 52, "DONE", mouseX, mouseY, custom);
         super.extractRenderState(context, mouseX, mouseY, delta);
     }
 
@@ -51,11 +54,12 @@ public final class ThemeEditorScreen extends Screen {
         if (setSlider(click.x(), click.y(), panelY + 44, 0)) return true;
         if (setSlider(click.x(), click.y(), panelY + 75, 1)) return true;
         if (setSlider(click.x(), click.y(), panelY + 106, 2)) return true;
-        if (inside(click.x(), click.y(), panelX + 170, panelY + 141, 52, 28)) {
+        if (setSlider(click.x(),click.y(),panelY+137,3))return true;
+        if (inside(click.x(), click.y(), panelX + 170, panelY + 172, 52, 28)) {
             apply();
             return true;
         }
-        if (inside(click.x(), click.y(), panelX + 228, panelY + 141, 52, 28)) {
+        if (inside(click.x(), click.y(), panelX + 228, panelY + 172, 52, 28)) {
             apply();
             onClose();
             return true;
@@ -64,7 +68,7 @@ public final class ThemeEditorScreen extends Screen {
     }
 
     public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY) {
-        for (int i = 0; i < 3; i++) if (setSlider(click.x(), click.y(), panelY + 44 + i * 31, i)) return true;
+        for (int i = 0; i < 4; i++) if (setSlider(click.x(), click.y(), panelY + 44 + i * 31, i)) return true;
         return super.mouseDragged(click, deltaX, deltaY);
     }
 
@@ -78,6 +82,7 @@ public final class ThemeEditorScreen extends Screen {
         int color = 0xFF000000 | red << 16 | green << 8 | blue;
         ThemeManager manager = ThemeManager.getInstance();
         manager.customTheme().setAccent(color);
+        manager.customTheme().setGlowOpacity(glow);
         manager.setTheme(manager.customTheme());
         NotificationManager.getInstance().push("Theme applied", String.format("#%02X%02X%02X", red, green, blue));
     }
@@ -99,6 +104,7 @@ public final class ThemeEditorScreen extends Screen {
         if (channel == 0) red = value;
         if (channel == 1) green = value;
         if (channel == 2) blue = value;
+        if (channel == 3) glow = value;
         return true;
     }
 
