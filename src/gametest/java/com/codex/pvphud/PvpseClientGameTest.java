@@ -817,6 +817,8 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         server.runCommand("fill -4 -61 -8 4 -55 0 minecraft:stone");
         server.runCommand("fill -3 -60 -7 3 -56 -1 minecraft:air");
         server.runCommand("tp @p 0 -60 -4 0 0"); server.runCommand("time set midnight");
+        boolean previouslyHidden=context.computeOnClient(mc -> mc.options.hideGui);
+        context.runOnClient(mc -> mc.options.hideGui=true);
         double gamma = context.computeOnClient(mc -> mc.options.gamma().get());
         context.runOnClient(mc -> PvpHudClient.getInstance().hudManager().feature(com.codex.pvphud.hud.FeatureModule.Type.FULLBRIGHT).orElseThrow().setEnabled(false));
         context.waitTicks(12); var dark = context.takeScreenshot("pvpse-fullbright-off");
@@ -834,8 +836,9 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         try {
             var a=javax.imageio.ImageIO.read(dark.toFile()); var b=javax.imageio.ImageIO.read(bright.toFile()); long off=0,on=0;
             for(int y=a.getHeight()/3;y<a.getHeight()/2;y++)for(int x=a.getWidth()/3;x<a.getWidth()*2/3;x++) { off+=(a.getRGB(x,y)>>16)&255; on+=(b.getRGB(x,y)>>16)&255; }
-            if(on<=off*1.4+1000) throw new AssertionError("Fullbright did not brighten the actual dark-room pixels");
+            if(on<=off*1.4+1000) throw new AssertionError("Fullbright did not brighten the actual dark-room pixels: "+off+" / "+on);
         } catch(java.io.IOException e) {throw new AssertionError(e);}
+        finally {context.runOnClient(mc -> mc.options.hideGui=previouslyHidden);}
     }
 
     private static void testAuditFixes(ClientGameTestContext context,
