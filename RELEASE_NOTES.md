@@ -1,3 +1,15 @@
+# PVPSE v5.4.0 — Performance Overdrive
+
+- Turbo: render distance cap 4, simulation cap 5, minimal particles, simpler lighting, transparency, leaves and weather, no menu blur or chunk fade.
+- Max FPS and Adaptive also use advanced graphics options. Adaptive adjusts render distance slowly using measured frame rates; it pauses in menus, benchmarks, inactive windows and while externally edited.
+- Restore previous settings preserves changes made manually or by another mod.
+- Optional Performance Details and JVM Memory HUD widgets show measured stats and heap use. The frametime graph groups samples in lightweight mode while retaining peak spikes.
+- Cached HUD lookup and unchanged-profile write avoidance cut repeated work and disk writes.
+- Benchmark comparison includes Turbo; results depend on hardware, world, settings and FPS cap. No guaranteed FPS increase and no replacement of the full Minecraft rendering engine.
+- Minecraft 26.1.2 Fabric edition.
+
+---
+
 # PVPSE v5.3.0 — Ignite 3.0 visual update
 
 - Slowly moving menu glows with lightweight and reduced-motion fallbacks.
