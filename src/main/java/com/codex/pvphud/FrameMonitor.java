@@ -58,7 +58,7 @@ public final class FrameMonitor {
     public static void frame(Minecraft mc){
         long now=System.nanoTime();
         if(mc.player==null||mc.level==null){cancel(mc);last=0;return;}
-        if(world.get()!=mc.level){cancel(mc);world=new WeakReference<>(mc.level);recent.clear();results.clear();last=0;lastMs=0;cached=FrameTimes.summarize(new double[0]);statsAt=0;com.codex.pvphud.render.RenderBudget.resetAdaptive();}
+        if(world.get()!=mc.level){cancel(mc);world=new WeakReference<>(mc.level);recent.clear();results.clear();last=0;lastMs=0;lagspikes=0;cached=FrameTimes.summarize(new double[0]);statsAt=0;com.codex.pvphud.render.RenderBudget.resetAdaptive();}
         if(mc.screen!=null){last=0;return;}
         if(last==0){last=now;return;}
         long elapsed=now-last;last=now;
@@ -78,5 +78,5 @@ public final class FrameMonitor {
             cancel(mc);NotificationManager.getInstance().push("Benchmark complete",s.label+": "+Math.round(stats.fps())+" FPS / "+Math.round(stats.lowOnePercent())+" 1% low. Options restored.");
         }
     }
-    public static String report(){StringBuilder out=new StringBuilder("PVPSE frame benchmark (15s after 3s warmup)\n");for(var r:results.values())out.append(String.format(Locale.ROOT,"%s: %.1f FPS, %.1f 1%% low, p95 %.2fms, p99 %.2fms; view %d, cap %d, VSync %s; %dx%d\n",r.label(),r.stats().fps(),r.stats().lowOnePercent(),r.stats().p95(),r.stats().p99(),r.view(),r.fpsCap(),r.vsync(),r.scene().width(),r.scene().height()));out.append("Observed frames >= 50ms since start: ").append(lagspikes).append('\n');return out.toString();}
+    public static String report(){StringBuilder out=new StringBuilder("PVPSE frame benchmark (15s after 3s warmup)\n");for(var r:results.values())out.append(String.format(Locale.ROOT,"%s: %.1f FPS, %.1f 1%% low, p95 %.2fms, p99 %.2fms; view %d, cap %d, VSync %s; %dx%d\n",r.label(),r.stats().fps(),r.stats().lowOnePercent(),r.stats().p95(),r.stats().p99(),r.view(),r.fpsCap(),r.vsync(),r.scene().width(),r.scene().height()));out.append("Observed frames >= 50ms in this world: ").append(lagspikes).append('\n');return out.toString();}
 }

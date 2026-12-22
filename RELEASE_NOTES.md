@@ -1,3 +1,16 @@
+# PVPSE v5.4.1 — Overdrive expansion
+
+- Hold Z and scroll to adjust zoom, releasing Z restores the prior field of view (vanilla FOV bounds apply).
+- Loaded terrain minimap, rendered in a bounded 16×16 sample grid; no entity radar, server requests or chunk loads. Existing waypoints, range and orientation still work.
+- Turbo/Max selectively skip distant dropped item rendering; adaptive/maximum particle budgets skip distant ambient particles only.
+- Bounded observed totem history, combo best, optional combat-statistics, own damage, totem, attack cooldown and potion HUD cards. Hits and combos are client observations, not authoritative server combat stats.
+- Sound packs: Ignite, Soft and Classic; independent menu/combat volume controls retained.
+- Benchmark reports include measured frames at or above 50ms. No guaranteed FPS improvement, and Minecraft's core engine is unchanged.
+- Minecraft 26.1.2 Fabric edition.
+- CI gates publication on Java build, startup and in-world GUI/HUD tests.
+
+---
+
 # PVPSE v5.4.0 — Performance Overdrive
 
 - Turbo: render distance cap 4, simulation cap 5, minimal particles, simpler lighting, transparency, leaves and weather, no menu blur or chunk fade.

@@ -201,7 +201,8 @@ final class ClientSettingsScreen extends Screen {
                 number(x(), y + 22, w(), "PVPSE volume %", () -> config.soundVolume, v -> config.soundVolume = v, 0, 100, 10);
                 toggle(x(), y + 44, half, "Menu sounds", () -> config.menuSounds, v -> config.menuSounds = v);
                 toggle(x() + half + 6, y + 44, half, "Combat sounds", () -> config.combatSounds, v -> config.combatSounds = v);
-                action(x(), y + 66, w(), "Preview sound", PvpAudio::menu);
+                action(x(), y + 66, w(), "Sound pack: " + new String[]{"Ignite","Soft","Classic"}[Math.clamp(config.soundPack,0,2)] + " >", () -> {config.soundPack=(config.soundPack+1)%3;config.save();rebuildWidgets();PvpAudio.menu();});
+                action(x(), y + 88, w(), "Preview sound", PvpAudio::menu);
             }
             case STYLE -> {
                 var style = ThemeManager.getInstance().appearance();

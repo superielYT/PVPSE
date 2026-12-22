@@ -31,6 +31,6 @@ public final class PvpAudio {
         LAST.put(cue, now);
         Minecraft mc = Minecraft.getInstance();
         if (mc != null) mc.getSoundManager().play(SimpleSoundInstance.forUI(
-                switch(cue){case MENU -> SoundEvents.NOTE_BLOCK_HAT.value(); case TOGGLE -> SoundEvents.NOTE_BLOCK_PLING.value(); case HIT -> SoundEvents.NOTE_BLOCK_HAT.value(); case ELIMINATION -> SoundEvents.NOTE_BLOCK_CHIME.value(); default -> SoundEvents.NOTE_BLOCK_BASS.value();}, pitch, c.soundVolume / 100.0F));
+                c.soundPack==2?SoundEvents.NOTE_BLOCK_PLING.value():c.soundPack==1?SoundEvents.NOTE_BLOCK_CHIME.value():switch(cue){case MENU -> SoundEvents.NOTE_BLOCK_HAT.value(); case TOGGLE -> SoundEvents.NOTE_BLOCK_PLING.value(); case HIT -> SoundEvents.NOTE_BLOCK_HAT.value(); case ELIMINATION -> SoundEvents.NOTE_BLOCK_CHIME.value(); default -> SoundEvents.NOTE_BLOCK_BASS.value();}, pitch, (c.soundPack==1?.55F:1F)*c.soundVolume / 100.0F));
     }
 }
