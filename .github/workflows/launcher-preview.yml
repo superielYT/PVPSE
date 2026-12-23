@@ -46,7 +46,7 @@ jobs:
           Copy-Item README.md dist/README.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: PVPSE-Launcher-3.5.1-Windows-Preview
+          name: PVPSE-Launcher-3.6.0-Windows-Preview
           path: |
             launcher/dist/PVPSE-Launcher.exe
             launcher/dist/SHA256.txt
@@ -89,6 +89,6 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent dist/PVPSE-Launcher.app dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: PVPSE-Launcher-3.5.1-macOS-${{ matrix.arch }}-Preview
+          name: PVPSE-Launcher-3.6.0-macOS-${{ matrix.arch }}-Preview
           path: launcher/dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
           if-no-files-found: error
