@@ -553,6 +553,11 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             var point=manager.addLookTarget(mc);
             if(point==null || !manager.waypoints().isEmpty() || manager.visible(mc).isEmpty() || !manager.tracked(point))
                 throw new AssertionError("Temporary looked-at waypoint was not tracked separately");
+            var savedPoint=manager.addCurrent(mc,"Category fixture");
+            manager.cycleCategory(0);manager.rename(0,"Renamed fixture");
+            if(manager.waypoints().getFirst().category()!=com.codex.pvphud.waypoint.WaypointManager.Category.BASE)
+                throw new AssertionError("Waypoint category was not retained");
+            manager.remove(0);
             var route=com.codex.pvphud.waypoint.WaypointOverlay.route(3,4,0,0);
             if(Math.abs(route.distance()-5)>.001 || route.height()!=4 || route.arrived()) throw new AssertionError("Route distance/height incorrect");
         });

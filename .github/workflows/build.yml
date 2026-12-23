@@ -2,7 +2,7 @@ name: Build PVPSE
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "pvpse-overdrive-55-preview"]
   pull_request:
   workflow_dispatch:
     inputs:

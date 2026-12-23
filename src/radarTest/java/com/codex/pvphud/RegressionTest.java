@@ -16,6 +16,14 @@ public final class RegressionTest {
         catch (IllegalArgumentException expected) {}
     }
     public static void main(String[] args) throws Exception {
+        int base=0xff4b915e;
+        require(com.codex.pvphud.waypoint.TerrainPalette.shade(base,64,64,64,true,true)==base,"Flat terrain should preserve natural colors");
+        require(com.codex.pvphud.waypoint.TerrainPalette.shade(0,64,60,60,true,true)==0,"Unknown terrain must stay transparent");
+        int bright=com.codex.pvphud.waypoint.TerrainPalette.shade(base,72,64,64,true,true);
+        int dark=com.codex.pvphud.waypoint.TerrainPalette.shade(base,56,64,64,true,true);
+        require((bright&255)>(base&255)&&(dark&255)<(base&255),"Terrain relief must reflect measured slope");
+        var legacy=new com.codex.pvphud.waypoint.WaypointManager.Waypoint("Base",0,64,0,"minecraft:overworld",null,0,false);
+        require(legacy.category()==com.codex.pvphud.waypoint.WaypointManager.Category.GENERAL,"Legacy waypoints need a category");
         require(BuiltinVisuals.isIgnite(BuiltinVisuals.PACK_ID)&&BuiltinVisuals.isIgnite("file/PVPSE-Ignite-32x-26.1.2.zip")&&BuiltinVisuals.isIgnite("file/PVPSE-Ignite-16x"),"Known Ignite packs not recognized");
         require(!BuiltinVisuals.isIgnite("vanilla")&&!BuiltinVisuals.isIgnite("other:ignite")&&!BuiltinVisuals.isIgnite("file/My-PVPSE-Ignite-32x-26.1.2.zip"),"Unrelated packs must never be disabled");
         var memory=new MemoryPressure(); for(int i=0;i<4;i++)require(!memory.sample(90,100),"Heap pressure must be sustained");require(memory.sample(90,100),"Sustained heap pressure missing");for(int i=0;i<14;i++)require(memory.sample(60,100),"Heap recovered too early");require(!memory.sample(60,100),"Heap pressure never recovered");memory.reset();require(!memory.sample(0,0),"Invalid heap sample");
