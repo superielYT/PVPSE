@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import os
+from pc_support import storage_check, memory_warning, java_arch_warning, popen_options
+from hardware import detect_hardware
 import json
 import re
 import subprocess
@@ -19,7 +22,7 @@ from typing import Callable
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
 PVPSE_VERSION = "5.4.2"
-LAUNCHER_VERSION = "3.4.0"
+LAUNCHER_VERSION = "3.5.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
 PVPSE_SHA256 = "1204191e1744bf1808c5308ab9ac9a443229cb4520de7b6c5a8b01b1682727d4"
@@ -380,6 +383,8 @@ def backup_previous_mods(root: Path, previous: list[Path], status: Status,known=
 
 def install_client(root: Path, status: Status, progress: Progress, mcl=None,package=None) -> str:
     """Install official vanilla runtime and Fabric, then two pinned, verified jars."""
+    warning=storage_check(root, installing=True)
+    if warning:raise LauncherError(warning)
     mcl = mcl or library()
     runtime, game = game_paths(root)
     runtime.mkdir(parents=True, exist_ok=True)
@@ -441,10 +446,21 @@ def installed_version(root: Path, mcl=None, package=None) -> str | None:
         return None
 
 
+def preflight_launch(root, memory_gb):
+    hw=detect_hardware()
+    warning=memory_warning(memory_gb,hw["ram_gb"]) or storage_check(root)
+    if warning:raise LauncherError(warning)
+
+def preflight_java(path):
+    if os.name=="nt":
+        warning=java_arch_warning(path,detect_hardware()["native_architecture"])
+        if warning:raise LauncherError(warning)
+
 def launch_game(root: Path, session: Session, memory_gb: int, status: Status, mcl=None,package=None):
     """Launch the real Java process through official account-derived credentials."""
     if not isinstance(memory_gb, int) or memory_gb not in (2, 3, 4, 6, 8):
         raise LauncherError("Choose the supported memory setting.")
+    preflight_launch(root,memory_gb)
     mcl = mcl or library()
     session = refresh_session(session, mcl)
     version = installed_version(root, mcl,package)
@@ -462,6 +478,7 @@ def launch_game(root: Path, session: Session, memory_gb: int, status: Status, mc
             raise LauncherError("Official Java runtime missing. Run Install / Repair again.")
     except (OSError, KeyError, TypeError, ValueError):
         raise LauncherError("Could not verify the official Java runtime. Install / Repair first.") from None
+    preflight_java(java_path)
     options = {
         "username": session.name, "uuid": session.uuid, "token": session.access_token,
         "executablePath": str(java_path), "jvmArguments": ["-Xms1G", f"-Xmx{memory_gb}G"],
@@ -473,7 +490,7 @@ def launch_game(root: Path, session: Session, memory_gb: int, status: Status, mc
     try:
         status("Starting licensed Minecraft Java Edition…")
         proc = subprocess.Popen(command, cwd=game, shell=False, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **popen_options())
     except (OSError, ValueError):
         raise LauncherError("Minecraft could not start. Repair the installation and try again.") from None
     return proc, session
@@ -488,6 +505,8 @@ def vanilla_paths(root, version):
 
 def install_vanilla(root, version, status, progress, mcl=None):
     runtime,game=vanilla_paths(root,version)
+    warning=storage_check(root, installing=True)
+    if warning:raise LauncherError(warning)
     mcl=mcl or library()
     runtime.mkdir(parents=True,exist_ok=True)
     game.mkdir(parents=True,exist_ok=True)
@@ -498,6 +517,7 @@ def install_vanilla(root, version, status, progress, mcl=None):
 def launch_vanilla(root,version,session,memory_gb,status,progress,mcl=None):
     runtime,game=vanilla_paths(root,version)
     if memory_gb not in (2,3,4,6,8):raise LauncherError("Choose supported memory.")
+    preflight_launch(root,memory_gb)
     mcl=mcl or library()
     session=refresh_session(session,mcl)
     install_vanilla(root,version,status,progress,mcl)
@@ -507,11 +527,12 @@ def launch_vanilla(root,version,session,memory_gb,status,progress,mcl=None):
         if not java or not Path(java).is_file():raise LauncherError("Official Java runtime missing.")
     except (OSError,KeyError,ValueError,TypeError):
         raise LauncherError("Could not verify the official Java runtime.") from None
+    preflight_java(java)
     options={"username":session.name,"uuid":session.uuid,"token":session.access_token,"executablePath":str(java),"jvmArguments":["-Xms1G",f"-Xmx{memory_gb}G"],"gameDirectory":str(game),"launcherName":"PVPSE Launcher","launcherVersion":LAUNCHER_VERSION}
     command=mcl.command.get_minecraft_command(version,str(runtime),options)
     status("Starting licensed vanilla Minecraft "+version+"…")
     try:
-        proc=subprocess.Popen(command,cwd=game,shell=False,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        proc=subprocess.Popen(command,cwd=game,shell=False,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,**popen_options())
     except (OSError,ValueError):raise LauncherError("Minecraft could not start.") from None
     return proc,session
 

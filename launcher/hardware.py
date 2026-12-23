@@ -1,5 +1,6 @@
 """Hardware overview: local only, no automatic changes or telemetry."""
 import os, platform, subprocess, sys
+from pc_support import native_windows_architecture
 def detect_hardware():
     ram=None
     try:
@@ -16,6 +17,7 @@ def detect_hardware():
     gb=round(ram/1024**3,1) if ram and ram>0 else None
     recommendation=2 if gb is None or gb<8 else 4 if gb<16 else 6 if gb<24 else 8
     native=platform.machine()
+    if os.name=="nt":native=native_windows_architecture(native)
     if sys.platform=="darwin":
         try:
             if subprocess.check_output(["/usr/sbin/sysctl","-n","hw.optional.arm64"],timeout=2,text=True).strip()=="1":native="arm64"

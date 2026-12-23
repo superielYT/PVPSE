@@ -1,26 +1,24 @@
-# PVPSE Launcher 0.1.0 — Developer Preview
+# PVPSE Launcher 3.5.0 — Developer Preview
 
 An independent, original desktop application that is designed to install and launch
-the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.1.1.
+the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.4.2.
 It does not depend on launching the official Minecraft Launcher executable.
 The built-in PVPSE mod remains Fabric-based; the launcher handles the setup.
 
 ## Current status
 - Working source for the launcher UI, secure browser OAuth flow, isolated installation,
   package integrity checks, progress feedback and real Java process startup.
-- Engine unit tests use mocks. Live Microsoft/Xbox/Minecraft authentication, Windows
-  GUI startup and a full game launch still need verification.
+- Engine unit tests use mocks. Live Microsoft/Xbox/Minecraft authentication, a full game launch with a licensed account still needs verification.
 - PVPSE's **own approved** public Microsoft client ID is required for actual sign-in.
   An ordinary Azure application registration alone may not grant Minecraft API access.
   Never enter a client secret, Microsoft password, someone else's client ID or account token.
   If access is denied, the launcher stops. There is no offline/cracked or age-control bypass.
 - No Microsoft token or password is saved to disk. Tokens remain in process memory;
-  the generated Java command is never printed. Preferences contain only RAM and app ID.
+  the generated Java command is never printed. Preferences contain public app ID, profile, RAM and interface preferences.
 
 ## Windows developer setup
 Download the launcher source directory, extract it, install Python 3.11 or newer
-with Tk support, then run `start-windows.cmd`. It creates an isolated virtual
-environment and installs minecraft-launcher-lib 8.0. Open the app and enter the
+then create a virtual environment and install `requirements.txt` (includes Qt). Run `python launcher.py`. Open the app and enter the
 Application (client) ID for PVPSE's approved public client. The callback address
 used by the launcher is `http://localhost:8765/`; configure that exact loopback
 redirect in your own authorized app registration. The app opens the system browser
@@ -28,7 +26,7 @@ for sign-in and checks the OAuth state and PKCE verifier. If your family/account
 settings require approval, follow the normal Microsoft process.
 
 ## Build an executable
-Run `build-windows.cmd` on Windows with Python installed. PyInstaller builds the
+The preview workflow uses PyInstaller 6.16.0 to build the
 one-file desktop executable at `dist/PVPSE-Launcher.exe`. The built executable
 does not require a separate Python installation. It is not code-signed yet.
 
@@ -55,3 +53,10 @@ Not affiliated with Mojang or Microsoft.
 - The Health page runs read-only local storage, installation, hardware and mod metadata checks. No report is sent anywhere.
 - Website links use the independent Cloudflare Pages site. Web profile builder: https://pvpse-client-site.pages.dev/profiles.html
 - All executable downloads remain unsigned development previews. Live Microsoft login and full game launch still require testing with an approved app and licensed account.
+
+## Windows 3.5 preview
+- Windows x64 portable EXE: extract the Actions artifact into a normal user folder. No administrator privileges or system Java installation are required. The executable remains unsigned; don't bypass security warnings.
+- The artifact includes a SHA-256 checksum and usage instructions. Windows ARM64 is not a native build; 32-bit Windows is not supported.
+- Local preflight checks writable game storage, free space (5 GB before install, 1 GB before play), RAM allocation and incompatible Windows Java executable architectures. Storage thresholds are conservative minimums, not a guarantee of total install size.
+- Native CPU architecture is shown in diagnostics; launching Java avoids an extra console window. Game folder opens the selected isolated Minecraft version.
+- CI tests source and packaged UI startup without real authentication; actual game launch and FPS depend on hardware and a valid licensed account.

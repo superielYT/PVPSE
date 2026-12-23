@@ -163,4 +163,13 @@ def diagnostic_report(root: Path) -> str:
         archs=sorted({mach_arch(p) for p in candidates})
         lines.append("Official runtime binary architecture: "+(", ".join(archs) or "not detected"))
         if hw["native_architecture"]=="arm64" and hw["architecture"]!="arm64":lines.append("Launcher runs under translation; use the ARM64 preview on Apple Silicon.")
+    if platform.system()=="Windows":
+        from pc_support import pe_architecture, java_arch_warning
+        candidates=list((root/"runtime"/"runtime").glob("*/windows*/*/bin/java.exe"))[:16]
+        archs=sorted({pe_architecture(p) for p in candidates})
+        lines.append("Windows Java architecture: "+(", ".join(archs) or "not detected"))
+        for candidate in candidates:
+            warning=java_arch_warning(candidate,hw["native_architecture"])
+            if warning and warning not in lines:lines.append(warning)
+        if hw["native_architecture"]=="ARM64":lines.append("Windows ARM64: x64 preview runs under emulation if supported; native ARM64 launcher is not built.")
     return "\n".join(lines)

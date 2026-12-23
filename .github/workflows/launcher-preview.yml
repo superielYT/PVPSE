@@ -23,17 +23,34 @@ jobs:
       - name: Install launcher dependencies
         run: python -m pip install -r requirements.txt pyinstaller==6.16.0
       - name: Test engine
-        run: python -m unittest -v test_engine.py test_profiles.py test_local_profiles.py test_upgrade.py test_ignite3.py test_diagnostics.py
+        run: python -m unittest discover -v
       - name: Smoke test native interface
         env:
           QT_QPA_PLATFORM: offscreen
         run: python launcher.py --smoke-test
       - name: Build standalone Windows executable
         run: python -m PyInstaller --noconfirm --clean --windowed --onefile --name PVPSE-Launcher --collect-all minecraft_launcher_lib --copy-metadata minecraft-launcher-lib --add-data "logo.png;." launcher.py
+      - name: Smoke test packaged Windows executable
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path dist/PVPSE-Launcher.exe) -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "Packaged launcher startup timed out" }
+          if ($p.ExitCode -ne 0) { throw "Packaged launcher failed: $($p.ExitCode)" }
+      - name: Prepare Windows download
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash dist/PVPSE-Launcher.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -Path dist/SHA256.txt -Value "$hash  PVPSE-Launcher.exe" -Encoding ascii
+          Copy-Item README.md dist/README.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: PVPSE-Launcher-3.4.0-Windows-Preview
-          path: launcher/dist/PVPSE-Launcher.exe
+          name: PVPSE-Launcher-3.5.0-Windows-Preview
+          path: |
+            launcher/dist/PVPSE-Launcher.exe
+            launcher/dist/SHA256.txt
+            launcher/dist/README.txt
           if-no-files-found: error
 
   macos:
@@ -58,7 +75,7 @@ jobs:
       - name: Install launcher dependencies
         run: python -m pip install -r requirements.txt pyinstaller==6.16.0
       - name: Test engine
-        run: python -m unittest -v test_engine.py test_profiles.py test_local_profiles.py test_upgrade.py test_ignite3.py test_diagnostics.py
+        run: python -m unittest discover -v
       - name: Smoke test native interface
         env:
           QT_QPA_PLATFORM: offscreen
@@ -72,6 +89,6 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent dist/PVPSE-Launcher.app dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: PVPSE-Launcher-3.4.0-macOS-${{ matrix.arch }}-Preview
+          name: PVPSE-Launcher-3.5.0-macOS-${{ matrix.arch }}-Preview
           path: launcher/dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
           if-no-files-found: error
