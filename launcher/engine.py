@@ -18,12 +18,12 @@ from typing import Callable
 
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
-PVPSE_VERSION = "5.4.1"
-LAUNCHER_VERSION = "3.3.0"
+PVPSE_VERSION = "5.4.2"
+LAUNCHER_VERSION = "3.4.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
-PVPSE_SHA256 = "e4929d22b4695e8124133b8b27a35095c21004c03c3071d441327f1a5bb20b0d"
-PREVIOUS_PVPSE = {"PVPSE-5.4.0.jar": "8bfd0586d3aa16db7b17ef6120e1d93078bcce43764a6ee3796ba29ea62c7288","PVPSE-5.3.0.jar": "fee7c2b9c4bd3a71dfcd0755e775e0af10535ad775523eb066811495556ecb53","PVPSE-5.2.0.jar": "b63ba9eee63ed1cac60f106a0422ecdf3162995f27b7f9b067dba217d429e1f1","PVPSE-5.1.1.jar": "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"}
+PVPSE_SHA256 = "1204191e1744bf1808c5308ab9ac9a443229cb4520de7b6c5a8b01b1682727d4"
+PREVIOUS_PVPSE = {"PVPSE-5.4.1.jar":"e4929d22b4695e8124133b8b27a35095c21004c03c3071d441327f1a5bb20b0d","PVPSE-5.4.0.jar": "8bfd0586d3aa16db7b17ef6120e1d93078bcce43764a6ee3796ba29ea62c7288","PVPSE-5.3.0.jar": "fee7c2b9c4bd3a71dfcd0755e775e0af10535ad775523eb066811495556ecb53","PVPSE-5.2.0.jar": "b63ba9eee63ed1cac60f106a0422ecdf3162995f27b7f9b067dba217d429e1f1","PVPSE-5.1.1.jar": "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"}
 FABRIC_FILE = "fabric-api-0.155.2+26.1.2.jar"
 FABRIC_URL = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.155.2%2B26.1.2/fabric-api-0.155.2%2B26.1.2.jar"
 USER_AGENT = "PVPSE-Launcher/" + LAUNCHER_VERSION
@@ -316,6 +316,7 @@ def remembered_package(root):
         if patch_version(v) is None or not isinstance(digest,str) or not re.fullmatch(r"[a-f0-9]{64}",digest):return None
         if row.get("minecraft")!=MC_VERSION or row.get("fabric")!=FABRIC_LOADER:return None
         package=ClientPackage(v,digest);jar=root/"game"/"mods"/package.filename
+        if patch_version(v)<=patch_version(PVPSE_VERSION) and digest!={**PREVIOUS_PVPSE,PVPSE_FILE:PVPSE_SHA256}.get(package.filename):return None
         if jar.is_symlink() or sha256_file(jar)!=digest:return None
         if patch_version(v)>patch_version(PVPSE_VERSION):validate_compatible_jar(jar,package)
         return package
@@ -513,3 +514,4 @@ def launch_vanilla(root,version,session,memory_gb,status,progress,mcl=None):
         proc=subprocess.Popen(command,cwd=game,shell=False,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     except (OSError,ValueError):raise LauncherError("Minecraft could not start.") from None
     return proc,session
+

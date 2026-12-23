@@ -1,21 +1,22 @@
 """PVPSE 2.0: original native Qt launcher with isolated Minecraft engine."""
 from __future__ import annotations
-import json, os, sys, threading, queue, subprocess, webbrowser, wave, math, struct
+import json, os, sys, threading, queue, subprocess, webbrowser, wave, math, struct, shutil, tempfile
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve, QPointF, QRectF
 from PySide6.QtGui import QPixmap, QIcon, QPainter, QPainterPath, QColor, QRadialGradient, QCursor, QBrush
-from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea,QInputDialog,QColorDialog,QSlider,QSplashScreen)
+from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QFrame,QLabel,QPushButton,QVBoxLayout,QHBoxLayout,QGridLayout,QStackedWidget,QLineEdit,QComboBox,QCheckBox,QProgressBar,QGraphicsOpacityEffect,QMessageBox,QScrollArea,QInputDialog,QColorDialog,QSlider,QSplashScreen,QFileDialog,QPlainTextEdit)
 from engine import (LauncherError, LAUNCHER_VERSION, MC_VERSION, PVPSE_VERSION, browser_login, install_client, installed_version, launch_game, valid_client_id, VANILLA_VERSIONS, install_vanilla, launch_vanilla, select_client_package)
 from profiles import PROFILES, apply_profile, restore_profile, check_updates, RELEASE_PAGE
-from local_profiles import LocalProfiles
+from local_profiles import LocalProfiles, portable_profile, import_profile, MAX_PROFILE_BYTES
 from hardware import detect_hardware
 from diagnostics import backup_preferences, diagnostic_report
 
 TRANSLATIONS={"Automatically install compatible PVPSE patches":["Installeer automatisch compatibele PVPSE-patches","Installer automatiquement les correctifs PVPSE compatibles"],"Back up profiles":["Back-up van profielen","Sauvegarder les profils"],"Copy diagnostics":["Kopieer diagnose","Copier le diagnostic"],"Home":["Home","Accueil"],"Performance":["Prestaties","Performance"],"Accounts":["Accounts","Comptes"],"Updates":["Updates","Mises à jour"],"HUD & Hub":["HUD & Hub","HUD et communauté"],"Game folder":["Gamemap","Dossier du jeu"],"Project website":["Projectwebsite","Site du projet"],"Ready to ignite?":["Klaar om te spelen?","Prêt à jouer ?"],"One launcher. Your licensed Minecraft Java setup.":["Eén launcher voor jouw gelicentieerde Minecraft Java.","Un lanceur pour votre Minecraft Java sous licence."],"Install / Repair":["Installeren / herstellen","Installer / réparer"],"Installation status":["Installatiestatus","État de l’installation"],"Manage profiles & account":["Profielen en account beheren","Gérer les profils et le compte"],"HUD studio & news":["HUD-studio en nieuws","Studio HUD et actualités"],"Game profile":["Gameprofiel","Profil de jeu"],"Memory allocation (GB)":["Geheugen (GB)","Mémoire (Go)"],"Detected hardware":["Gedetecteerde hardware","Matériel détecté"],"Experience":["Ervaring","Expérience"],"Interface sounds":["Interfacegeluiden","Sons de l’interface"],"Smooth page transitions and mouse glow":["Vloeiende overgangen en muisgloed","Transitions fluides et lueur de souris"],"Choose accent color":["Kies accentkleur","Choisir une couleur"],"Glow intensity":["Gloedsterkte","Intensité de lueur"],"Test sound":["Test geluid","Tester le son"],"Profiles & account":["Profielen en account","Profils et compte"],"Local profiles • offline":["Lokale profielen • offline","Profils locaux • hors ligne"],"Add local profile":["Voeg lokaal profiel toe","Ajouter un profil local"],"Secure browser sign-in":["Veilige browserlogin","Connexion sécurisée"],"Open Microsoft sign-in":["Open Microsoft-login","Ouvrir la connexion Microsoft"],"Cancel sign-in":["Annuleer login","Annuler la connexion"],"Sign out":["Afmelden","Se déconnecter"],"Automatically check for launcher releases on startup":["Zoek automatisch naar updates bij starten","Vérifier automatiquement les mises à jour"],"Check for updates":["Zoek updates","Rechercher des mises à jour"],"Official releases":["Officiële releases","Versions officielles"],"HUD & community":["HUD en community","HUD et communauté"],"HUD studio":["HUD-studio","Studio HUD"],"Reset HUD preview":["Reset HUD-preview","Réinitialiser l’aperçu HUD"],"Open interactive HUD Studio":["Open interactieve HUD-studio","Ouvrir le studio HUD interactif"],"Explore features":["Bekijk functies","Découvrir les fonctions"],"Client downloads":["Clientdownloads","Téléchargements"],"Release notes":["Release notes","Notes de version"],"Help & support":["Hulp en support","Aide et assistance"],"SIGN IN TO PLAY":["MELD AAN OM TE SPELEN","CONNECTEZ-VOUS POUR JOUER"],"▶   PLAY PVPSE":["▶   SPEEL PVPSE","▶   JOUER PVPSE"],"▶   PLAY VANILLA":["▶   SPEEL VANILLA","▶   JOUER VANILLA"],"Not signed in":["Niet aangemeld","Non connecté"],"Language":["Taal","Langue"]}
+TRANSLATIONS.update({"Health":["Systeemcontrole","Diagnostic"],"Profile workshop":["Profielwerkplaats","Atelier de profils"],"Import profile":["Importeer profiel","Importer un profil"],"Export profile":["Exporteer profiel","Exporter un profil"],"Rename profile":["Hernoem profiel","Renommer le profil"],"Remove profile":["Verwijder profiel","Supprimer le profil"],"Open web profile builder":["Open profielbouwer","Ouvrir le créateur de profils"],"Local health check":["Lokale systeemcontrole","Diagnostic local"],"Refresh diagnostics":["Vernieuw diagnose","Actualiser le diagnostic"],"Copy report":["Kopieer rapport","Copier le rapport"],"Read-only checks. Nothing is uploaded or changed.":["Alleen controle. Niets wordt verstuurd of gewijzigd.","Vérifications en lecture seule. Rien n’est envoyé ni modifié."],"Restore managed video settings":["Herstel beheerde video-instellingen","Restaurer les réglages vidéo"]})
 ROOT=Path(os.environ["LOCALAPPDATA"])/"PVPSE Launcher" if os.name=="nt" and os.environ.get("LOCALAPPDATA") else Path.home()/".pvpse-launcher"
 ASSETS=Path(getattr(sys,"_MEIPASS",Path(__file__).resolve().parent))
 REPO="https://github.com/superielYT/PVPSE"
-SITE="https://pvpse-client-site.netlify.app"
+SITE="https://pvpse-client-site.pages.dev"
 STYLE="""
 QWidget{background:#101116;color:#f5f3f4;font-size:13px;font-family:Arial;}
 QFrame#rail{background:#181923;border:1px solid #30303e;border-radius:26px;}
@@ -29,7 +30,7 @@ QPushButton:pressed{background:#63372b;}
 QPushButton:disabled{color:#777885;background:#1a1b22;border-color:#292b34;}
 QPushButton#primary{border-radius:22px;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #ffa357,stop:1 #ff5b43);color:#171019;border:none;font-size:15px;padding:17px;}
 QPushButton#primary:hover{background:#ffb27b;} QPushButton#primary:disabled{background:#49322d;color:#c09686;}
-QPushButton#nav{text-align:left;background:transparent;border:1px solid transparent;border-radius:15px;padding:12px;} QPushButton#nav:hover{background:#242534;border-color:#49404d;}
+QPushButton#nav{text-align:left;background:transparent;border:1px solid transparent;border-radius:15px;padding:9px;} QPushButton#nav:hover{background:#242534;border-color:#49404d;}
 QPushButton#nav:checked{background:#36272c;color:#ffad7a;border:1px solid #674237;}
 QLineEdit,QComboBox{background:#101118;border:1px solid #454553;border-radius:14px;padding:10px;selection-background-color:#a44925;}
 QComboBox QAbstractItemView{background:#20212a;color:white;selection-background-color:#a44925;}
@@ -91,11 +92,11 @@ class Launcher(QMainWindow):
         self.setWindowTitle("PVPSE • Ignite "+LAUNCHER_VERSION+" Preview");self.resize(1060,730);self.setMinimumSize(820,620)
         self.setWindowIcon(QIcon(flame_pixmap()));self.apply_accent()
         outer=QWidget();self.setCentralWidget(outer);layout=QHBoxLayout(outer);layout.setContentsMargins(13,13,13,13);layout.setSpacing(8)
-        rail=QFrame();rail.setObjectName("rail");rail.setFixedWidth(205);nav=QVBoxLayout(rail);nav.setContentsMargins(17,25,17,20);nav.setSpacing(9)
-        brand=QLabel();brand.setPixmap(flame_pixmap().scaled(70,70,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));brand.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(brand)
-        title=label("PVPSE  /  IGNITE","accent");title.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(title);nav.addSpacing(15)
+        rail=QFrame();rail.setObjectName("rail");rail.setFixedWidth(205);nav=QVBoxLayout(rail);nav.setContentsMargins(15,18,15,15);nav.setSpacing(6)
+        brand=QLabel();brand.setPixmap(flame_pixmap().scaled(58,58,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));brand.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(brand)
+        title=label("PVPSE  /  IGNITE","accent");title.setAlignment(Qt.AlignmentFlag.AlignCenter);nav.addWidget(title);nav.addSpacing(8)
         self.stack=QStackedWidget();self.navs=[]
-        for i,name in enumerate(("Home","Performance","Accounts","Updates","HUD & Hub")):
+        for i,name in enumerate(("Home","Performance","Accounts","Updates","HUD & Hub","Health")):
             b=self.button(name,lambda i=i:self.page(i),"nav");b.setCheckable(True);nav.addWidget(b);self.navs.append(b)
         self.language=QComboBox();self.language.addItems(["English","Nederlands","Français"]);self.language.setCurrentIndex({"en":0,"nl":1,"fr":2}.get(self.settings.get("language"),0));nav.addWidget(self.language)
         nav.addStretch();self.local_badge=label("Local: "+self.local.active,"accent",True);nav.addWidget(self.local_badge);self.account=label("Not signed in","muted",True);nav.addWidget(self.account);nav.addWidget(self.button("Game folder",self.open_folder));nav.addWidget(self.button("Project website",lambda:webbrowser.open(SITE)));nav.addWidget(label(LAUNCHER_VERSION+"  /  PREVIEW","muted"));layout.addWidget(rail)
@@ -103,7 +104,7 @@ class Launcher(QMainWindow):
         top=QHBoxLayout();top.addWidget(label("IGNITE DESKTOP","accent"));top.addStretch();top.addWidget(label("Minecraft "+MC_VERSION+"  •  Fabric","muted"));col.addLayout(top)
         col.addWidget(self.stack,1);self.status=label("Sign in to begin. Your game stays in a separate folder.","muted",True);col.addWidget(self.status)
         self.progress=QProgressBar();self.progress.setRange(0,100);self.progress.setTextVisible(False);self.progress.setValue(0);col.addWidget(self.progress);layout.addWidget(content,1)
-        self.overview();self.performance();self.account_page();self.updates();self.hub();self.page(0,False);self.language.currentIndexChanged.connect(self.translate_ui);self.translate_ui();self.refresh()
+        self.overview();self.performance();self.account_page();self.updates();self.hub();self.health();self.page(0,False);self.language.currentIndexChanged.connect(self.translate_ui);self.translate_ui();self.refresh()
         self.timer=QTimer(self);self.timer.timeout.connect(self.poll);self.timer.start(100)
         if not smoke: QTimer.singleShot(900,lambda:self.auto_check(False))
     def load(self):
@@ -157,7 +158,7 @@ class Launcher(QMainWindow):
     def profile_changed(self,*_):
         v=self.profile.currentText();self.profile_summary.setText(v);self.memory_summary.setText(self.ram.currentText()+" GB memory");p=PROFILES.get(v);self.details.setText(f"Render {p['renderDistance']} chunks • simulation {p['simulationDistance']} • cap {p['maxFps']} FPS (not measured) • VSync {p['enableVsync']}" if p else "Keep your in-game settings.")
     def account_page(self):
-        l=self.add_page();l.addWidget(label("Profiles & account","headline"));local,ll=panel();ll.addWidget(label("Local profiles • offline","title"));ll.addWidget(label("Save separate launcher settings without an internet connection. These profiles are not Minecraft accounts and do not grant game access.","muted",True));self.local_combo=QComboBox();self.local_combo.addItems(list(self.local.items));self.local_combo.setCurrentText(self.local.active);self.local_combo.currentTextChanged.connect(self.switch_local);self.add_local_btn=self.button("Add local profile",self.add_local);ll.addLayout(row(self.local_combo,self.add_local_btn));l.addWidget(local);p,pl=panel();pl.addWidget(label("Secure browser sign-in","title"));pl.addWidget(label("Sign in directly with Microsoft. A licensed Java account and an approved PVPSE public app ID are required. No password or secret is entered here.","muted",True))
+        l=self.add_page();l.addWidget(label("Profiles & account","headline"));local,ll=panel();ll.addWidget(label("Local profiles • offline","title"));ll.addWidget(label("Save separate launcher settings without an internet connection. These profiles are not Minecraft accounts and do not grant game access.","muted",True));self.local_combo=QComboBox();self.local_combo.addItems(list(self.local.items));self.local_combo.setCurrentText(self.local.active);self.local_combo.currentTextChanged.connect(self.switch_local);self.add_local_btn=self.button("Add local profile",self.add_local);ll.addLayout(row(self.local_combo,self.add_local_btn));ll.addWidget(label("Profile workshop","title"));self.import_btn=self.button("Import profile",self.import_local);self.export_btn=self.button("Export profile",self.export_local);self.rename_btn=self.button("Rename profile",self.rename_local);self.remove_btn=self.button("Remove profile",self.remove_local);ll.addLayout(row(self.import_btn,self.export_btn));ll.addLayout(row(self.rename_btn,self.remove_btn));ll.addWidget(self.button("Open web profile builder",lambda:webbrowser.open(SITE+"/profiles.html")));l.addWidget(local);p,pl=panel();pl.addWidget(label("Secure browser sign-in","title"));pl.addWidget(label("Sign in directly with Microsoft. A licensed Java account and an approved PVPSE public app ID are required. No password or secret is entered here.","muted",True))
         self.client=QLineEdit(str(self.settings.get("client_id","")));self.client.setPlaceholderText("Approved PVPSE application (client) ID");pl.addWidget(self.client);self.loginbtn=self.button("Open Microsoft sign-in",self.login,"primary");self.cancelbtn=self.button("Cancel sign-in",self.cancel.set);self.logoutbtn=self.button("Sign out",self.logout);pl.addWidget(self.loginbtn);pl.addLayout(row(self.cancelbtn,self.logoutbtn));l.addWidget(p);l.addStretch()
     def current_prefs(self):
         return {"ram":int(self.ram.currentText()),"profile":self.profile.currentText(),"sound":self.sound.isChecked(),"motion":self.motion.isChecked()}
@@ -176,6 +177,62 @@ class Launcher(QMainWindow):
             name=self.local.add(name)
             self.local_combo.addItem(name);self.local_combo.setCurrentText(name)
         except ValueError as exc:self.status.setText(str(exc))
+    def sync_profiles(self,name):
+        self.local_combo.blockSignals(True)
+        self.local_combo.clear();self.local_combo.addItems(list(self.local.items));self.local_combo.setCurrentText(self.local.active)
+        self.local_combo.blockSignals(False)
+        if name!=self.local.active:self.local_combo.setCurrentText(name)
+        else:self.local_badge.setText("Local: "+name);self.save()
+        self.refresh()
+    def import_local(self):
+        path,_=QFileDialog.getOpenFileName(self,"Import PVPSE profile","","PVPSE profile (*.json)")
+        if not path:return
+        try:
+            self.local.items[self.local.active]=self.current_prefs()
+            with open(path,"rb") as f:raw=f.read(MAX_PROFILE_BYTES+1)
+            if len(raw)>MAX_PROFILE_BYTES:raise ValueError("Profile file is too large.")
+            name=import_profile(self.local,raw.decode("utf-8"));self.sync_profiles(name)
+            self.status.setText("Imported local preferences: "+name)
+        except (OSError,ValueError,UnicodeError) as e:self.status.setText(str(e) if isinstance(e,ValueError) else "Profile could not be read.")
+    def export_local(self):
+        default=self.local.active+".pvpse-profile.json"
+        path,_=QFileDialog.getSaveFileName(self,"Export PVPSE profile",default,"PVPSE profile (*.json)")
+        if not path:return
+        try:
+            dest=Path(path)
+            if dest.is_symlink():raise OSError("Unexpected file link.")
+            dest.write_text(json.dumps(portable_profile(self.local.active,self.current_prefs()),indent=2),encoding="utf-8")
+            self.status.setText("Exported settings only. No account data.")
+        except (OSError,ValueError):self.status.setText("Profile export failed.")
+    def rename_local(self):
+        from local_profiles import clean_name, DEFAULT
+        old=self.local.active
+        if old==DEFAULT:return
+        name,ok=QInputDialog.getText(self,"Rename profile","New name:",text=old)
+        if not ok:return
+        try:
+            name=clean_name(name)
+            if name.casefold() in {n.casefold() for n in self.local.items if n!=old}:raise ValueError("A local profile with this name already exists.")
+            values=self.current_prefs();self.local.items.pop(old);self.local.items[name]=values;self.local.active=name;self.sync_profiles(name)
+        except ValueError as exc:self.status.setText(str(exc))
+    def remove_local(self):
+        from local_profiles import DEFAULT
+        name=self.local.active
+        if name==DEFAULT:return
+        if QMessageBox.question(self,"PVPSE","Remove local preferences for "+name+"? No worlds or accounts will be removed.")!=QMessageBox.StandardButton.Yes:return
+        self.switch_local(DEFAULT);self.local.items.pop(name,None);self.sync_profiles(DEFAULT)
+    def health(self):
+        l=self.add_page();l.addWidget(label("Local health check","headline"));l.addWidget(label("Read-only checks. Nothing is uploaded or changed.","muted",True))
+        p,pl=panel();self.health_summary=label("Run diagnostics to see your hardware, installation and mod metadata.","muted",True);pl.addWidget(self.health_summary)
+        self.health_btn=self.button("Refresh diagnostics",self.run_health,"primary");pl.addWidget(self.health_btn);self.report_box=QPlainTextEdit();self.report_box.setReadOnly(True);self.report_box.setMinimumHeight(220);pl.addWidget(self.report_box)
+        pl.addWidget(self.button("Copy report",lambda:QApplication.clipboard().setText(self.report_box.toPlainText())));l.addWidget(p);l.addStretch()
+    def run_health(self):
+        if self.task:return
+        def check():
+            disk=shutil.disk_usage(self.root)
+            verified=installed_version(self.root) is not None
+            return ("Verified game installation: "+("yes" if verified else "not detected")+"\nAvailable disk space: "+str(round(disk.free/1024**3,1))+" GB\n"+diagnostic_report(self.root))
+        self.worker("health",check)
     def updates(self):
         l=self.add_page();l.addWidget(label("Updates","headline"));p,pl=panel();pl.addWidget(label("Launcher "+LAUNCHER_VERSION,"title"));self.auto=QCheckBox("Automatically check for launcher releases on startup");self.auto.setChecked(bool(self.settings.get("updates",True)));pl.addWidget(self.auto);self.client_auto=QCheckBox("Automatically install compatible PVPSE patches");self.client_auto.setChecked(bool(self.settings.get("client_auto_updates",False)));pl.addWidget(self.client_auto);self.update_label=label("No update check yet.","muted",True);pl.addWidget(self.update_label);self.checkbtn=self.button("Check for updates",self.auto_check);pl.addWidget(self.checkbtn);pl.addWidget(self.button("Official releases",lambda:webbrowser.open(RELEASE_PAGE)));pl.addWidget(label("Preview updates are downloaded manually from official releases. Unsigned executables are never installed automatically. Optional client patch updates use official release SHA-256 and exact Minecraft/Fabric metadata.","muted",True));pl.addWidget(self.button("Back up profiles",self.backup_settings));pl.addWidget(self.button("Copy diagnostics",self.copy_diagnostics));l.addWidget(p);l.addStretch()
     def backup_settings(self):
@@ -291,7 +348,7 @@ class Launcher(QMainWindow):
     def refresh(self):
         running=self.game is not None and self.game.poll() is None;idle=not self.task and not running
         self.playbtn.setEnabled(idle);self.installbtn.setEnabled(idle);self.loginbtn.setEnabled(idle and not self.session);self.logoutbtn.setEnabled(idle and bool(self.session));self.cancelbtn.setEnabled(self.task=="login");self.client.setEnabled(idle and not self.session);self.profile.setEnabled(idle);self.restore_btn.setEnabled(idle);self.ram.setEnabled(idle);self.local_combo.setEnabled(idle);self.add_local_btn.setEnabled(idle)
-        self.version.setEnabled(idle)
+        self.version.setEnabled(idle);self.import_btn.setEnabled(idle);self.export_btn.setEnabled(idle);self.rename_btn.setEnabled(idle and self.local.active!="Default");self.remove_btn.setEnabled(idle and self.local.active!="Default");self.health_btn.setEnabled(idle)
         play=("▶   PLAY PVPSE" if self.version.currentText().startswith(MC_VERSION) else "▶   PLAY VANILLA") if self.session else "SIGN IN TO PLAY"
         self.playbtn.setProperty("englishText",play);self.playbtn.setText(self.tr_ui(play))
     def poll(self):
@@ -307,6 +364,7 @@ class Launcher(QMainWindow):
                 if m[0]=="error":self.status.setText(m[2])
                 elif name=="login":self.session=m[2];self.account.setText("Signed in: "+self.session.name);self.status.setText("Licensed Minecraft profile verified.");self.page(0)
                 elif name=="install":self.install_state.setText("Installed • verified");self.status.setText("Ready to play.")
+                elif name=="health":self.report_box.setPlainText(m[2]);self.health_summary.setText("Local checks completed.");self.status.setText("Diagnostics ready.")
                 elif name=="play":self.game,self.session=m[2];self.install_state.setText("Minecraft running");self.status.setText("Minecraft launched.")
                 self.refresh()
         if self.game is not None and self.game.poll() is not None:
@@ -326,6 +384,8 @@ class Launcher(QMainWindow):
 
 if __name__=="__main__":
     smoke="--smoke-test" in sys.argv
+    smoke_dir=tempfile.TemporaryDirectory() if smoke else None
+    if smoke_dir: ROOT=Path(smoke_dir.name)
     app=QApplication(sys.argv);window=Launcher(smoke)
     if not smoke and window.motion.isChecked():
         splash=QSplashScreen(flame_pixmap().scaled(260,260,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation));splash.setWindowOpacity(.0);splash.show()
@@ -333,6 +393,9 @@ if __name__=="__main__":
         QTimer.singleShot(800,lambda:(window.show(),splash.finish(window)))
     else:window.show()
     if smoke:
-        window.page(4,False);window.hud_theme.setCurrentText("Frost");window.hud_switches[0].setChecked(False);window.reset_hud_preview()
+        window.page(5,False);assert window.health_btn.isEnabled();window.page(2,False);assert window.import_btn.isEnabled();window.page(4,False);window.hud_theme.setCurrentText("Frost");window.hud_switches[0].setChecked(False);window.reset_hud_preview()
         QTimer.singleShot(350,app.quit)
-    sys.exit(app.exec())
+    code=app.exec()
+    if smoke_dir:smoke_dir.cleanup()
+    sys.exit(code)
+

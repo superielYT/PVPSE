@@ -41,3 +41,36 @@ class LocalProfiles:
         if temp.is_symlink() or self.path.is_symlink():raise OSError("Unexpected preference file link.")
         temp.write_text(json.dumps({"active":self.active,"profiles":self.items},indent=2),encoding="utf-8")
         temp.replace(self.path)
+
+PROFILE_FORMAT="pvpse-profile"
+MAX_PROFILE_BYTES=8192
+
+def portable_profile(name, settings):
+    """Only explicit preferences are serialized; authentication never travels."""
+    return {"format":PROFILE_FORMAT,"version":1,"name":clean_name(name),"prefs":prefs(settings)}
+
+def decode_profile(text):
+    if not isinstance(text,str) or len(text.encode("utf-8"))>MAX_PROFILE_BYTES:
+        raise ValueError("Profile file is too large.")
+    try: raw=json.loads(text)
+    except (ValueError,TypeError):raise ValueError("Invalid profile JSON.") from None
+    if not isinstance(raw,dict) or set(raw)!={"format","version","name","prefs"} or raw.get("format")!=PROFILE_FORMAT or type(raw.get("version")) is not int or raw["version"]!=1:
+        raise ValueError("Not a supported PVPSE profile.")
+    name=clean_name(raw["name"]) if isinstance(raw["name"],str) else None
+    data=raw["prefs"]
+    if name is None or not isinstance(data,dict) or set(data)!={"profile","ram","sound","motion"} or data!=prefs(data) or type(data["ram"]) is not int or type(data["sound"]) is not bool or type(data["motion"]) is not bool:
+        raise ValueError("Invalid profile settings.")
+    return name,prefs(data)
+
+def import_profile(profiles, text):
+    name,data=decode_profile(text)
+    if len(profiles.items)>=50:raise ValueError("Maximum of 50 local profiles.")
+    original=name
+    taken={x.casefold() for x in profiles.items}
+    for i in range(2,52):
+        if name.casefold() not in taken:break
+        suffix=f" {i}"
+        name=original[:24-len(suffix)].rstrip()+suffix
+    if name.casefold() in taken:raise ValueError("Choose a different profile name.")
+    profiles.items[name]=data
+    return name

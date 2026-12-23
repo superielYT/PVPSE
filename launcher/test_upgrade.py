@@ -31,3 +31,16 @@ class UpgradeTests(unittest.TestCase):
             metadata["depends"]["minecraft"]="1.21.4"
             with zipfile.ZipFile(jar,"w") as z:z.writestr("fabric.mod.json",json.dumps(metadata))
             with self.assertRaises(engine.LauncherError):engine.validate_compatible_jar(jar,package)
+
+
+    def test_verified_542_pin_and_previous_digest(self):
+        self.assertEqual(engine.PVPSE_VERSION,"5.4.2")
+        self.assertEqual(engine.PVPSE_SHA256,"1204191e1744bf1808c5308ab9ac9a443229cb4520de7b6c5a8b01b1682727d4")
+        self.assertIn("PVPSE-5.4.1.jar",engine.PREVIOUS_PVPSE)
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);mods=root/"game"/"mods";mods.mkdir(parents=True)
+            blob=b"wrong";digest=hashlib.sha256(blob).hexdigest()
+            (mods/engine.PVPSE_FILE).write_bytes(blob)
+            (root/"installed.json").write_text(json.dumps({"minecraft":engine.MC_VERSION,"fabric":engine.FABRIC_LOADER,"pvpse":engine.PVPSE_VERSION,"pvpse_sha256":digest}))
+            self.assertIsNone(engine.remembered_package(root))
