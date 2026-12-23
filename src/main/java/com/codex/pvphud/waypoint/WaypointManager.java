@@ -24,6 +24,8 @@ public final class WaypointManager {
     private boolean northUp;
     private boolean labels = true;
     private boolean deathMarkers = true;
+    private int categoryFilter;
+    public enum Category { GENERAL, BASE, PORTAL, RESOURCE, TRAVEL, DEATH }
     private transient boolean wasDead;
     private transient Waypoint temporary;
     private transient long temporaryUntil;
@@ -41,10 +43,18 @@ public final class WaypointManager {
     public boolean northUp() { return northUp; }
     public boolean labels() { return labels; }
     public boolean deathMarkers() { return deathMarkers; }
+    public void zoomRange(boolean in){mapRange=Math.clamp(in?mapRange()/2:mapRange()*2,32,512);save();}
     public void cycleRange() { mapRange = mapRange() >= 512 ? 32 : mapRange() * 2; save(); }
     public void toggleNorth() { northUp = !northUp; save(); }
     public void toggleLabels() { labels = !labels; save(); }
     public void toggleDeaths() { deathMarkers = !deathMarkers; save(); }
+    public String categoryFilterLabel(){return categoryFilter>0&&categoryFilter<=Category.values().length?Category.values()[categoryFilter-1].name():"ALL";}
+    public synchronized void cycleCategoryFilter(){categoryFilter=(Math.clamp(categoryFilter,0,Category.values().length)+1)%(Category.values().length+1);save();}
+    public synchronized void cycleCategory(int index){
+        if(index<0||index>=waypoints.size())return;
+        var p=waypoints.get(index);var next=Category.values()[(p.category().ordinal()+1)%Category.values().length];
+        waypoints.set(index,new Waypoint(p.name(),p.x(),p.y(),p.z(),p.dimension(),p.world(),p.color(),p.hidden(),next));save();
+    }
     public synchronized void track(int index) { temporary = null; tracked = tracked == index ? -1 : index; save(); }
     public synchronized boolean tracked(Waypoint point) { return point.equals(temporary) || tracked >= 0 && tracked < waypoints.size() && waypoints.get(tracked).equals(point); }
     public synchronized void toggleHidden(int index) { edit(index, false); }
@@ -54,7 +64,7 @@ public final class WaypointManager {
         var p = waypoints.get(index);
         int next = 0;
         for (int i = 0; i < COLORS.length; i++) if (COLORS[i] == p.tint()) next = (i + 1) % COLORS.length;
-        waypoints.set(index, new Waypoint(p.name(), p.x(), p.y(), p.z(), p.dimension(), p.world(), color ? COLORS[next] : p.color(), color ? p.hidden() : !p.hidden()));
+        waypoints.set(index, new Waypoint(p.name(), p.x(), p.y(), p.z(), p.dimension(), p.world(), color ? COLORS[next] : p.color(), color ? p.hidden() : !p.hidden(),p.category()));
         save();
     }
     private static String worldKey(Minecraft client) {
@@ -68,7 +78,7 @@ public final class WaypointManager {
         String dimension = client.level.dimension().identifier().toString(), world = worldKey(client);
         var candidates = new ArrayList<>(waypoints);
         if (temporary != null && System.nanoTime() < temporaryUntil) candidates.addFirst(temporary);
-        cachedVisible=candidates.stream().filter(p -> !p.hidden() && dimension.equals(p.dimension()) && (p.world() == null || p.world().equals(world)))
+        cachedVisible=candidates.stream().filter(p -> !p.hidden() && dimension.equals(p.dimension()) && (p.world() == null || p.world().equals(world)) && (categoryFilterLabel().equals("ALL")||p.category().name().equals(categoryFilterLabel())||tracked(p)))
                 .sorted(Comparator.<Waypoint>comparingInt(p -> p.equals(temporary) ? -1 : tracked(p) ? 0 : 1).thenComparingDouble(p -> client.player.distanceToSqr(p.x(), p.y(), p.z())))
                 .toList();
         cachedLevel=client.level;cachedPlayer=client.player;cachedTick=client.player.tickCount;return cachedVisible;
@@ -109,7 +119,7 @@ public final class WaypointManager {
         String cleanName = requestedName == null ? "" : requestedName.strip();
         if (cleanName.isBlank()) cleanName = "Waypoint " + (waypoints.size() + 1);
         if (cleanName.length() > 24) cleanName = cleanName.substring(0, 24);
-        Waypoint waypoint = new Waypoint(cleanName, pos.getX(), pos.getY(), pos.getZ(), dimension, worldKey(client), COLORS[waypoints.size() % COLORS.length], false);
+        Waypoint waypoint = new Waypoint(cleanName, pos.getX(), pos.getY(), pos.getZ(), dimension, worldKey(client), COLORS[waypoints.size() % COLORS.length], false,cleanName.startsWith("Death ")?Category.DEATH:Category.GENERAL);
         waypoints.add(waypoint);
         save();
         return waypoint;
@@ -120,7 +130,7 @@ public final class WaypointManager {
         String name = requestedName.strip();
         if (name.length() > 24) name = name.substring(0, 24);
         Waypoint old = waypoints.get(index);
-        waypoints.set(index, new Waypoint(name, old.x(), old.y(), old.z(), old.dimension(), old.world(), old.color(), old.hidden()));
+        waypoints.set(index, new Waypoint(name, old.x(), old.y(), old.z(), old.dimension(), old.world(), old.color(), old.hidden(),old.category()));
         save();
     }
 
@@ -163,7 +173,9 @@ public final class WaypointManager {
         }
     }
 
-    public record Waypoint(String name, int x, int y, int z, String dimension, String world, int color, boolean hidden) {
+    public record Waypoint(String name, int x, int y, int z, String dimension, String world, int color, boolean hidden,Category category) {
+        public Waypoint {if(category==null)category=Category.GENERAL;}
+        public Waypoint(String name,int x,int y,int z,String dimension,String world,int color,boolean hidden){this(name,x,y,z,dimension,world,color,hidden,Category.GENERAL);}
         public int tint() { return color == 0 ? COLORS[0] : color | 0xFF000000; }
     }
 }

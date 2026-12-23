@@ -36,6 +36,9 @@ public final class WaypointScreen extends Screen {
         row(108, new String[]{"RANGE " + manager.mapRange() + "m", manager.northUp() ? "NORTH UP" : "ROTATING", manager.labels() ? "LABELS ON" : "LABELS OFF", manager.deathMarkers() ? "DEATH ON" : "DEATH OFF"}, new Runnable[]{
             () -> { manager.cycleRange(); rebuildWidgets(); }, () -> { manager.toggleNorth(); rebuildWidgets(); },
             () -> { manager.toggleLabels(); rebuildWidgets(); }, () -> { manager.toggleDeaths(); rebuildWidgets(); }});
+        row(132,new String[]{"CATEGORY", "FILTER "+manager.categoryFilterLabel(),"ZOOM +","ZOOM -"},new Runnable[]{
+            ()->{manager.cycleCategory(selected);rebuildWidgets();},()->{manager.cycleCategoryFilter();rebuildWidgets();},
+            ()->{manager.zoomRange(true);rebuildWidgets();},()->{manager.zoomRange(false);rebuildWidgets();}});
         addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(com.codex.pvphud.gui.UiText.component("Done"), b -> onClose()).bounds(left(), height - 26, panelWidth(), 20).build());
         clamp();
     }
@@ -46,41 +49,41 @@ public final class WaypointScreen extends Screen {
             addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(labels[i]), b -> actions[index].run()).bounds(left() + i * (w + 4), y, w, 20).build());
         }
     }
-    private void clamp() { scroll = Math.clamp(scroll, 0, Math.max(0, manager.waypoints().size() * 40 - Math.max(0, height - 174))); }
+    private void clamp() { scroll = Math.clamp(scroll, 0, Math.max(0, manager.waypoints().size() * 40 - Math.max(0, height - 198))); }
     public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float delta) {
         var t = ThemeManager.getInstance().getTheme();
         c.fill(0, 0, width, height, t.background());
         c.centeredText(font, Component.literal("WAYPOINTS / Shift+B: temporary look target (5 min)"), width / 2, 15, t.accent());
         clamp();
-        if (height > 174) {
-            c.enableScissor(left(), 138, left() + panelWidth(), height - 36);
+        if (height > 198) {
+            c.enableScissor(left(), 162, left() + panelWidth(), height - 36);
             var points = manager.waypoints();
             for (int i = 0; i < points.size(); i++) {
-                var p = points.get(i); int y = 140 + i * 40 - scroll;
+                var p = points.get(i); int y = 164 + i * 40 - scroll;
                 c.fill(left(), y, left() + panelWidth() - 5, y + 36, selected == i ? t.panelHeader() : t.panel());
                 c.fill(left(), y, left() + 3, y + 36, p.tint());
                 String name = (manager.tracked(p) ? "> " : "") + p.name() + (p.hidden() ? " [hidden]" : "");
                 c.text(font, Component.literal(font.plainSubstrByWidth(name, panelWidth() - 20)), left() + 9, y + 5, p.tint());
-                String detail = p.x() + ", " + p.y() + ", " + p.z() + " | " + p.dimension().replace("minecraft:", "") + (p.world() == null ? " | legacy" : " | " + (p.world().startsWith("server:") ? p.world().substring(7) : "singleplayer"));
+                String detail = p.x() + ", " + p.y() + ", " + p.z() + " | " + p.category().name() + " | " + p.dimension().replace("minecraft:", "") + (p.world() == null ? " | legacy" : " | " + (p.world().startsWith("server:") ? p.world().substring(7) : "singleplayer"));
                 c.text(font, Component.literal(font.plainSubstrByWidth(detail, panelWidth() - 20)), left() + 9, y + 21, t.mutedText());
             }
-            if (points.isEmpty()) c.centeredText(font, com.codex.pvphud.gui.UiText.component("Press ADD HERE to save your location"), width / 2, 148, t.mutedText());
+            if (points.isEmpty()) c.centeredText(font, com.codex.pvphud.gui.UiText.component("Press ADD HERE to save your location"), width / 2, 172, t.mutedText());
             c.disableScissor();
-            int available = height - 174, total = points.size() * 40;
-            if (total > available) { int thumb = Math.max(12, available * available / total); int y = 138 + (available - thumb) * scroll / Math.max(1, total - available); c.fill(left() + panelWidth() - 3, y, left() + panelWidth(), y + thumb, t.accent()); }
+            int available = height - 198, total = points.size() * 40;
+            if (total > available) { int thumb = Math.max(12, available * available / total); int y = 162 + (available - thumb) * scroll / Math.max(1, total - available); c.fill(left() + panelWidth() - 3, y, left() + panelWidth(), y + thumb, t.accent()); }
         }
         super.extractRenderState(c, mx, my, delta);
     }
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (super.mouseClicked(click, doubled)) return true;
-        if (click.button() == 0 && click.x() >= left() && click.x() < left() + panelWidth() && click.y() >= 140 && click.y() < height - 36) {
-            int index = (int) (click.y() - 140 + scroll) / 40;
-            if (index >= 0 && index < manager.waypoints().size() && (click.y() - 140 + scroll) % 40 < 36) { selected = index; nameField.setValue(manager.waypoints().get(index).name()); return true; }
+        if (click.button() == 0 && click.x() >= left() && click.x() < left() + panelWidth() && click.y() >= 164 && click.y() < height - 36) {
+            int index = (int) (click.y() - 164 + scroll) / 40;
+            if (index >= 0 && index < manager.waypoints().size() && (click.y() - 164 + scroll) % 40 < 36) { selected = index; nameField.setValue(manager.waypoints().get(index).name()); return true; }
         }
         return false;
     }
     public boolean mouseScrolled(double x, double y, double horizontal, double vertical) {
-        if (x < left() || x >= left() + panelWidth() || y < 138 || y >= height - 36) return super.mouseScrolled(x, y, horizontal, vertical);
+        if (x < left() || x >= left() + panelWidth() || y < 162 || y >= height - 36) return super.mouseScrolled(x, y, horizontal, vertical);
         scroll -= (int) Math.round(vertical * 28); clamp(); return true;
     }
     public void onClose() { if (minecraft != null) minecraft.setScreen(parent); }

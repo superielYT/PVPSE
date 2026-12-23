@@ -13,10 +13,11 @@ public final class WaypointRadar {
         int cx = 72, cy = 86, radius = 43;
         c.fill(cx - 46, cy - 46, cx + 47, cy + 47, 0xE00C1016);
         TerrainPreview.render(c,mc,cx-radius,cy-radius,radius*2);
-        for (int i = -1; i <= 1; i++) {
-            c.fill(cx + i * 22, cy - radius, cx + i * 22 + 1, cy + radius, 0x333D5368);
-            c.fill(cx - radius, cy + i * 22, cx + radius, cy + i * 22 + 1, 0x333D5368);
-        }
+        // Thin border and a compass, instead of an opaque grid over the terrain.
+        c.fill(cx-radius-1,cy-radius-1,cx+radius+1,cy-radius,0xff38454f);
+        c.fill(cx-radius-1,cy+radius,cx+radius+1,cy+radius+1,0xff38454f);
+        c.fill(cx-radius-1,cy-radius,cx-radius,cy+radius,0xff38454f);
+        c.fill(cx+radius,cy-radius,cx+radius+1,cy+radius,0xff38454f);
         c.centeredText(mc.font, Component.literal(manager.northUp() ? "N" : "FWD"), cx, cy - 43, t.mutedText());
         if (manager.northUp()) {
             c.centeredText(mc.font, Component.literal("S"), cx, cy + 34, t.mutedText());
@@ -28,8 +29,9 @@ public final class WaypointRadar {
         // Draw the destination last so nearby points cannot obscure it.
         for (int i = Math.min(32,points.size()) - 1; i >= 0; i--) {
             var p = points.get(i);
-            var projection = RadarMath.project(p.x() + .5 - mc.player.getX(), p.z() + .5 - mc.player.getZ(), mc.player.getYRot(), manager.northUp(), manager.mapRange(), radius - 4);
-            int x = cx + (int) Math.round(projection.x()), y = cy + (int) Math.round(projection.y());
+            var projection = RadarMath.project(p.x() + .5 - mc.player.getX(), p.z() + .5 - mc.player.getZ(), mc.player.getYRot(), manager.northUp(), manager.mapRange(), radius);
+            // Marker centers stay within the map border, preserving terrain scale.
+            int x = cx + Math.clamp((int)Math.round(projection.x()),-radius+3,radius-3), y = cy + Math.clamp((int)Math.round(projection.y()),-radius+3,radius-3);
             c.fill(x - 2, y - 2, x + 3, y + 3, 0xCC000000);
             if (manager.tracked(p)) {
                 c.fill(x - 4, y - 4, x + 5, y - 3, t.text());

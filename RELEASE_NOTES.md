@@ -1,3 +1,13 @@
+# PVPSE v5.5.0 — Terrain & waypoints
+
+- Higher-resolution loaded-terrain minimap with natural block map colors, terrain relief, incremental sampling and a bounded cache; dynamically reduces detail under performance pressure.
+- Waypoint categories, filter and zoom controls, with migration of existing waypoints.
+- No extra chunk loading, no entity radar, no promised FPS increase. VSync remains off in performance presets.
+- Automated regression, startup and in-world GUI/HUD tests passed on the preview branch. Publication requires a fresh successful build on main.
+- Minecraft 26.1.2 Fabric edition. This is a staged release toward Overdrive Evolution 6.0.
+
+---
+
 # PVPSE v5.4.3 — VSync OFF
 
 - VSync defaults to OFF once per PVPSE configuration, with manual in-game changes still available.
