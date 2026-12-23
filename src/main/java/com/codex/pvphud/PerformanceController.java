@@ -44,6 +44,13 @@ final class PerformanceController {
     void initialize(Minecraft mc) {
         if (initialized) return;
         initialized = true;
+        // Default off once per PVPSE config; manual changes remain available afterwards.
+        if (!config.vsyncDefaultApplied) {
+            mc.options.enableVsync().set(false);
+            if (config.performanceApplied != null) config.performanceApplied.vsync = false;
+            config.vsyncDefaultApplied = true;
+            mc.options.save(); config.save();
+        }
         if (config.performanceMode != PerformanceMode.OFF
                 && (config.performanceBefore == null || config.performanceApplied == null)) {
             apply(mc, config.performanceMode);
@@ -70,6 +77,8 @@ final class PerformanceController {
     }
 
     static void applyLimits(Minecraft mc, Snapshot before, PerformanceMode mode) {
+        if (mode == PerformanceMode.OFF) return;
+        mc.options.enableVsync().set(false);
         mc.options.renderDistance().set(Math.min(before.view, mode.viewCap));
         mc.options.simulationDistance().set(Math.min(before.simulation, mode.simulationCap));
         mc.options.entityShadows().set(false);
@@ -98,6 +107,7 @@ final class PerformanceController {
         if(before.weather!=null&&Objects.equals(mc.options.weatherRadius().get(),applied.weather))mc.options.weatherRadius().set(before.weather);
         if(before.blur!=null&&Objects.equals(mc.options.menuBackgroundBlurriness().get(),applied.blur))mc.options.menuBackgroundBlurriness().set(before.blur);
         if(before.chunkFade!=null&&Objects.equals(mc.options.chunkSectionFadeInTime().get(),applied.chunkFade))mc.options.chunkSectionFadeInTime().set(before.chunkFade);
+        if(before.vsync!=null && applied.vsync!=null && Objects.equals(mc.options.enableVsync().get(),applied.vsync))mc.options.enableVsync().set(before.vsync);
         if(before.biomeBlend!=null && applied.biomeBlend!=null && Objects.equals(mc.options.biomeBlendRadius().get(),applied.biomeBlend))mc.options.biomeBlendRadius().set(before.biomeBlend);
     }
     static boolean sameSettings(Snapshot a, Snapshot b) {

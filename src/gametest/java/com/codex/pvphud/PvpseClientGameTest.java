@@ -397,14 +397,14 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
         context.waitTicks(3);context.takeScreenshot("pvpse-gameplay-cooldowns");
         context.waitTicks(65);
         var original=context.computeOnClient(PerformanceController.Snapshot::capture);
-        context.runOnClient(mc->{mc.options.renderDistance().set(16);mc.options.simulationDistance().set(12);});
+        context.runOnClient(mc->{mc.options.renderDistance().set(16);mc.options.simulationDistance().set(12);mc.options.enableVsync().set(true);});
         for(String label:new String[]{"Current","Balanced","Max"}){
             var mode=label.equals("Current")?null:label.equals("Balanced")?PerformanceMode.BALANCED:PerformanceMode.MAX;
             context.runOnClient(mc->FrameMonitor.start(mc,label,mode,0,300_000_000L));
             context.waitTicks(40);
             context.runOnClient(mc->{
-                if(FrameMonitor.active()||FrameMonitor.results().stream().noneMatch(r->r.label().equals(label)&&r.stats().count()>0))throw new AssertionError("Actual frame capture failed: "+label);
-                if(mc.options.renderDistance().get()!=16||mc.options.simulationDistance().get()!=12)throw new AssertionError("Temporary benchmark settings not restored");
+                if(FrameMonitor.active()||FrameMonitor.results().stream().noneMatch(r->r.label().equals(label)&&r.stats().count()>0&&!r.vsync()))throw new AssertionError("Actual frame capture failed: "+label);
+                if(mc.options.renderDistance().get()!=16||mc.options.simulationDistance().get()!=12||!mc.options.enableVsync().get())throw new AssertionError("Temporary benchmark settings not restored");
             });
         }
         var shown=context.computeOnClient(mc->{
@@ -881,6 +881,18 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
     private static void testPerformance(ClientGameTestContext context) {
         var original = context.computeOnClient(PerformanceController.Snapshot::capture);
         context.runOnClient(mc -> {
+            // Exercise each named preset and restoration on the actual Minecraft options.
+            for (var mode : PerformanceMode.values()) {
+                if (mode == PerformanceMode.OFF) continue;
+                mc.options.enableVsync().set(true);
+                var baseline = PerformanceController.Snapshot.capture(mc);
+                PerformanceController.applyLimits(mc,baseline,mode);
+                var after = PerformanceController.Snapshot.capture(mc);
+                if (after.vsync) throw new AssertionError("VSync enabled for " + mode);
+                PerformanceController.restoreSnapshot(mc,baseline,after);
+                if (!mc.options.enableVsync().get()) throw new AssertionError("VSync restore failed for " + mode);
+            }
+            mc.options.enableVsync().set(original.vsync);
             var before=PerformanceController.Snapshot.capture(mc);PerformanceController.applyLimits(mc,before,PerformanceMode.TURBO);
             var applied=PerformanceController.Snapshot.capture(mc);
             if(applied.view>4||applied.ao||applied.transparency||!applied.leaves||applied.blur!=0)throw new AssertionError("Turbo graphics not applied");
@@ -931,7 +943,7 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
             if (com.codex.pvphud.render.RenderBudget.lightweight()) throw new AssertionError("Restore left the light HUD active");
             mc.options.renderDistance().set(original.view); mc.options.simulationDistance().set(original.simulation);
             mc.options.entityShadows().set(original.shadows); mc.options.cloudStatus().set(original.clouds);
-            mc.options.particles().set(original.particles); mc.options.save();
+            mc.options.particles().set(original.particles); mc.options.enableVsync().set(original.vsync); mc.options.save();
         });
         context.setScreen(() -> null);
     }

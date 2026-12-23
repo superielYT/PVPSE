@@ -29,6 +29,8 @@ public final class FrameMonitor {
         Session(String label,Minecraft mc,PerformanceMode mode){
             this.label=label;world=mc.level;player=mc.player;scene=Scene.capture(mc);before=PerformanceController.Snapshot.capture(mc);
             if(mode!=null)PerformanceController.applyLimits(mc,before,mode);
+            // Measure Current and every preset with the same VSync setting.
+            mc.options.enableVsync().set(false);
             applied=PerformanceController.Snapshot.capture(mc);
             if(mode!=null)com.codex.pvphud.render.RenderBudget.configure(mode,PvpHudClient.getInstance().performanceLightHud());
         }
@@ -45,7 +47,7 @@ public final class FrameMonitor {
     static void start(Minecraft mc,String label,PerformanceMode mode,long warmup,long duration){
         cancel(mc);com.codex.pvphud.render.RenderBudget.resetAdaptive();if(mc.player==null||mc.level==null)return;
         Scene scene=Scene.capture(mc);var before=PerformanceController.Snapshot.capture(mc);
-        if(results.values().stream().anyMatch(r->!r.scene().matches(scene)||r.fpsCap()!=before.fpsCap||r.vsync()!=before.vsync))results.clear();
+        if(results.values().stream().anyMatch(r->!r.scene().matches(scene)||r.fpsCap()!=before.fpsCap||r.vsync()))results.clear();
         session=new Session(label,mc,mode);session.warmup=Math.max(0,warmup);session.target=Math.max(1_000_000L,duration);last=0;mc.setScreen(null);
     }
     public static void tick(Minecraft mc){if(session!=null&&(session.world!=mc.level||session.player!=mc.player))cancel(mc);}
