@@ -52,11 +52,20 @@ class EngineTests(unittest.TestCase):
             java=runtime/"java.exe";java.touch()
             fake=Mock();fake.runtime.get_executable_path.return_value=str(java)
             fake.command.get_minecraft_command.return_value=["java","sample"]
-            with patch.object(engine,"installed_version",return_value="fabric-test"),patch.object(engine.subprocess,"Popen") as start:
+            with patch.object(engine,"installed_version",return_value="fabric-test"),patch.object(engine,"detect_hardware",return_value={"ram_gb":16,"native_architecture":"x64"}),patch.object(engine,"storage_check",return_value=None),patch.object(engine.subprocess,"Popen") as start:
                 engine.launch_game(root,session,4,lambda s:None,fake)
                 self.assertEqual(fake.command.get_minecraft_command.call_args.args[2]["token"],"sentinel-access")
                 self.assertFalse(start.call_args.kwargs["shell"])
                 self.assertEqual(start.call_args.kwargs["cwd"],game)
+    def test_preflight_launch_rejects_low_memory_and_disk(self):
+        with tempfile.TemporaryDirectory() as td:
+            with patch.object(engine,"detect_hardware",return_value={"ram_gb":8}),patch.object(engine,"storage_check",return_value=None):
+                with self.assertRaisesRegex(engine.LauncherError,"RAM"):
+                    engine.preflight_launch(Path(td),8)
+                engine.preflight_launch(Path(td),4)
+            with patch.object(engine,"detect_hardware",return_value={"ram_gb":16}),patch.object(engine,"storage_check",return_value="Not enough disk space"):
+                with self.assertRaisesRegex(engine.LauncherError,"disk space"):
+                    engine.preflight_launch(Path(td),4)
     def test_old_session_requires_refresh(self):
         s=engine.Session("id","name","uuid","access","",time.monotonic()-5000)
         with self.assertRaises(engine.LauncherError):engine.refresh_session(s,Mock())
