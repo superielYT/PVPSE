@@ -1,9 +1,20 @@
 import tempfile
 import unittest
 from pathlib import Path
-from profiles import apply_profile, restore_profile, newer_release
+from profiles import PROFILES, apply_profile, restore_profile, newer_release
 
 class ProfileTests(unittest.TestCase):
+    def test_all_presets_disable_vsync_and_restore_original(self):
+        for name in PROFILES:
+            with self.subTest(profile=name), tempfile.TemporaryDirectory() as d:
+                root=Path(d);game=root/"game";game.mkdir()
+                p=game/"options.txt";p.write_text("version:123\nenableVsync:true\n")
+                apply_profile(root,name)
+                self.assertIn("enableVsync:false",p.read_text())
+                self.assertTrue(restore_profile(root))
+                self.assertIn("enableVsync:true",p.read_text())
+                apply_profile(root,"Custom")
+                self.assertIn("enableVsync:true",p.read_text())
     def test_isolated_options(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);apply_profile(root,"Competitive")
