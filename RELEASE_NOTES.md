@@ -1,3 +1,13 @@
+# PVPSE v5.4.3 — VSync OFF
+
+- VSync defaults to OFF once per PVPSE configuration, with manual in-game changes still available.
+- Every named in-game FPS preset disables VSync on application. Restoring managed settings preserves the original VSync choice unless manually changed.
+- Current and preset benchmarks all measure with VSync OFF, while retaining the user's FPS cap and restoring original settings afterwards.
+- Actual client game tests check all named presets and benchmark restoration. This does not guarantee a particular FPS improvement.
+- Minecraft 26.1.2 Fabric edition; all prior 5.4.2 features remain included.
+
+---
+
 # PVPSE v5.4.2 — Overdrive refinement
 
 - Original animated title background and branded resource/world loading overlays, while retaining actual Minecraft navigation and loading progress.

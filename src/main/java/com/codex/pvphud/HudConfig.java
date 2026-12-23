@@ -51,6 +51,7 @@ final class HudConfig {
     boolean cleanHotbar = true;
     int hitboxBackgroundOpacity = 80;
     PerformanceMode performanceMode = PerformanceMode.OFF;
+    boolean vsyncDefaultApplied = false;
     boolean performanceLightHud = true;
     boolean backgroundFpsLimit = true;
     int backgroundFps = 30;
