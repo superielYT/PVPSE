@@ -108,8 +108,8 @@ public final class ClickGuiScreen extends Screen {
         int hero = Math.min(68, h);
         com.codex.pvphud.render.RenderUtil.panel(c,x,y,w,hero,theme,theme.panel(),true,true);
         pointerGlow.draw(c,x,y,w,hero,mx,my,theme);
-        homeText(c,"PVPSE IGNITE",x+10,y+11,w-20,theme.accent());
-        if (hero >= 44) homeText(c,"Your game. Your setup.",x+10,y+27,w-20,theme.text());
+        homeText(c,"PVPSE / OVERDRIVE",x+10,y+11,w-20,theme.accent());
+        if (hero >= 44) homeText(c,"Performance cockpit",x+10,y+27,w-20,theme.text());
         if (hero >= 60) homeText(c,minecraft.player == null ? "Client ready / join a world for HUD" : "In world / HUD controls ready",x+10,y+43,w-20,theme.mutedText());
         int cardY = y + hero + 9, remaining = h - hero - 9;
         if (remaining < 24) return;
@@ -123,8 +123,10 @@ public final class ClickGuiScreen extends Screen {
         int nextY=cardY+cardH+8, tail=h-(nextY-y);
         if(tail>=28) {
             com.codex.pvphud.render.RenderUtil.panel(c,x,nextY,w,Math.min(40,tail),theme);
-            homeText(c,"Theme: "+theme.displayName(),x+9,nextY+8,w-18,theme.text());
-            if(tail>=38)homeText(c,"HUD editor  /  Profiles  /  Crosshair studio",x+9,nextY+23,w-18,theme.mutedText());
+            var stats=com.codex.pvphud.FrameMonitor.stats();
+            String low=stats.count()>0?Long.toString(Math.round(stats.lowOnePercent())):"--";
+            homeText(c,com.codex.pvphud.render.RenderBudget.modeLabel()+" / 1% low: "+low,x+9,nextY+8,w-18,theme.text());
+            if(tail>=38)homeText(c,"Adaptive FX "+com.codex.pvphud.render.RenderBudget.adaptiveLevel()+"  /  Theme: "+theme.displayName(),x+9,nextY+23,w-18,theme.mutedText());
         }
     }
 

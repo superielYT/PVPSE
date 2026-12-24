@@ -166,6 +166,7 @@ public final class PvpHudClient implements ClientModInitializer {
     }
 
     private void tick(Minecraft client) {
+        com.codex.pvphud.render.RenderBudget.beginTick();
         FrameMonitor.tick(client);
         SaturationState.tick(client);
         performance.initialize(client);
@@ -198,7 +199,7 @@ public final class PvpHudClient implements ClientModInitializer {
             joinHintShown = true;
             profileManager.initializeLayout(client, hudManager);
             client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "PVPSE 5.4 Overdrive loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
+                    "PVPSE 5.6 Overdrive loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
                             + (config.enabled ? "ON" : "OFF") + " | Use Restore HUD if hidden"));
         }
         while (toggleHudKey.consumeClick()) {

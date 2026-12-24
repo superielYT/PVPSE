@@ -1,3 +1,14 @@
+# PVPSE v5.6.0 — Overdrive Engine
+
+- Adaptive cosmetic render policy limits distant dropped-item render checks and nonessential ambient particle creation under pressure. Nearby particles and PvP entities are not culled by these new policies.
+- Shared per-tick inventory count cache, and cached combat HUD text and static labels. Exact inventory queries remain available.
+- Home cockpit now shows real measured 1% lows, adaptive FX status and active performance mode.
+- Existing minimap, HUD options and profiles retained; VSync remains off in named performance profiles.
+- Automated build, startup and in-world GUI/HUD tests passed on the preview branch. Publication requires a fresh successful build on main.
+- No guaranteed FPS improvement. This is not a replacement of Minecraft's renderer or chunk engine. Minecraft 26.1.2 Fabric edition.
+
+---
+
 # PVPSE v5.5.0 — Terrain & waypoints
 
 - Higher-resolution loaded-terrain minimap with natural block map colors, terrain relief, incremental sampling and a bounded cache; dynamically reduces detail under performance pressure.

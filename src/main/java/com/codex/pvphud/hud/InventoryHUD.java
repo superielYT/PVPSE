@@ -16,6 +16,9 @@ public final class InventoryHUD extends HudElement {
     private static final Component TITLE = Component.literal("INVENTORY");
     private ItemStack[] icons;
     private final Component[] labels = java.util.stream.IntStream.range(0, ITEMS.length).mapToObj(i -> Component.literal("0")).toArray(Component[]::new);
+    private static java.lang.ref.WeakReference<Player> cachedPlayer = new java.lang.ref.WeakReference<>(null);
+    private static int cachedTick = Integer.MIN_VALUE;
+    private static final int[] sharedCounts = new int[ITEMS.length];
     private java.lang.ref.WeakReference<Player> lastPlayer = new java.lang.ref.WeakReference<>(null);
     private int lastTick = Integer.MIN_VALUE;
     private int[] counts = new int[ITEMS.length];
@@ -40,6 +43,19 @@ public final class InventoryHUD extends HudElement {
         add(player.getOffhandItem(), result); return result;
     }
 
+    /** Shared, allocation-free cache used exclusively during rendering; exact queries remain uncached. */
+    private static void refreshShared(Player player) {
+        int tick=player==null?0:player.tickCount;
+        if(cachedPlayer.get()==player && cachedTick==tick)return;
+        if(cachedPlayer.get()!=player)cachedPlayer=new java.lang.ref.WeakReference<>(player);
+        cachedTick=tick;
+        java.util.Arrays.fill(sharedCounts,0);
+        if(player!=null){
+            for(int i=0;i<36;i++)add(player.getInventory().getItem(i),sharedCounts);
+            add(player.getOffhandItem(),sharedCounts);
+        }
+    }
+    static int cachedTotems(Player player){refreshShared(player);return sharedCounts[0];}
     private static void add(ItemStack stack, int[] result) {
         if (stack.isEmpty()) return;
         for (int i = 0; i < ITEMS.length; i++) if (stack.is(ITEMS[i])) { result[i] += stack.getCount(); break; }
@@ -50,9 +66,8 @@ public final class InventoryHUD extends HudElement {
         if (lastPlayer.get() == player && lastTick == tick) return;
         if (lastPlayer.get() != player) lastPlayer = new java.lang.ref.WeakReference<>(player);
         lastTick = tick;
-        int[] next = countAll(player);
-        for (int i = 0; i < next.length; i++) if (next[i] != counts[i]) labels[i] = Component.literal(Integer.toString(next[i]));
-        counts = next;
+        refreshShared(player);
+        for (int i = 0; i < counts.length; i++) if (sharedCounts[i] != counts[i]) {counts[i]=sharedCounts[i];labels[i]=Component.literal(Integer.toString(counts[i]));}
     }
 
     @Override protected void renderElement(GuiGraphicsExtractor c, Minecraft mc, Theme theme, boolean editor, float alpha) {
