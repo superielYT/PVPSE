@@ -16,6 +16,16 @@ public final class RegressionTest {
         catch (IllegalArgumentException expected) {}
     }
     public static void main(String[] args) throws Exception {
+        var work=new com.codex.pvphud.render.RenderWorkPolicy();
+        require(!work.skipAmbient(10000,false,0),"Off must not cull cosmetic work");
+        for(int i=0;i<100;i++)require(!work.skipAmbient(100,true,2),"Nearby particles must remain visible");
+        for(int i=0;i<8;i++)require(!work.skipAmbient(13*13,true,2),"Budget rejected allowed ambient particle");
+        require(work.skipAmbient(13*13,true,2),"Per-tick cap did not engage");
+        work.beginTick();require(!work.skipAmbient(13*13,true,2),"Next tick did not reset budget");
+        require(work.skipAmbient(24*24,false,1),"Adaptive distance missing");
+        require(!com.codex.pvphud.render.RenderWorkPolicy.skipDroppedItem(10000,false,0),"Off item policy");
+        require(!com.codex.pvphud.render.RenderWorkPolicy.skipDroppedItem(31*31,true,2),"Nearby items must remain visible");
+        require(com.codex.pvphud.render.RenderWorkPolicy.skipDroppedItem(33*33,true,2),"Adaptive item distance");
         int base=0xff4b915e;
         require(com.codex.pvphud.waypoint.TerrainPalette.shade(base,64,64,64,true,true)==base,"Flat terrain should preserve natural colors");
         require(com.codex.pvphud.waypoint.TerrainPalette.shade(0,64,60,60,true,true)==0,"Unknown terrain must stay transparent");

@@ -12,6 +12,10 @@ public final class RenderBudget {
     private static volatile boolean memoryPressure;
     public static void memoryPressure(boolean value){memoryPressure=value;}
     public static boolean memoryPressure(){return memoryPressure;}
+    private static final RenderWorkPolicy work=new RenderWorkPolicy();
+    public static void beginTick(){work.beginTick();}
+    public static boolean skipDroppedItem(double distanceSquared){return RenderWorkPolicy.skipDroppedItem(distanceSquared,maximum(),adaptiveLevel());}
+    public static boolean skipAmbient(double distanceSquared){return work.skipAmbient(distanceSquared,maximum(),adaptiveLevel());}
     private static long culledEntities,culledParticles;
     public static void countEntity(){culledEntities++;}
     public static void countParticle(){culledParticles++;}
