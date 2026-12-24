@@ -81,6 +81,21 @@ final class PerformanceController {
         mc.options.enableVsync().set(false);
         mc.options.renderDistance().set(Math.min(before.view, mode.viewCap));
         mc.options.simulationDistance().set(Math.min(before.simulation, mode.simulationCap));
+        if(mode.visual()){
+            // Explicit high-quality visuals, while retaining the user's FPS cap and bounded distances.
+            mc.options.entityShadows().set(true);
+            mc.options.cloudStatus().set(CloudStatus.FANCY);
+            mc.options.particles().set(ParticleStatus.ALL);
+            mc.options.entityDistanceScaling().set(Math.max(before.entityDistance,1D));
+            mc.options.biomeBlendRadius().set(Math.max(before.biomeBlend,3));
+            mc.options.ambientOcclusion().set(true);
+            mc.options.improvedTransparency().set(true);
+            mc.options.cutoutLeaves().set(false);
+            mc.options.weatherRadius().set(Math.max(before.weather,4));
+            mc.options.menuBackgroundBlurriness().set(Math.max(before.blur,2));
+            mc.options.chunkSectionFadeInTime().set(Math.max(before.chunkFade,0.1D));
+            return;
+        }
         mc.options.entityShadows().set(false);
         mc.options.cloudStatus().set(CloudStatus.OFF);
         mc.options.particles().set(mode.aggressive() ? ParticleStatus.MINIMAL

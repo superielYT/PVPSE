@@ -236,8 +236,10 @@ final class ClientSettingsScreen extends Screen {
                 action(x(), y, w(), "FPS mode: " + config.performanceMode.label + " >", () -> {
                     performance.setMode(minecraft, config.performanceMode.next()); rebuildWidgets();
                 });
-                action(x(), y + 22, half, "Balanced", () -> { performance.setMode(minecraft, PerformanceMode.BALANCED); rebuildWidgets(); });
-                action(x() + half + 6, y + 22, half, "Max FPS", () -> { performance.setMode(minecraft, PerformanceMode.MAX); rebuildWidgets(); });
+                int third=(w()-8)/3;
+                action(x(), y + 22, third, "Max FPS", () -> { performance.setMode(minecraft, PerformanceMode.MAX); rebuildWidgets(); });
+                action(x()+third+4, y + 22, third, "Balanced", () -> { performance.setMode(minecraft, PerformanceMode.BALANCED); rebuildWidgets(); });
+                action(x()+2*(third+4), y + 22, w()-2*(third+4), "Visual", () -> { performance.setMode(minecraft, PerformanceMode.VISUAL); rebuildWidgets(); });
                 action(x(), y + 44, w(), "Restore previous settings", () -> { performance.setMode(minecraft, PerformanceMode.OFF); rebuildWidgets(); });
                 toggle(x(), y + 66, half, "Light HUD", () -> config.performanceLightHud, v -> {
                     config.performanceLightHud = v; performance.refreshBudget();
@@ -326,10 +328,11 @@ final class ClientSettingsScreen extends Screen {
             case PROFILES -> "Profiles store HUD, utilities and theme. Alerts are global.";
             case FPS -> switch (config.performanceMode) {
                 case OFF -> "OFF: previous settings. Presets reduce view distance and effects.";
-                case BALANCED -> "View <=12, simulation <=8, fewer particles, clouds/shadows off.";
+                case BALANCED -> "Balanced: rounded HUD, soft glow, fewer particles.";
                 case MAX -> "View <=6, sim <=5, fast leaves, simpler lighting and transparency.";
                 case TURBO -> "View <=4, sim <=5, minimal weather and effects. Restore previous settings to disable.";
                 case ADAPTIVE -> "Adjusts view distance slowly using real FPS. Cycle mode to OFF to restore.";
+                case VISUAL -> "Visual: rich lighting, particles, clouds and full menu glow.";
             };
         };
         if (!query.isBlank() && SettingsSearch.find(query).isEmpty()) {

@@ -1,3 +1,13 @@
+# PVPSE v5.7.0 — Visual Evolution
+
+- Three quick FPS settings: Max FPS, Balanced and Visual. Existing Turbo, Adaptive and Off are still available through the mode selector.
+- Balanced retains rounded panels and a single soft pointer glow; Max/Turbo use the lightweight rendering path; Visual enables the full visual effect tier and high-quality vanilla lighting, clouds, shadows and particles. Users retain their own theme and animation preferences.
+- Visual is also available in the benchmark comparison screen. All named presets disable VSync, preserve the existing FPS cap, and support restoring original settings.
+- The first regression build exposed the old flat-HUD expectation for Balanced; the updated regression and in-world Minecraft tests pass for the new design. The official release requires a fresh successful main build.
+- This is a staged release toward 6.0; measured FPS depends on your hardware, settings and scene.
+
+---
+
 # PVPSE v5.6.0 — Overdrive Engine
 
 - Adaptive cosmetic render policy limits distant dropped-item render checks and nonessential ambient particle creation under pressure. Nearby particles and PvP entities are not culled by these new policies.

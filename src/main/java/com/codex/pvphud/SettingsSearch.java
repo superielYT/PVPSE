@@ -45,6 +45,7 @@ public final class SettingsSearch {
             new Result("Block Overlay", "GENERAL", "blok blokken block outline omtrek aankijken muis inspect target"),
             new Result("FPS mode", "FPS", "performance boost fps verbeteren sneller lag soepel smooth snelheid"),
             new Result("Balanced", "FPS", "performance fps gebalanceerd"),
+            new Result("Visual", "FPS", "visual quality graphics schoonheid mooi weergave visuel qualité"),
             new Result("Max FPS", "FPS", "performance boost fps snel"),
             new Result("Restore previous settings", "FPS", "performance fps herstel terugzetten"),
             new Result("Light HUD", "FPS", "performance fps licht schaduw"),

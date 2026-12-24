@@ -894,9 +894,19 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
                 PerformanceController.applyLimits(mc,baseline,mode);
                 var after = PerformanceController.Snapshot.capture(mc);
                 if (after.vsync) throw new AssertionError("VSync enabled for " + mode);
+                if(mode==PerformanceMode.VISUAL && (!after.ao||!after.transparency||after.leaves||!after.shadows||after.clouds!=net.minecraft.client.CloudStatus.FANCY||after.particles!=net.minecraft.server.level.ParticleStatus.ALL))throw new AssertionError("Visual preset failed to restore rich graphics");
                 PerformanceController.restoreSnapshot(mc,baseline,after);
                 if (!mc.options.enableVsync().get()) throw new AssertionError("VSync restore failed for " + mode);
+                if(!PerformanceController.sameSettings(baseline,PerformanceController.Snapshot.capture(mc)))throw new AssertionError("Preset did not restore original settings: "+mode);
             }
+            com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.MAX,true);
+            if(com.codex.pvphud.render.RenderBudget.menuQuality()!=0)throw new AssertionError("Performance menu tier");
+            com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.BALANCED,true);
+            if(com.codex.pvphud.render.RenderBudget.menuQuality()!=1||com.codex.pvphud.render.RenderBudget.lightweight())throw new AssertionError("Balanced menu tier");
+            com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.VISUAL,true);
+            for(int i=0;i<80;i++)com.codex.pvphud.render.RenderBudget.sample(50);
+            if(com.codex.pvphud.render.RenderBudget.menuQuality()!=2||com.codex.pvphud.render.RenderBudget.adaptiveLevel()!=0)throw new AssertionError("Visual menu tier");
+            PvpHudClient.getInstance().performance().refreshBudget();
             mc.options.enableVsync().set(original.vsync);
             var before=PerformanceController.Snapshot.capture(mc);PerformanceController.applyLimits(mc,before,PerformanceMode.TURBO);
             var applied=PerformanceController.Snapshot.capture(mc);
