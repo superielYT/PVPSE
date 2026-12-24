@@ -17,7 +17,7 @@ public final class RenderUtil {
         if (RenderBudget.lightweight()) {
             context.fill(x, y, x + width, y + height, tint);
         } else {
-            if (shadows) RoundedRenderer.fill(context, x, y + 2, width, height, 8,
+            if (shadows && RenderBudget.menuQuality()==2) RoundedRenderer.fill(context, x, y + 2, width, height, 8,
                     ColorUtil.withAlpha(0, opacity / 5));
             RoundedRenderer.fill(context, x, y, width, height, 5, tint);
         }

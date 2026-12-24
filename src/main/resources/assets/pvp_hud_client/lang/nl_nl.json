@@ -284,5 +284,8 @@
   "pvpse.ui.view_6_sim_5_fast_leaves_simpler_lighting_and_transparency": "Zicht ≤6, sim ≤5, snelle bladeren, eenvoudige belichting.",
   "pvpse.ui.view_4_sim_5_minimal_weather_and_effects_restore_previous_settings_to_disable": "Zicht ≤4, sim ≤5, minimale effecten. Herstel instellingen om uit te schakelen.",
   "pvpse.ui.adjusts_view_distance_slowly_using_real_fps_cycle_mode_to_off_to_restore": "Past zichtafstand aan op echte FPS. Zet UIT om te herstellen.",
-  "pvpse.ui.no_settings_found_try_armor_hud_or_geluid": "Geen instellingen gevonden. Probeer pantser, HUD of geluid."
+  "pvpse.ui.no_settings_found_try_armor_hud_or_geluid": "Geen instellingen gevonden. Probeer pantser, HUD of geluid.",
+  "pvpse.ui.visual": "Visueel",
+  "pvpse.ui.balanced_rounded_hud_soft_glow_fewer_particles": "Balans: ronde HUD, zachte gloed en minder deeltjes.",
+  "pvpse.ui.visual_rich_lighting_particles_clouds_and_full_menu_glow": "Visueel: rijke verlichting, deeltjes, wolken en volledige menugloed."
 }

@@ -32,6 +32,7 @@ public final class PvpHudClient implements ClientModInitializer {
     public boolean enemyHealthEnabled() { return nativeHudVisible() && config.enemyHealth; }
     public boolean enemyPopsEnabled() { return nativeHudVisible() && config.enemyTotemPops; }
     public boolean customMenusEnabled(){return config!=null&&config.customMenus;}
+    public boolean menuMotionEnabled(){return config!=null&&config.animatedThemes;}
     public boolean menuTrailsEnabled(){return config!=null&&config.menuTrails&&config.animatedThemes;}
     public boolean performanceLightHud() { return config != null && config.performanceLightHud; }
     public boolean fastXpEnabled() { return config != null && config.fastXp; }
@@ -199,7 +200,7 @@ public final class PvpHudClient implements ClientModInitializer {
             joinHintShown = true;
             profileManager.initializeLayout(client, hudManager);
             client.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "PVPSE 5.6 Overdrive loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
+                    "PVPSE 5.7 Overdrive loaded | Right Shift / F8 / /pvpse opens the menu | HUD: "
                             + (config.enabled ? "ON" : "OFF") + " | Use Restore HUD if hidden"));
         }
         while (toggleHudKey.consumeClick()) {
