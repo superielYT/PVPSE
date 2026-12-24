@@ -17,6 +17,51 @@ public final class MenuBackdrop {
   if(quality==2) RoundedRenderer.fill(c,width-140-dx,-80+dy,180,180,85,ColorUtil.withAlpha(theme.accentSecondary(),intensity*6/102));
   c.fill(0,0,width,1,ColorUtil.withAlpha(theme.accent(),28));
  }
+ /** Original block-world adventure vignette. No world access, textures or per-frame allocations. */
+ public static int adventureWidth(int width,int height,int quality){
+  return quality>0&&width>=175&&height>=48?Math.min(104,width/3):0;
+ }
+ public static void adventure(GuiGraphicsExtractor c,int x,int y,int width,int height,Theme theme){
+  int quality=com.codex.pvphud.render.RenderBudget.menuQuality();
+  int w=adventureWidth(width,height,quality);if(w==0)return;
+  int l=x+width-w-5,r=x+width-5,t=y+5,b=y+height-5;
+  var mod=com.codex.pvphud.PvpHudClient.getInstance();
+  boolean motion=quality==2&&(mod==null||mod.menuMotionEnabled());
+  int bob=motion?(int)Math.round(Math.sin((System.nanoTime()%3_000_000_000L)/3_000_000_000D*Math.PI*2)*2):0;
+  c.enableScissor(l,t,r,b);
+  c.fill(l,t,r,b,ColorUtil.lerp(theme.background(),0xFF21424A,.55F));
+  c.fill(l,t+(b-t)/2,r,b,ColorUtil.lerp(theme.background(),0xFF815845,.42F));
+  int sunX=r-23,sunY=t+5;
+  c.fill(sunX,sunY,sunX+11,sunY+11,ColorUtil.lerp(theme.accent(),0xFFFFE6A1,.5F));
+  int cell=Math.max(5,w/8);
+  for(int i=0;i<8;i++){
+   int sx=l+i*cell,ex=i==7?r:Math.min(r,sx+cell);
+   int top=b-11-((i*5+3)%4)*3;
+   c.fill(sx,top,ex,b,0xFF243F36);
+   c.fill(sx,top,ex,top+3,0xFF64885C);
+   if(quality==2&&ex-sx>=5)c.fill(sx+2,top+5,sx+4,Math.min(b,top+7),0xFF456548);
+  }
+  for(int i=0;i<2;i++){
+   int tx=i==0?l+11:r-12,ty=b-15;
+   c.fill(tx,ty-10,tx+3,ty+1,0xFF584435);
+   c.fill(tx-4,ty-14,tx+7,ty-8,0xFF456E53);
+   c.fill(tx-2,ty-18,tx+5,ty-13,0xFF709B66);
+  }
+  // Ember: a small original flame creature, intentionally composed of a few pixel blocks.
+  int cx=l+w/2,cy=t+Math.max(14,(b-t)/2)-2+bob;
+  c.fill(cx-9,cy-7,cx+9,cy+8,0xFF5B282C);
+  c.fill(cx-7,cy-9,cx+7,cy+7,0xFFF05328);
+  c.fill(cx-3,cy-14,cx+2,cy-5,0xFFFF9A39);
+  c.fill(cx+1,cy-17,cx+4,cy-8,0xFFFF9A39);
+  c.fill(cx-5,cy-5,cx+5,cy+5,0xFFFFD063);
+  c.fill(cx-4,cy-2,cx-2,cy+1,0xFF2B1D35);
+  c.fill(cx+2,cy-2,cx+4,cy+1,0xFF2B1D35);
+  c.fill(cx-1,cy+2,cx+1,cy+3,0xFF5B282C);
+  c.fill(cx-4,cy+6,cx+4,cy+10,0xFF503569);
+  c.fill(cx-1,cy+7,cx+1,cy+9,0xFF7BF5E8);
+  if(quality==2){c.fill(cx+13,cy-11,cx+15,cy-9,0xFFFBB65D);c.fill(cx-14,cy+2,cx-12,cy+4,0xFFFB9855);}
+  c.disableScissor();
+ }
  /** Intentionally bounded: three soft layers, only on the Home card. */
  public static final class PointerGlow {
   private float x,y,opacity,trailX,trailY;

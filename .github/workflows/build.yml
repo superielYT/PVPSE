@@ -2,7 +2,7 @@ name: Build PVPSE
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "ember-adventure-preview"]
   pull_request:
   workflow_dispatch:
     inputs:

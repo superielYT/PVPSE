@@ -899,6 +899,10 @@ public final class PvpseClientGameTest implements FabricClientGameTest {
                 if (!mc.options.enableVsync().get()) throw new AssertionError("VSync restore failed for " + mode);
                 if(!PerformanceController.sameSettings(baseline,PerformanceController.Snapshot.capture(mc)))throw new AssertionError("Preset did not restore original settings: "+mode);
             }
+            if(com.codex.pvphud.gui.MenuBackdrop.adventureWidth(250,68,0)!=0 ||
+               com.codex.pvphud.gui.MenuBackdrop.adventureWidth(120,68,2)!=0 ||
+               com.codex.pvphud.gui.MenuBackdrop.adventureWidth(250,68,2)<=0)
+                throw new AssertionError("Adventure art budget or compact layout");
             com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.MAX,true);
             if(com.codex.pvphud.render.RenderBudget.menuQuality()!=0)throw new AssertionError("Performance menu tier");
             com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.BALANCED,true);

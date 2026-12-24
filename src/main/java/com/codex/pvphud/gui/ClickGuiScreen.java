@@ -50,7 +50,7 @@ public final class ClickGuiScreen extends Screen {
             button.active = next != filter;
         }
         applyFilter();
-        int step = Math.min(24, Math.max(16, (height - 90) / 8));
+        int step = sidebarStep();
         var editor = action(38, "HUD editor", () -> minecraft.setScreen(new HudEditor(hudManager, this, save)));
         editor.active = minecraft.player != null;
         action(38 + step, "Crosshair studio", () -> minecraft.setScreen(new CrosshairDrawerScreen(this)));
@@ -77,9 +77,10 @@ public final class ClickGuiScreen extends Screen {
             case ENABLED -> element.enabled();
         });
     }
+    private int sidebarStep() { return Math.min(24, Math.max(10, (height - 68) / 8)); }
     private Button action(int y, String label, Runnable action) {
         return addRenderableWidget(com.codex.pvphud.gui.PvpButton.styled(Component.literal(label), b -> action.run())
-                .bounds(12, y, sidebarWidth(), Math.min(20, Math.max(15, (height - 90) / 8 - 1))).build());
+                .bounds(12, y, sidebarWidth(), Math.min(20, sidebarStep() - 1)).build());
     }
     public void extractRenderState(GuiGraphicsExtractor c, int mx, int my, float delta) {
         var theme = ThemeManager.getInstance().getTheme();
@@ -107,10 +108,12 @@ public final class ClickGuiScreen extends Screen {
         if (w < 20) return;
         int hero = Math.min(68, h);
         com.codex.pvphud.render.RenderUtil.panel(c,x,y,w,hero,theme,theme.panel(),true,true);
-        pointerGlow.draw(c,x,y,w,hero,mx,my,theme);
-        homeText(c,"PVPSE / OVERDRIVE",x+10,y+11,w-20,theme.accent());
-        if (hero >= 44) homeText(c,"Performance cockpit",x+10,y+27,w-20,theme.text());
-        if (hero >= 60) homeText(c,minecraft.player == null ? "Client ready / join a world for HUD" : "In world / HUD controls ready",x+10,y+43,w-20,theme.mutedText());
+        int artWidth=MenuBackdrop.adventureWidth(w,hero,com.codex.pvphud.render.RenderBudget.menuQuality());
+        MenuBackdrop.adventure(c,x,y,w,hero,theme);
+        pointerGlow.draw(c,x,y,w-artWidth,hero,mx,my,theme);
+        homeText(c,"PVPSE / OVERDRIVE",x+10,y+11,w-20-artWidth,theme.accent());
+        if (hero >= 44) homeText(c,"Performance cockpit",x+10,y+27,w-20-artWidth,theme.text());
+        if (hero >= 60) homeText(c,minecraft.player == null ? "Client ready / join a world for HUD" : "In world / HUD controls ready",x+10,y+43,w-20-artWidth,theme.mutedText());
         int cardY = y + hero + 9, remaining = h - hero - 9;
         if (remaining < 24) return;
         int gap=6, cardW=(w-2*gap)/3;

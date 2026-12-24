@@ -1,3 +1,12 @@
+# PVPSE v5.8.0 — Ember Adventure
+
+- Original block-world home vignette with Ember, the PVPSE mascot, and pixel landscape scenery.
+- Balanced has static artwork; Visual adds gentle floating animation and a tiny number of extra details. Max FPS keeps the existing lightweight menu. Compact windows hide the illustration and keep text readable.
+- Sidebar spacing now adapts more closely to small windows.
+- All existing HUD, benchmark and profile functionality remains in place. VSync stays off in named profiles.
+
+---
+
 # PVPSE v5.7.0 — Visual Evolution
 
 - Three quick FPS settings: Max FPS, Balanced and Visual. Existing Turbo, Adaptive and Off are still available through the mode selector.
