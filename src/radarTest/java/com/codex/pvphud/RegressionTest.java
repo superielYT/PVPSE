@@ -83,7 +83,7 @@ public final class RegressionTest {
         require(com.codex.pvphud.render.RoundedGeometry.rectangleCount(0, 40, 6) == 0, "Empty geometry must not draw");
         require(com.codex.pvphud.render.RoundedGeometry.spans(6) == com.codex.pvphud.render.RoundedGeometry.spans(6), "Corner cache is not reused");
         com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.BALANCED, true);
-        require(com.codex.pvphud.render.RenderBudget.lightweight() && com.codex.pvphud.render.RenderBudget.particles(48) == 8, "Balanced budget");
+        require(!com.codex.pvphud.render.RenderBudget.lightweight() && com.codex.pvphud.render.RenderBudget.menuQuality()==1 && com.codex.pvphud.render.RenderBudget.particles(48) == 8, "Balanced retains rounded HUD with bounded particles");
         com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.MAX, false);
         require(!com.codex.pvphud.render.RenderBudget.lightweight() && com.codex.pvphud.render.RenderBudget.particles(48) == 0, "Max particle budget / HUD opt-out");
         com.codex.pvphud.render.RenderBudget.configure(PerformanceMode.OFF, true);
