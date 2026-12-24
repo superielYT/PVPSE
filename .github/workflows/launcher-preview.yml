@@ -46,7 +46,7 @@ jobs:
           Copy-Item README.md dist/README.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: PVPSE-Launcher-3.6.0-Windows-Preview
+          name: PVPSE-Launcher-3.7.0-Windows-Preview
           path: |
             launcher/dist/PVPSE-Launcher.exe
             launcher/dist/SHA256.txt
@@ -82,6 +82,10 @@ jobs:
         run: python launcher.py --smoke-test
       - name: Build macOS application
         run: python -m PyInstaller --noconfirm --clean --windowed --onedir --name PVPSE-Launcher --osx-bundle-identifier com.pvpse.launcher --target-arch ${{ matrix.arch }} --collect-all minecraft_launcher_lib --copy-metadata minecraft-launcher-lib --add-data "logo.png:." launcher.py
+      - name: Smoke test packaged macOS application
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -c "import subprocess; subprocess.run(['dist/PVPSE-Launcher.app/Contents/MacOS/PVPSE-Launcher','--smoke-test'],timeout=90,check=True)"
       - name: Verify and package application
         run: |
           test -x dist/PVPSE-Launcher.app/Contents/MacOS/PVPSE-Launcher
@@ -89,6 +93,6 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent dist/PVPSE-Launcher.app dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
       - uses: actions/upload-artifact@v7
         with:
-          name: PVPSE-Launcher-3.6.0-macOS-${{ matrix.arch }}-Preview
+          name: PVPSE-Launcher-3.7.0-macOS-${{ matrix.arch }}-Preview
           path: launcher/dist/PVPSE-Launcher-macOS-${{ matrix.arch }}.zip
           if-no-files-found: error

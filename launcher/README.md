@@ -1,7 +1,7 @@
-# PVPSE Launcher 3.5.0 — Developer Preview
+# PVPSE Launcher 3.7.0 — Developer Preview
 
 An independent, original desktop application that is designed to install and launch
-the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.4.2.
+the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.5.0.
 It does not depend on launching the official Minecraft Launcher executable.
 The built-in PVPSE mod remains Fabric-based; the launcher handles the setup.
 
@@ -60,3 +60,9 @@ Not affiliated with Mojang or Microsoft.
 - Local preflight checks writable game storage, free space (5 GB before install, 1 GB before play), RAM allocation and incompatible Windows Java executable architectures. Storage thresholds are conservative minimums, not a guarantee of total install size.
 - Native CPU architecture is shown in diagnostics; launching Java avoids an extra console window. Game folder opens the selected isolated Minecraft version.
 - CI tests source and packaged UI startup without real authentication; actual game launch and FPS depend on hardware and a valid licensed account.
+
+## Launcher 3.7.0
+- Official PVPSE 5.5.0 pinned to the SHA-256 of the JAR from the successful release workflow. Verified 5.4.2 and 5.4.3 installations can be safely backed up.
+- Optional compatible releases through 5.6 are checked against the exact repository, asset digest and Minecraft/Fabric metadata; no unsigned launcher executable is auto-installed.
+- On-demand CPU and GPU model detection on macOS and Windows. The scan displays device models only; it is not GPU utilization monitoring or a benchmark. A button opens local-browser FPS report analysis.
+- Packaged Windows and macOS smoke tests gate artifact upload. These remain unsigned previews, and live Microsoft sign-in is not confirmed.
