@@ -7,11 +7,11 @@ from engine import LAUNCHER_VERSION, LauncherError
 
 PROFILES = {
     "Competitive": {"renderDistance": 6, "simulationDistance": 5, "maxFps": 120, "enableVsync": "false", "entityDistanceScaling": 0.75},
-    "Balanced": {"renderDistance": 10, "simulationDistance": 8, "maxFps": 120, "enableVsync": "false", "entityDistanceScaling": 1.0},
+    "Balanced": {"renderDistance": 10, "simulationDistance": 8, "maxFps": 120, "enableVsync": "false", "entityDistanceScaling": 1.0, "entityShadows": "false", "particles": 1, "biomeBlendRadius": 2, "ao": "true", "improvedTransparency": "false", "cutoutLeaves": "true", "renderClouds": '"fast"'},
     "Turbo": {"renderDistance": 4, "simulationDistance": 5, "maxFps": 240, "enableVsync": "false", "entityDistanceScaling": 0.5, "entityShadows": "false", "particles": 2, "biomeBlendRadius": 0, "ao": "false", "improvedTransparency": "false", "cutoutLeaves": "true", "weatherRadius": 0, "menuBackgroundBlurriness": 0, "chunkFade": 0.0, "renderClouds": '"off"'},
     "Low power": {"renderDistance": 6, "simulationDistance": 5, "maxFps": 60, "enableVsync": "false", "entityDistanceScaling": 0.75, "entityShadows": "false", "particles": 1, "biomeBlendRadius": 0, "menuBackgroundBlurriness": 0},
     "High refresh": {"renderDistance": 8, "simulationDistance": 6, "maxFps": 240, "enableVsync": "false", "entityDistanceScaling": 0.75, "entityShadows": "false", "particles": 1, "biomeBlendRadius": 1},
-    "Visual": {"renderDistance": 16, "simulationDistance": 10, "maxFps": 60, "enableVsync": "false", "entityDistanceScaling": 1.0},
+    "Visual": {"renderDistance": 16, "simulationDistance": 10, "maxFps": 60, "enableVsync": "false", "entityDistanceScaling": 1.0, "entityShadows": "true", "particles": 0, "biomeBlendRadius": 3, "ao": "true", "improvedTransparency": "true", "cutoutLeaves": "false", "weatherRadius": 4, "menuBackgroundBlurriness": 2, "chunkFade": 0.1, "renderClouds": '"fancy"'},
 }
 RELEASES = "https://api.github.com/repos/superielYT/PVPSE/releases?per_page=30"
 RELEASE_PAGE = "https://github.com/superielYT/PVPSE/releases"

@@ -1,7 +1,7 @@
-# PVPSE Launcher 3.7.0 — Developer Preview
+# PVPSE Launcher 3.8.0 — Developer Preview
 
 An independent, original desktop application that is designed to install and launch
-the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.5.0.
+the licensed Minecraft Java Edition 26.1.2 with Fabric 0.19.3 and PVPSE 5.6.0.
 It does not depend on launching the official Minecraft Launcher executable.
 The built-in PVPSE mod remains Fabric-based; the launcher handles the setup.
 
@@ -66,3 +66,8 @@ Not affiliated with Mojang or Microsoft.
 - Optional compatible releases through 5.6 are checked against the exact repository, asset digest and Minecraft/Fabric metadata; no unsigned launcher executable is auto-installed.
 - On-demand CPU and GPU model detection on macOS and Windows. The scan displays device models only; it is not GPU utilization monitoring or a benchmark. A button opens local-browser FPS report analysis.
 - Packaged Windows and macOS smoke tests gate artifact upload. These remain unsigned previews, and live Microsoft sign-in is not confirmed.
+
+## Launcher 3.8.0
+- Three quick visual quality choices: Performance (Turbo), Balanced and Visual. Advanced presets remain available.
+- Visual and Balanced explicitly manage supported graphics options; the original values and manual edits can be restored. All named profiles retain VSync OFF. Launcher presets adjust vanilla graphics options; choose the separate in-game PVPSE appearance profile for its HUD/menu effects.
+- Verified official 5.6.0 JAR is now pinned; optional compatible 5.7 releases are checked using official asset hashes and exact Fabric/Minecraft metadata.

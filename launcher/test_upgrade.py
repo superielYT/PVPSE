@@ -17,7 +17,7 @@ class UpgradeTests(unittest.TestCase):
 
     def test_release_catalog_and_exact_compatibility(self):
         import json,zipfile
-        v="5.6.999";package=engine.ClientPackage(v,"a"*64)
+        v="5.7.999";package=engine.ClientPackage(v,"a"*64)
         asset={"name":package.filename,"browser_download_url":package.url,"digest":"sha256:"+package.sha256,"size":1000}
         row={"tag_name":"v"+v,"assets":[asset],"draft":False,"prerelease":False}
         self.assertEqual(engine.release_package(row),package)
@@ -33,12 +33,12 @@ class UpgradeTests(unittest.TestCase):
             with self.assertRaises(engine.LauncherError):engine.validate_compatible_jar(jar,package)
 
 
-    def test_verified_550_pin_and_previous_digest(self):
-        self.assertEqual(engine.PVPSE_VERSION,"5.5.0")
-        self.assertEqual(engine.PVPSE_SHA256,"28205fefae099e8edef60e9ebd24acc59065ad842037af991c6734e0287a8437")
+    def test_verified_560_pin_and_previous_digest(self):
+        self.assertEqual(engine.PVPSE_VERSION,"5.6.0")
+        self.assertEqual(engine.PVPSE_SHA256,"5198b03e7232e62dfa6077d8826632f9b86185c5297fc7831a4a68a527b14ac7")
         self.assertIn("PVPSE-5.4.1.jar",engine.PREVIOUS_PVPSE)
         self.assertIn("PVPSE-5.4.3.jar",engine.PREVIOUS_PVPSE)
-        self.assertIsNone(engine.patch_version("5.7.0"))
+        self.assertIsNone(engine.patch_version("5.8.0"))
         import json
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);mods=root/"game"/"mods";mods.mkdir(parents=True)

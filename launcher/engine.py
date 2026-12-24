@@ -21,12 +21,12 @@ from typing import Callable
 
 MC_VERSION = "26.1.2"
 FABRIC_LOADER = "0.19.3"
-PVPSE_VERSION = "5.5.0"
-LAUNCHER_VERSION = "3.7.0"
+PVPSE_VERSION = "5.6.0"
+LAUNCHER_VERSION = "3.8.0"
 PVPSE_FILE = f"PVPSE-{PVPSE_VERSION}.jar"
 PVPSE_URL = f"https://github.com/superielYT/PVPSE/releases/download/v{PVPSE_VERSION}/{PVPSE_FILE}"
-PVPSE_SHA256 = "28205fefae099e8edef60e9ebd24acc59065ad842037af991c6734e0287a8437"
-PREVIOUS_PVPSE = {"PVPSE-5.4.2.jar":"1204191e1744bf1808c5308ab9ac9a443229cb4520de7b6c5a8b01b1682727d4","PVPSE-5.4.3.jar":"f67c714db6b0251390a375f04bc7b94fcd6a63552d14937209ec62c61be7fb1f","PVPSE-5.4.1.jar":"e4929d22b4695e8124133b8b27a35095c21004c03c3071d441327f1a5bb20b0d","PVPSE-5.4.0.jar": "8bfd0586d3aa16db7b17ef6120e1d93078bcce43764a6ee3796ba29ea62c7288","PVPSE-5.3.0.jar": "fee7c2b9c4bd3a71dfcd0755e775e0af10535ad775523eb066811495556ecb53","PVPSE-5.2.0.jar": "b63ba9eee63ed1cac60f106a0422ecdf3162995f27b7f9b067dba217d429e1f1","PVPSE-5.1.1.jar": "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"}
+PVPSE_SHA256 = "5198b03e7232e62dfa6077d8826632f9b86185c5297fc7831a4a68a527b14ac7"
+PREVIOUS_PVPSE = {"PVPSE-5.5.0.jar":"28205fefae099e8edef60e9ebd24acc59065ad842037af991c6734e0287a8437","PVPSE-5.4.2.jar":"1204191e1744bf1808c5308ab9ac9a443229cb4520de7b6c5a8b01b1682727d4","PVPSE-5.4.3.jar":"f67c714db6b0251390a375f04bc7b94fcd6a63552d14937209ec62c61be7fb1f","PVPSE-5.4.1.jar":"e4929d22b4695e8124133b8b27a35095c21004c03c3071d441327f1a5bb20b0d","PVPSE-5.4.0.jar": "8bfd0586d3aa16db7b17ef6120e1d93078bcce43764a6ee3796ba29ea62c7288","PVPSE-5.3.0.jar": "fee7c2b9c4bd3a71dfcd0755e775e0af10535ad775523eb066811495556ecb53","PVPSE-5.2.0.jar": "b63ba9eee63ed1cac60f106a0422ecdf3162995f27b7f9b067dba217d429e1f1","PVPSE-5.1.1.jar": "638f90f3aa64c4fabab187966470a63efbf820fbc747f09668dd917c4f6b44a4"}
 FABRIC_FILE = "fabric-api-0.155.2+26.1.2.jar"
 FABRIC_URL = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.155.2%2B26.1.2/fabric-api-0.155.2%2B26.1.2.jar"
 USER_AGENT = "PVPSE-Launcher/" + LAUNCHER_VERSION
@@ -291,11 +291,11 @@ class ClientPackage:
 
 def pinned_package():return ClientPackage(PVPSE_VERSION,PVPSE_SHA256)
 def patch_version(version):
-    if not isinstance(version,str) or not re.fullmatch(r"5\.[456]\.\d{1,4}",version):return None
+    if not isinstance(version,str) or not re.fullmatch(r"5\.[4567]\.\d{1,4}",version):return None
     return tuple(map(int,version.split(".")))
 
 def release_package(row):
-    """Only approved stable 5.4–5.6 series assets from our exact GitHub repository, with GitHub SHA-256."""
+    """Only approved stable 5.4–5.7 series assets from our exact GitHub repository, with GitHub SHA-256."""
     if not isinstance(row,dict) or row.get("draft") or row.get("prerelease"):return None
     tag=row.get("tag_name")
     if not isinstance(tag,str) or not tag.startswith("v") or patch_version(tag[1:]) is None:return None
